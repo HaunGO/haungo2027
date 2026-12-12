@@ -4,37 +4,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HAUNGO</title>
-<meta name="theme-color" content="#0b0d11">
+<meta name="theme-color" content="#000000">
 <style>
-:root{--steel:#d6dce3;--star:#9aa6b4}
-*{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{min-height:100vh;min-height:100dvh;overflow:hidden;background:#07080b}
-.sky{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 85% 75% at 50% 46%,#202a35 0%,#151b23 40%,#0c0f14 72%,#060709 100%)}
-.stars{position:fixed;inset:0;z-index:1;width:100%;height:100%;fill:var(--star)}
-main{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:0 6vw}
-.port{display:none}
-@media (orientation:portrait){.land{display:none}.port{display:block}}
-.wordmark{width:100%;max-width:960px;height:auto;display:block}
-.wordmark g{fill:none;stroke:var(--steel);stroke-width:4;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:10}
-.wordmark .n{stroke-width:3}
+body{min-height:100vh;min-height:100dvh;background:#000 center / contain no-repeat;background-attachment:fixed}
+/* Wide screens (16:9 or wider): fill the viewport, only top/bottom edges can crop.
+   Narrower screens and portrait phones: contain, so the lettering is never cropped. */
+@media (min-aspect-ratio:16/9){body{background-size:cover}}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
+<noscript><style>body{background-image:url(variations/haungo-cracked-gothic.jpg);background-color:#000}</style></noscript>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
-<svg class="stars land" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="221" cy="48" r="1.8" opacity="0.50"/><circle cx="648" cy="54" r="1.8" opacity="0.85"/><circle cx="114" cy="89" r="1.8" opacity="0.70"/><circle cx="1163" cy="100" r="2.4" opacity="0.50"/><circle cx="1038" cy="111" r="1.5" opacity="0.90"/><circle cx="503" cy="115" r="1.8" opacity="0.75"/><circle cx="424" cy="129" r="2.1" opacity="0.70"/><circle cx="492" cy="145" r="1.8" opacity="0.90"/><circle cx="98" cy="188" r="2.4" opacity="0.45"/><circle cx="1076" cy="220" r="1.5" opacity="0.55"/><circle cx="173" cy="233" r="2.1" opacity="0.45"/><circle cx="93" cy="371" r="2.1" opacity="0.65"/><circle cx="1167" cy="469" r="2.4" opacity="0.75"/><circle cx="77" cy="470" r="2.4" opacity="0.90"/><circle cx="998" cy="490" r="1.5" opacity="0.75"/><circle cx="899" cy="570" r="2.4" opacity="0.60"/><circle cx="1172" cy="625" r="2.4" opacity="0.90"/><circle cx="132" cy="635" r="2.4" opacity="0.90"/><circle cx="794" cy="654" r="2.1" opacity="0.45"/><circle cx="513" cy="674" r="1.5" opacity="0.60"/><circle cx="380" cy="676" r="1.5" opacity="0.85"/></svg>
-<svg class="stars port" viewBox="0 0 720 1280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="48" cy="221" r="1.8" opacity="0.90"/><circle cx="54" cy="648" r="1.8" opacity="0.55"/><circle cx="89" cy="114" r="1.8" opacity="0.70"/><circle cx="100" cy="1163" r="2.4" opacity="0.90"/><circle cx="111" cy="1038" r="1.5" opacity="0.50"/><circle cx="115" cy="503" r="1.8" opacity="0.65"/><circle cx="129" cy="424" r="2.1" opacity="0.70"/><circle cx="145" cy="492" r="1.8" opacity="0.50"/><circle cx="188" cy="98" r="2.4" opacity="0.45"/><circle cx="220" cy="1076" r="1.5" opacity="0.85"/><circle cx="233" cy="173" r="2.1" opacity="0.45"/><circle cx="371" cy="93" r="2.1" opacity="0.75"/><circle cx="469" cy="1167" r="2.4" opacity="0.65"/><circle cx="470" cy="77" r="2.4" opacity="0.50"/><circle cx="490" cy="998" r="1.5" opacity="0.65"/><circle cx="570" cy="899" r="2.4" opacity="0.80"/><circle cx="625" cy="1172" r="2.4" opacity="0.50"/><circle cx="635" cy="132" r="2.4" opacity="0.50"/><circle cx="654" cy="794" r="2.1" opacity="0.45"/><circle cx="674" cy="513" r="1.5" opacity="0.80"/><circle cx="676" cy="380" r="1.5" opacity="0.55"/></svg>
-<main>
-<svg class="wordmark" viewBox="-16 -16 712 132" role="img" aria-labelledby="t"><title id="t">HAUNGO</title>
-<g>
-<path d="M0,0V100M80,0V100M0,50H80"/><path class="n" d="M0,22l-7,-7M80,76l7,-7M40,50l-5,-6"/>
-<path d="M114,100L154,0L194,100"/><path class="n" d="M134,50l-7,-5M177.2,58l7,-5"/>
-<path d="M228,0V58A40,40 0 0 0 308,58V0"/><path class="n" d="M228,30l-7,-6M308,18l7,-6M288,92.6l5,6"/>
-<path d="M342,100V0L422,100V0"/><path class="n" d="M342,84l-7,6M382,50l7,-7M422,22l7,-6"/>
-<path d="M539.3,17.9A50,50 0 1 0 550.7,55H506"/><path class="n" d="M539.3,17.9l2,-8M466,85l-6,6"/>
-<circle cx="630" cy="50" r="50"/><path class="n" d="M662,12l5,-8M601,91l-5,7"/>
-</g>
-</svg>
-</main>
+<h1 class="vh">HAUNGO</h1>
+<script>
+(function(){
+var v=[
+["haungo-cracked-gothic","#000000"],
+["haungo-tape","#787876"],
+["haungo-slash","#000000"],
+["haungo-blackletter-skulls","#d9d0b8"],
+["haungo-stamp","#f3f2ef"],
+["haungo-street-brush-flag","#120d0d"],
+["haungo-smoke-italic","#1c0728"],
+["haungo-concrete-stencil","#575757"],
+["haungo-torn-paper","#c11315"],
+["haungo-chrome-blade","#0b0b0c"],
+["haungo-ink-bleed","#d8c79c"],
+["haungo-wheatpaste","#2b1e1b"]
+];
+var p=v[Math.floor(Math.random()*v.length)],s=document.body.style;
+s.backgroundColor=p[1];
+s.backgroundImage="url(variations/"+p[0]+".jpg)";
+})();
+</script>
 </body>
 </html>
