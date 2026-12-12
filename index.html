@@ -8,30 +8,31 @@
 <style>
 html,body{height:100%;margin:0}
 body{min-height:100vh;min-height:100dvh;background:#000 center / contain no-repeat;background-attachment:fixed}
-/* Wide screens (16:9 or wider): fill the viewport, only top/bottom edges can crop.
-   Narrower screens and portrait phones: contain, so the lettering is never cropped. */
-@media (min-aspect-ratio:16/9){body{background-size:cover}}
+/* Only viewports within about 16:9 to 18:10 fill the screen with cover, which trims at most
+   ~3% from the top and bottom. Everything else (narrower, taller, ultra-wide, portrait phones)
+   uses contain, so the whole image, and the whole word, is always visible. */
+@media (min-aspect-ratio:16/9) and (max-aspect-ratio:18/10){body{background-size:cover}}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
-<noscript><style>body{background-image:url(variations/haungo-cracked-gothic.jpg);background-color:#000}</style></noscript>
+<noscript><style>body{background-image:url(variations/haungo-cracked-gothic-diagonal.jpg);background-color:#000}</style></noscript>
 </head>
 <body>
 <h1 class="vh">HAUNGO</h1>
 <script>
 (function(){
 var v=[
-["haungo-cracked-gothic","#000000"],
-["haungo-tape","#787876"],
-["haungo-slash","#000000"],
-["haungo-blackletter-skulls","#d9d0b8"],
-["haungo-stamp","#f3f2ef"],
-["haungo-street-brush-flag","#120d0d"],
-["haungo-smoke-italic","#1c0728"],
-["haungo-concrete-stencil","#575757"],
-["haungo-torn-paper","#c11315"],
-["haungo-chrome-blade","#0b0b0c"],
-["haungo-ink-bleed","#d8c79c"],
-["haungo-wheatpaste","#2b1e1b"]
+["haungo-cracked-gothic-diagonal","#000"],
+["haungo-tape-bounce","#fff"],
+["haungo-slash-arch","#000"],
+["haungo-blackletter-skulls-vertical","#fff"],
+["haungo-stamp-corner","#fff"],
+["haungo-street-brush-flag-diagonal","#000"],
+["haungo-smoke-wave","#000"],
+["haungo-torn-paper-ransom","#000"],
+["haungo-steel-arch","#000"],
+["haungo-ink-drip-corner","#fff"],
+["haungo-wheatpaste-diagonal","#000"],
+["haungo-stencil-staircase","#000"]
 ];
 var p=v[Math.floor(Math.random()*v.length)],s=document.body.style;
 s.backgroundColor=p[1];
