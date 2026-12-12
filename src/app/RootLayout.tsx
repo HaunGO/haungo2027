@@ -1,4 +1,4 @@
-import { useEffect, useRef, ViewTransition } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
 import { holdPreloader, releasePreloader } from './preloader';
 
@@ -42,16 +42,15 @@ export function RootLayout({ onReady }: { onReady?: () => void }) {
     onReady?.();
   }, [onReady]);
 
-  useEffect(() => {
+  // A layout effect, because React defers passive effects until a view transition finishes.
+  useLayoutEffect(() => {
     if (navigation.state === 'idle') releasePreloader();
     else holdPreloader();
   }, [navigation.state]);
 
   return (
     <>
-      <ViewTransition>
-        <Outlet />
-      </ViewTransition>
+      <Outlet />
       <p ref={announcer} role="status" className="sr-only" />
       <ScrollRestoration />
     </>

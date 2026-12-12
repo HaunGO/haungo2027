@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ViewTransition } from 'react';
 import { Outlet, useLoaderData, useLocation, useNavigate } from 'react-router';
 import { ControlRail } from '../components/ControlRail';
 import { InfoDialog } from '../components/InfoDialog';
@@ -71,16 +71,23 @@ export function ExperimentRoute() {
 
   return (
     <>
-      <main>
-        <h1 className="sr-only" tabIndex={-1} data-route-focus>
-          {experiment.id} {experiment.title}
-        </h1>
-        <div id={STAGE_ID} className="hg-stage" style={{ backgroundColor: experiment.controls.bg }}>
-          <StageBoundary key={`${experiment.slug}:${replayCount}`} onRestart={restart}>
-            <Component soundOn={soundOn} reducedMotion={reducedMotion} />
-          </StageBoundary>
-        </div>
-      </main>
+      {/* Crossfades only when the world changes; re-renders and Replay never start one. */}
+      <ViewTransition key={experiment.slug} update="none">
+        <main>
+          <h1 className="sr-only" tabIndex={-1} data-route-focus>
+            {experiment.id} {experiment.title}
+          </h1>
+          <div
+            id={STAGE_ID}
+            className="hg-stage"
+            style={{ backgroundColor: experiment.controls.bg }}
+          >
+            <StageBoundary key={replayCount} onRestart={restart}>
+              <Component soundOn={soundOn} reducedMotion={reducedMotion} />
+            </StageBoundary>
+          </div>
+        </main>
+      </ViewTransition>
       <ControlRail
         number={experiment.id}
         title={experiment.title}

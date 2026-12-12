@@ -47,13 +47,13 @@ export function ControlRail({
         to={infoTo}
         state={{ fromStage: true }}
         className="hg-rail-group hg-caption"
+        aria-label={`${number} ${title}, info`}
         aria-haspopup="dialog"
         data-info-trigger
         data-force-state={forcedState}
       >
         <span className="font-mono">{number}</span> <span>{title}</span>
         <Icon name="info" className="size-4" />
-        <span className="sr-only">, info</span>
       </Link>
       <ul className="hg-rail-group hg-controls">
         {previousTo !== undefined && (
