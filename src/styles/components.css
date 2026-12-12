@@ -1,2 +1,210 @@
 @layer components {
+  /* A full-viewport world. Experiments fill it and keep key content above --hg-rail-clearance. */
+  .hg-stage {
+    --hg-rail-clearance: calc(2.75rem + 2 * var(--spacing-xs) + env(safe-area-inset-bottom, 0px));
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-stage);
+    overflow: hidden;
+    isolation: isolate;
+    contain: layout paint;
+  }
+
+  .hg-rail {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-rail);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) max(var(--spacing-xs), env(safe-area-inset-right))
+      max(var(--spacing-xs), env(safe-area-inset-bottom))
+      max(var(--spacing-xs), env(safe-area-inset-left));
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    pointer-events: none;
+  }
+
+  .hg-rail-group {
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+    background: var(--rail-bg);
+    color: var(--rail-fg);
+    pointer-events: auto;
+  }
+
+  .hg-controls {
+    margin-inline-start: auto;
+  }
+
+  .hg-caption {
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem 0.875rem;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .hg-icon-button {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 999px;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  :is(.hg-icon-button, .hg-caption):is(:hover, [data-force-state='hover']) {
+    background: color-mix(in srgb, currentColor 14%, var(--rail-bg, transparent));
+  }
+
+  :is(.hg-icon-button, .hg-caption):is(:active, [data-force-state='active']) {
+    background: color-mix(in srgb, currentColor 26%, var(--rail-bg, transparent));
+  }
+
+  .hg-icon-button[aria-pressed='true'] {
+    background: var(--rail-fg, var(--color-ink));
+    color: var(--rail-bg, var(--color-paper));
+  }
+
+  [data-force-state='focus'] {
+    outline: 2px solid var(--focus-outer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-inner);
+  }
+
+  .hg-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .hg-button:hover {
+    border-color: var(--color-ink);
+  }
+
+  .hg-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .hg-nav-link:hover {
+    color: var(--color-ink);
+  }
+
+  .hg-page {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
+  }
+
+  .hg-page__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) max(var(--spacing-xs), env(safe-area-inset-right)) 0
+      max(var(--spacing-xs), env(safe-area-inset-left));
+  }
+
+  .hg-page__main {
+    inline-size: 100%;
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding: var(--spacing-l) max(var(--spacing-m), env(safe-area-inset-right)) var(--spacing-xl)
+      max(var(--spacing-m), env(safe-area-inset-left));
+  }
+
+  .hg-dialog {
+    inline-size: min(40rem, calc(100% - 2 * var(--spacing-s)));
+    max-block-size: min(46rem, calc(100% - 2 * var(--spacing-s)));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: var(--color-raised);
+    color: var(--color-ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .hg-dialog[open] {
+    animation: hg-dialog-in var(--duration-slow) var(--ease-out);
+  }
+
+  .hg-dialog::backdrop {
+    background: rgb(8 9 10 / 0.72);
+  }
+
+  .hg-dialog__inner {
+    padding: var(--spacing-m);
+  }
+
+  @media (min-width: 40rem) {
+    .hg-dialog__inner {
+      padding: var(--spacing-l);
+    }
+  }
+
+  .hg-prose {
+    color: var(--color-ink);
+  }
+
+  .hg-prose :where(h2, h3) {
+    margin-top: var(--spacing-m);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+
+  .hg-prose :where(p, ul, ol) {
+    margin-top: var(--spacing-xs);
+    color: var(--color-muted);
+  }
+
+  .hg-prose :where(ul) {
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+  }
+
+  .hg-prose :where(a) {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hg-prose :where(code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hg-dialog[open] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes hg-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
 }

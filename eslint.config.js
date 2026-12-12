@@ -26,6 +26,13 @@ export default defineConfig([
     },
     rules: {
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      // Loaders signal HTTP-style errors such as 404 by throwing React Router's data().
+      '@typescript-eslint/only-throw-error': [
+        'error',
+        {
+          allow: [{ from: 'package', package: 'react-router', name: 'DataWithResponseInit' }],
+        },
+      ],
     },
   },
   {

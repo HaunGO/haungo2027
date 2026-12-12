@@ -30,9 +30,11 @@
     color: var(--color-paper);
   }
 
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation-duration: 320ms;
+    animation-timing-function: var(--ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {
