@@ -1,5 +1,7 @@
 # Roadmap — HaunGo.net
-**v1.0 · Proposed sequence, no fixed calendar**
+**v1.1 · Proposed sequence, no fixed calendar**
+
+**Status (December 2026):** steps 1–3 are done locally on `rebirth`, with Origin as the vertical slice and its baseline in ARCHITECTURE.md. Preview deployment waits for authorization to push (ADR-020). Step 4 is next.
 
 1. **Plan and art direction.** Review the PRD; settle the minimal shell, visual direction, route conventions, registry contract and first experiment. Sketch the styleguide and signature preloader. Agree on a small implementation slice before building.
 2. **Foundation.** Set up React/TS/Vite, linting, formatting and tests. Establish shared tokens/UI, accessible shell, routes, archive, About/Contact, styleguide, lazy experiment loading, error handling and reusable scaffold. Verify preview deployment when repository and hosting details are provided.
