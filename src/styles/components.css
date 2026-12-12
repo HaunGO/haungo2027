@@ -30,13 +30,17 @@
   .hg-rail-group {
     display: flex;
     align-items: center;
-    border-radius: 999px;
+    /* Half a control's height: a pill on one row, a rounded block if the controls wrap. */
+    border-radius: 1.375rem;
     background: var(--rail-bg);
     color: var(--rail-fg);
     pointer-events: auto;
   }
 
+  /* Wraps rather than run off a narrow screen, where a fixed rail could not be scrolled to. */
   .hg-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
     margin-inline-start: auto;
   }
 

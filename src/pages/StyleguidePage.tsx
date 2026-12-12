@@ -379,10 +379,10 @@ export function StyleguidePage() {
       intro="The shared interface of HaunGo.net, shown with the components the site actually uses. Every world is free to depart from it."
     >
       <nav aria-label="Sections" className="mt-l">
-        <ol className="flex flex-wrap gap-x-s gap-y-2xs text-small">
+        <ol className="flex flex-wrap gap-x-s text-small">
           {SECTIONS.map(({ id, title }, index) => (
             <li key={id}>
-              <a href={`#${id}`} className="hg-inline-link">
+              <a href={`#${id}`} className="hg-inline-link inline-flex min-h-8 items-center">
                 <span className="font-mono text-muted">{String(index + 1).padStart(2, '0')}</span>{' '}
                 {title}
               </a>
