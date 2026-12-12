@@ -1,6 +1,6 @@
 # HaunGo.net — An Experiment in Identity
-**Living PRD · v1.0 · December 2026**  
-**Status:** Foundational discovery complete; implementation planning next.
+**Living PRD · v1.1 · December 2026**  
+**Status:** Foundation and first vertical slice (000 Origin) built on the local `rebirth` branch; see DECISIONS.md ADR-010 to ADR-020.
 
 ## 1. Vision
 HaunGo.net is an evolving exhibition of personal identity through typography, art, interaction, parody and creative coding. The website itself is the portfolio piece.
@@ -40,4 +40,4 @@ Target five exceptional experiments, but publish when sufficiently polished rath
 Maintain this PRD, EXPERIMENTS.md (creative backlog), and DECISIONS.md (concise architectural decision log). Build in short, focused sessions. Support variants, topical/seasonal releases and new work whenever inspiration strikes.
 
 ## 8. Open decisions
-Specific launch experiments, shell visual identity, preloader design, URL conventions, detailed exhibition timing, deployment/repository setup and public promotion/submission strategy are not locked. Public source repository and formal case study are not required. See CREATIVE_DIRECTION.md for benchmarks; ROADMAP.md for sequencing; HANDOFF.md for agent instructions.
+Remaining launch experiments beyond 000 Origin, the final shell visual identity (provisional per ADR-018), detailed exhibition timing, deployment/repository setup (local-only per ADR-020) and public promotion/submission strategy are not locked. URL conventions (ADR-012) and the preloader design (ADR-016) were decided on 2026-12-12. Public source repository and formal case study are not required. See CREATIVE_DIRECTION.md for benchmarks; ROADMAP.md for sequencing; HANDOFF.md for agent instructions.

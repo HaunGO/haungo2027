@@ -1,5 +1,5 @@
 # Architecture — HaunGo.net
-**v1.0 · Confirmed stack; proposed implementation details below**
+**v1.1 · Confirmed stack; implementation decisions recorded in DECISIONS.md (ADR-010 to ADR-020)**
 
 ## Stack
 React, strict TypeScript, Vite; Tailwind CSS, CSS/SCSS, CSS Modules, custom properties. Use GSAP when useful; native CSS/SVG/Canvas and experiment-specific libraries (e.g. Three.js) as justified. Prefer GitHub + Vercel static deployment and automatic previews. No backend, database or CMS unless warranted.
@@ -16,7 +16,7 @@ src/
 ```
 Keep Tailwind primarily for shared UI; experiments may use any of the approved styling methods. This is a suggested convention, not a restriction. Avoid global style leakage, excessive shared state and speculative abstractions.
 
-## Experiment contract (proposed)
+## Experiment contract (agreed: ADR-014, ADR-015)
 A typed registry exposes lightweight metadata: stable ID/slug, title, summary, preview, publication status, optional variant and capability flags, documentation, and a lazy module loader. Keep heavy imports out of registry metadata. Each module owns its art, assets, styles and lifecycle, and exposes introductory replay and optional audio controls through a small typed interface when needed. Document how to scaffold a new experiment. Validate duplicate IDs and missing metadata in tests/build checks.
 
 The shell owns navigation, routing, fullscreen (feature-detected), sound preference (off by default), exhibition mode and shared loading/error states. Published entries only are eligible for random entry and standard navigation. A direct URL takes precedence over random selection. Browser back/forward and refresh should work; configure static-host routing fallback as needed.

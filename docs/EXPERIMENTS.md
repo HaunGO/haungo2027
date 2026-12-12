@@ -1,15 +1,17 @@
 # Experiments — Living Creative Backlog
-**v1.0 · Initial concepts, not committed designs**
+**v1.1 · Initial concepts, not committed designs · 000 Origin and 006 Overgrowth added 2026-12-12**
 
 Target five exceptional launch experiments across distinct creative territories. Launch when polished; count is flexible. Every experiment must incorporate HaunGo somewhere and support desktop, tablet and mobile.
 
 | ID | Working concept | Creative premise | Possible technique | Status |
 |---|---|---|---|---|
+| 000 | Origin | The typographic HAUNGO.net lockup that started the rebirth: Georgia Bold crushed to −0.3em tracking, `.net` tucked under the O | CSS only, no web font | Published (local) |
 | 001 | The Upside Down | Transformative retro supernatural title-sequence homage | CSS/SVG, optional GSAP | Candidate |
 | 002 | Type in Motion | Elastic, interactive letterforms and kinetic typography | Variable fonts, CSS, optional GSAP | Candidate |
 | 003 | Emergence | Generative particles resolve into the identity | Canvas / procedural art | Candidate |
 | 004 | Liquid Identity | Reflective dimensional letterforms and tactile materials | Three.js / shaders | Candidate |
 | 005 | Go Play | Playful, draggable letters and surreal physics | Native physics or Matter.js if warranted | Candidate |
+| 006 | Overgrowth | The wordmark grows itself twig by twig from a seed, so every visit is a new specimen; evolves the original twig-letter mark | Canvas 2D, seeded randomness | Candidate |
 
 More territories: hand-drawn calligraphy, graphite sketches, graffiti, Swiss typography, retro CRT/ASCII, visual brand parodies, experimental interfaces, miniature games and seasonal work. The original graphic explorations are creative references, not production assets or final specifications.
 
