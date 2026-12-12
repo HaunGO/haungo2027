@@ -1,0 +1,102 @@
+import { expect, test } from '@playwright/test';
+
+const originHeading = { level: 1, name: '000 Origin' } as const;
+
+test.describe('entry and history', () => {
+  test('replaces / with a published world, so Back skips it', async ({ page }) => {
+    await page.goto('/archive');
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/origin$/);
+    await expect(page.getByRole('heading', originHeading)).toBeAttached();
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(/\/archive$/);
+  });
+
+  test('pushes history when / is visited from inside the site', async ({ page }) => {
+    await page.goto('/archive');
+    await page.getByRole('link', { name: 'HaunGo.net' }).click();
+    await expect(page).toHaveURL(/\/origin$/);
+
+    await page.goBack();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Archive' })).toBeVisible();
+  });
+
+  test('survives a refresh', async ({ page }) => {
+    await page.goto('/origin');
+    await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeVisible();
+    await expect(page).toHaveTitle('Origin · HaunGo.net');
+  });
+});
+
+test.describe('deep links', () => {
+  for (const [path, heading, title] of [
+    ['/archive', 'Archive', 'Archive · HaunGo.net'],
+    ['/about', 'About', 'About · HaunGo.net'],
+    ['/styleguide', 'Styleguide', 'Styleguide · HaunGo.net'],
+  ] as const) {
+    test(`opens ${path} directly`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await expect(page).toHaveTitle(title);
+    });
+  }
+
+  test('opens the info view directly and closes it to the world', async ({ page }) => {
+    await page.goto('/origin/info');
+    const dialog = page.getByRole('dialog', { name: 'Origin' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Story' })).toBeVisible();
+    await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeAttached();
+
+    await dialog.getByRole('button', { name: 'Close' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/origin$/);
+  });
+
+  test('closes the info view with Back after opening it from the rail', async ({ page }) => {
+    await page.goto('/origin');
+    await page.getByRole('link', { name: '000 Origin, info' }).click();
+    await expect(page.getByRole('dialog', { name: 'Origin' })).toBeVisible();
+    await expect(page).toHaveURL(/\/origin\/info$/);
+
+    await page.goBack();
+
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page).toHaveURL(/\/origin$/);
+  });
+
+  for (const path of ['/nope', '/origin/nope', '/archive/nope']) {
+    test(`shows not found for ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: 'Nothing here' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Browse the archive' })).toBeVisible();
+    });
+  }
+});
+
+test.describe('site pages', () => {
+  test('the archive links each world and the styleguide', async ({ page }) => {
+    await page.goto('/archive');
+    await page.getByRole('link', { name: 'Origin' }).click();
+    await expect(page.getByRole('heading', originHeading)).toBeAttached();
+    await expect(page).toHaveURL(/\/origin$/);
+
+    await page.goto('/archive');
+    await page.getByRole('link', { name: 'styleguide' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Styleguide' })).toBeVisible();
+  });
+
+  test('About links discreetly to brandonhaun.com', async ({ page }) => {
+    await page.goto('/about');
+    await expect(page.getByRole('link', { name: 'brandonhaun.com' })).toHaveAttribute(
+      'href',
+      'https://brandonhaun.com/',
+    );
+  });
+});
