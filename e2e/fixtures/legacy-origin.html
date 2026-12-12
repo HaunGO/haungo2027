@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAUNGO.net</title>
+<meta name="theme-color" content="#0c0d0f">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: radial-gradient(120% 90% at 50% 45%, #14161a 0%, #0c0d0f 55%, #08090a 100%);
+    color: #e9e5dd;
+    display: grid;
+    place-items: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 {
+    margin: 0;
+    padding: 0 4vw;
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-optical-sizing: auto;
+    font-weight: 800;
+    font-size: clamp(3.25rem, 17.5vw, 13rem);
+    line-height: 1;
+    letter-spacing: -0.3em;
+    /* cancel the trailing tracking so the word sits truly centered */
+    text-indent: -0.02em;
+    white-space: nowrap;
+  }
+  h1 .tld {
+    display: block;
+    text-align: right;
+    text-indent: 0;
+    font-size: 1em;
+    letter-spacing: -0.2em;
+    line-height: 1;
+    margin-top: -0.3em;
+    margin-right: -0.02em;
+  }
+  @media (max-width: 600px) {
+    h1 { padding: 0 3vw; font-size: 24vw; position: relative; left: -0.14em; }
+  }
+</style>
+</head>
+<body>
+<h1>HAUNGO<span class="tld">.net</span></h1>
+</body>
+</html>

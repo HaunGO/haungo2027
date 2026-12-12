@@ -1,6 +1,7 @@
 import { defineConfig, devices, type Project } from '@playwright/test';
 
-const PORT = 4173;
+/** Not Vite's default preview port, which other local projects often occupy. */
+const PORT = Number(process.env.E2E_PORT ?? 4791);
 const baseURL = `http://localhost:${PORT}`;
 
 const projects: Project[] = [
