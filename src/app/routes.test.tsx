@@ -380,3 +380,77 @@ describe('info dialog', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
+
+describe('site pages', () => {
+  it('lists published experiments in the archive, each linking to its world', async () => {
+    const { router, user } = renderApp('/archive');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Archive' })).toBeInTheDocument();
+    expect(document.title).toBe('Archive · HaunGo.net');
+    const titles = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(titles).toEqual(['Alpha', 'Beta', 'Gamma']);
+
+    await user.click(screen.getByRole('link', { name: 'Beta' }));
+
+    await screen.findByRole('heading', { level: 1, name: '002 Beta' });
+    expect(router.state.location.pathname).toBe('/beta');
+  });
+
+  it('shows an empty archive when nothing is published', async () => {
+    renderApp('/archive', createRegistry([draft]));
+    expect(await screen.findByText(/Nothing is published yet/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+  });
+
+  it('links About to brandonhaun.com and the styleguide', async () => {
+    const { router, user } = renderApp('/about');
+    await screen.findByRole('heading', { level: 1, name: 'About' });
+    expect(screen.getByRole('link', { name: 'brandonhaun.com' })).toHaveAttribute(
+      'href',
+      'https://brandonhaun.com/',
+    );
+
+    await user.click(screen.getByRole('link', { name: 'styleguide' }));
+
+    await screen.findByRole('heading', { level: 1, name: 'Styleguide' });
+    expect(router.state.location.pathname).toBe('/styleguide');
+  });
+
+  it('shows the real rail in every state, each specimen with its own landmark name', async () => {
+    const { user } = renderApp('/styleguide');
+    await screen.findByRole('heading', { level: 1, name: 'Styleguide' });
+    expect(screen.queryByRole('navigation', { name: 'Exhibition' })).not.toBeInTheDocument();
+    const specimens = screen.getAllByRole('navigation', { name: /specimen$/ });
+    expect(specimens.map((nav) => nav.getAttribute('aria-label'))).toEqual([
+      'Rail specimen',
+      'Rail restyled by a light world specimen',
+      'Rail, hover state specimen',
+      'Rail, focus state specimen',
+      'Rail, active state specimen',
+    ]);
+
+    const [first] = specimens;
+    if (!first) throw new Error('No rail specimen');
+    const sound = within(first).getByRole('button', { name: 'Sound' });
+    expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await user.click(sound);
+    expect(sound).toHaveAttribute('aria-pressed', 'true');
+    expect(sessionStorage.getItem('haungo:sound')).toBeNull();
+
+    expect(screen.getByRole('button', { name: 'Replay, disabled' })).toBeDisabled();
+  });
+
+  it('opens the dialog specimen and returns focus after Esc', async () => {
+    const { user } = renderApp('/styleguide');
+    const opener = await screen.findByRole('button', { name: 'Open the info view' });
+
+    await user.click(opener);
+    const dialog = await screen.findByRole('dialog', { name: 'Specimen' });
+    expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+});

@@ -15,6 +15,7 @@ interface LinkProps extends CommonProps {
   to: To;
   onClick?: never;
   pressed?: never;
+  disabled?: never;
 }
 
 interface ButtonProps extends CommonProps {
@@ -22,6 +23,7 @@ interface ButtonProps extends CommonProps {
   onClick: () => void;
   /** Makes the button a toggle, announced as pressed or not pressed. */
   pressed?: boolean | undefined;
+  disabled?: boolean | undefined;
 }
 
 export type IconButtonProps = LinkProps | ButtonProps;
@@ -43,7 +45,13 @@ export function IconButton(props: IconButtonProps) {
     );
   }
   return (
-    <button type="button" onClick={props.onClick} aria-pressed={props.pressed} {...shared}>
+    <button
+      type="button"
+      onClick={props.onClick}
+      aria-pressed={props.pressed}
+      disabled={props.disabled}
+      {...shared}
+    >
       {icon}
     </button>
   );

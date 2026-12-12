@@ -23,6 +23,8 @@ export interface ControlRailProps {
   /** The current world's rail colors. */
   colors: { fg: string; bg: string };
   forcedState?: ForcedState | undefined;
+  /** Landmark name. Each rail on a page needs a distinct one. */
+  label?: string | undefined;
 }
 
 export function ControlRail({
@@ -38,11 +40,12 @@ export function ControlRail({
   fullscreen,
   colors,
   forcedState,
+  label = 'Exhibition',
 }: ControlRailProps) {
   const style = { '--rail-fg': colors.fg, '--rail-bg': colors.bg } as CSSProperties;
 
   return (
-    <nav aria-label="Exhibition" className="hg-rail" style={style} data-rail>
+    <nav aria-label={label} className="hg-rail" style={style} data-rail>
       <Link
         to={infoTo}
         state={{ fromStage: true }}

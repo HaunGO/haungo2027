@@ -33,7 +33,7 @@
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation-duration: 320ms;
+    animation-duration: var(--duration-crossfade);
     animation-timing-function: var(--ease-out);
   }
 

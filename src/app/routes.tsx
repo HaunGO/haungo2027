@@ -1,7 +1,8 @@
 import { data, redirect, replace, type RouteObject } from 'react-router';
 import type { Registry } from '../experiments/registry';
 import { getControlState, pickRandom } from '../experiments/selection';
-import type { Experiment, ExperimentComponent, ExperimentModule } from '../experiments/types';
+import type { Experiment } from '../experiments/types';
+import type { ArchiveData } from '../pages/ArchivePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ExperimentRoute, InfoRoute, type ExperimentData, type InfoData } from './ExperimentRoute';
 import { readLastSeen } from './preferences';
@@ -19,13 +20,13 @@ function find(registry: Registry, slug: string | undefined): Experiment {
   return experiment;
 }
 
-async function importComponent(experiment: Experiment): Promise<ExperimentComponent> {
+async function loaded<T>(load: Promise<T>, what: string): Promise<T> {
   // Vite resolves undefined when chunk recovery cancels a failed import's error.
-  const module = (await experiment.load()) as ExperimentModule | undefined;
-  if (module) return module.default;
+  const module = (await load) as T | undefined;
+  if (module) return module;
   // A recovery reload is underway: keep waiting rather than flash an error.
   if (isReloading()) await new Promise<never>(() => undefined);
-  throw new Error(`Experiment "${experiment.slug}" did not load`);
+  throw new Error(`${what} did not load`);
 }
 
 function Nothing() {
@@ -48,6 +49,26 @@ export function createRoutes(registry: Registry): RouteObject[] {
       HydrateFallback: Nothing,
       children: [
         {
+          path: 'archive',
+          loader: (): ArchiveData => ({ experiments: registry.published }),
+          lazy: async () => ({
+            Component: (await loaded(import('../pages/ArchivePage'), 'The archive')).ArchivePage,
+          }),
+        },
+        {
+          path: 'about',
+          lazy: async () => ({
+            Component: (await loaded(import('../pages/AboutPage'), 'About')).AboutPage,
+          }),
+        },
+        {
+          path: 'styleguide',
+          lazy: async () => ({
+            Component: (await loaded(import('../pages/StyleguidePage'), 'The styleguide'))
+              .StyleguidePage,
+          }),
+        },
+        {
           index: true,
           loader: () => {
             const target = pickRandom(registry.published, readLastSeen());
@@ -60,9 +81,10 @@ export function createRoutes(registry: Registry): RouteObject[] {
           path: ':slug',
           loader: async ({ params }): Promise<ExperimentData> => {
             const experiment = find(registry, params.slug);
+            const module = await loaded(experiment.load(), `Experiment "${experiment.slug}"`);
             return {
               experiment,
-              Component: await importComponent(experiment),
+              Component: module.default,
               controls: getControlState(registry.published, experiment),
             };
           },

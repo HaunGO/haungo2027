@@ -4,7 +4,7 @@ export interface ErrorStateProps {
   title: string;
   message: string;
   /** Pages already have an h1, so the default heading is an h2. */
-  headingLevel?: 'h1' | 'h2';
+  headingLevel?: 'h1' | 'h2' | 'h3';
   /** Retry and escape routes, such as buttons or links styled with `hg-button`. */
   children?: ReactNode;
 }
