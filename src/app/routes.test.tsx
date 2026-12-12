@@ -123,9 +123,16 @@ describe('experiment routes', () => {
     expect(document.title).toBe('Beta · HaunGo.net');
   });
 
-  it('renders lab experiments by URL', async () => {
-    renderApp('/draft');
+  it('renders lab experiments by URL, kept out of search results', async () => {
+    const robots = () => document.head.querySelector('meta[name="robots"]');
+    const { router } = renderApp('/draft');
     expect(await screen.findByRole('heading', { level: 1, name: '000 Draft' })).toBeInTheDocument();
+    expect(robots()).toHaveAttribute('content', 'noindex');
+
+    await act(() => router.navigate('/alpha'));
+
+    await screen.findByRole('heading', { level: 1, name: '001 Alpha' });
+    expect(robots()).toBeNull();
   });
 
   it('shows not found for unknown slugs and deeper paths', async () => {

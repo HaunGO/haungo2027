@@ -22,8 +22,9 @@ export function useThemeColor(color: string): void {
 }
 
 /** Keeps a page out of search results while it is shown. */
-export function useNoIndex(): void {
+export function useNoIndex(enabled = true): void {
   useEffect(() => {
+    if (!enabled) return;
     const meta = document.createElement('meta');
     meta.name = 'robots';
     meta.content = 'noindex';
@@ -31,5 +32,5 @@ export function useNoIndex(): void {
     return () => {
       meta.remove();
     };
-  }, []);
+  }, [enabled]);
 }

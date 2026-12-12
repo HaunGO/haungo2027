@@ -5,7 +5,7 @@ import { InfoDialog } from '../components/InfoDialog';
 import { pickRandom, type ControlState } from '../experiments/selection';
 import type { Experiment, ExperimentComponent } from '../experiments/types';
 import { useFullscreen } from './fullscreen';
-import { useDocumentTitle, useThemeColor } from './head';
+import { useDocumentTitle, useNoIndex, useThemeColor } from './head';
 import { rememberLastSeen, setSoundOn, useReducedMotion, useSoundOn } from './preferences';
 import { StageBoundary } from './StageBoundary';
 
@@ -59,6 +59,7 @@ export function ExperimentRoute() {
 
   useDocumentTitle(experiment.title);
   useThemeColor(experiment.controls.bg);
+  useNoIndex(experiment.status === 'lab');
   useArrowKeys(controls.previous?.slug, controls.next?.slug);
   useEffect(() => {
     rememberLastSeen(experiment.slug);
