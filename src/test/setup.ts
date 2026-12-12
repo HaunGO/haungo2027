@@ -4,7 +4,8 @@ import { afterEach, vi } from 'vitest';
 
 // jsdom has no modal dialogs. This approximation covers the behavior the shell relies on:
 // the open state, focus moving inside, Esc cancelling, the close event, and focus returning
-// to the element that was focused before opening.
+// to the element that was focused before opening. The close event fires after close()
+// returns, as it does in browsers, so a listener can observe a dialog reopened since.
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 const previouslyFocused = new WeakMap<HTMLDialogElement, HTMLElement>();
 
@@ -29,7 +30,9 @@ Object.assign(HTMLDialogElement.prototype, {
     const opener = previouslyFocused.get(this);
     previouslyFocused.delete(this);
     if (opener?.isConnected) opener.focus();
-    this.dispatchEvent(new Event('close'));
+    queueMicrotask(() => {
+      this.dispatchEvent(new Event('close'));
+    });
   },
 });
 

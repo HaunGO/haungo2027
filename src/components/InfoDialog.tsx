@@ -37,7 +37,8 @@ export function InfoDialog({ number, title, date, summary, html, onClose }: Info
     if (!dialog) return;
     let unmounting = false;
     const handleClose = () => {
-      if (!unmounting) onCloseRef.current();
+      // A close from an earlier cleanup can arrive after StrictMode reopens the dialog.
+      if (!unmounting && !dialog.open) onCloseRef.current();
     };
     const closeOnBackdrop = (event: MouseEvent) => {
       if (event.target === dialog) dialog.close();

@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useEffect } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -69,7 +69,13 @@ const exhibition = createRegistry([alpha, beta, gamma, draft, fragile, missing])
 function renderApp(path: string, registry: Registry = exhibition) {
   const router = createMemoryRouter(createRoutes(registry), { initialEntries: [path] });
   const user = userEvent.setup();
-  render(<RouterProvider router={router} />);
+  // Same StrictMode as main.tsx. It re-runs effects on mount, which is what dismissed the
+  // info dialog by itself in dev.
+  render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  );
   return { router, user };
 }
 
@@ -254,11 +260,12 @@ describe('experiment lifecycle', () => {
   it('remounts the experiment on Replay and releases the old instance', async () => {
     const { user } = renderApp('/alpha');
     await screen.findByText('Looping world');
-    expect(lifecycle).toEqual({ mounts: 1, unmounts: 0, activeLoops: 1 });
+    // StrictMode runs the effect twice on mount, so the first instance is already released.
+    expect(lifecycle).toEqual({ mounts: 2, unmounts: 1, activeLoops: 1 });
 
     await user.click(within(rail()).getByRole('button', { name: 'Replay' }));
 
-    expect(lifecycle).toEqual({ mounts: 2, unmounts: 1, activeLoops: 1 });
+    expect(lifecycle).toEqual({ mounts: 4, unmounts: 3, activeLoops: 1 });
   });
 
   it('releases every loop when leaving', async () => {
@@ -359,12 +366,14 @@ describe('info dialog', () => {
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(within(rail()).getByRole('link', { name: '001 Alpha, info' })).toHaveFocus();
-    expect(lifecycle.mounts).toBe(1);
+    // The dialog closes over the running world. The second mount is StrictMode's.
+    expect(lifecycle.mounts).toBe(2);
   });
 
   it('opens from a deep link and closes to the experiment', async () => {
     const { router, user } = renderApp('/beta/info');
     const dialog = await screen.findByRole('dialog', { name: 'Beta' });
+    expect(router.state.location.pathname).toBe('/beta/info');
     expect(screen.getByText('Calm world, sound off')).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: 'Close' }));
