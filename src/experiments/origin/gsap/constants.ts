@@ -9,4 +9,5 @@ export const ORIGIN_DURATION = {
   assemblyStagger: 0.075,
   snapBack: 0.85,
   neighborFollow: 0.35,
+  fusionFade: 0.38,
 } as const;

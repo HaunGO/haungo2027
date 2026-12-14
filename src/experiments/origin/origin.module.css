@@ -77,22 +77,28 @@
   }
 }
 
-/* SVG lockup (set aside; see OriginSvgLockup.tsx). */
+/* SVG lockup sized in em so it tracks the same clamp() as the Georgia text mark. */
 .mark {
   position: relative;
   margin: 0;
-  padding: 0 2vw;
-  width: min(96vw, 62rem);
+  padding: 0 4vw;
   max-width: 100%;
   overflow: visible;
   touch-action: none;
+  user-select: none;
+  font-size: clamp(3.25rem, 17.5vw, 13rem);
+  line-height: 1;
 }
 
 .markSvg {
   display: block;
-  width: 100%;
-  height: auto;
+  width: 3.03128em;
+  height: 1.7em;
   overflow: visible;
+}
+
+.mark :global(#origin-lockup) {
+  isolation: isolate;
 }
 
 .mark :global(.origin-letter) {
@@ -101,4 +107,19 @@
 
 .mark :global(.origin-letter[data-dragging='true']) {
   cursor: grabbing;
+  z-index: 1;
+}
+
+@media (max-width: 600px) {
+  .mark {
+    left: -0.14em;
+    padding: 0 3vw;
+    font-size: 24vw;
+  }
+}
+
+@media (max-height: 420px) {
+  .mark {
+    font-size: clamp(2.5rem, 14vw, 8rem);
+  }
 }

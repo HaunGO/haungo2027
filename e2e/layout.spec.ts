@@ -57,30 +57,51 @@ test('a rail with every control fits a 320px screen', async ({ page }) => {
   for (const pixels of overflow) expect(pixels).toBeLessThanOrEqual(0);
 });
 
-// Full-page compare drifts with the app shell; re-enable when we crop to the lockup region only.
-test.skip('Origin renders the original page pixel for pixel, apart from the rail', async ({
-  page,
-}) => {
+test('Origin lockup matches the legacy Georgia lockup, cropped to the mark', async ({ page }) => {
   await page.setContent(LEGACY_PAGE);
   await page.evaluate(() => document.fonts.ready);
-  const legacy = await page.screenshot({ animations: 'disabled' });
+  const legacyLockup = page.getByRole('img', { name: 'HaunGo.net' });
+  await expect(legacyLockup).toBeVisible();
+  const legacy = await legacyLockup.screenshot({ animations: 'disabled' });
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/origin');
   const lockup = page.getByRole('img', { name: 'HaunGo.net' });
   await expect(lockup).toBeVisible();
   await expect(lockup).toHaveAttribute('data-settled', 'true');
-  await page.addStyleTag({ content: '.hg-rail { visibility: hidden !important; }' });
-  await page.evaluate(() => document.fonts.ready);
   await expectPreloaderGone(page);
-  const port = await page.screenshot({ animations: 'disabled' });
+  const port = await lockup.screenshot({ animations: 'disabled' });
 
   const share = await differingPixels(page, legacy, port);
   test
     .info()
     .annotations.push({ type: 'differing pixels', description: `${String(share * 100)}%` });
-  // The rail alone differs by about 0.08%, so this catches anything of that size.
-  expect(share).toBeLessThan(0.0001);
+  // Paths vs live Georgia text differ by rasterization/hinting, not by layout.
+  expect(share).toBeLessThan(0.08);
+});
+
+test('Origin letters stay in their SVG groups on press, and a click does not snap', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/origin');
+  const lockup = page.getByRole('img', { name: 'HaunGo.net' });
+  await expect(lockup).toHaveAttribute('data-settled', 'true');
+
+  const h = lockup.locator('[data-letter="H"]');
+  const before = await h.evaluate((node) => ({
+    parent: node.parentElement?.id,
+    transform: getComputedStyle(node).transform,
+  }));
+  await h.click({ position: { x: 48, y: 72 }, force: true });
+  const after = await h.evaluate((node) => ({
+    parent: node.parentElement?.id,
+    transform: getComputedStyle(node).transform,
+  }));
+
+  expect(after.parent).toBe('origin-word');
+  expect(after.parent).toBe(before.parent);
+  expect(after.transform).toBe(before.transform);
 });
 
 test.describe('reduced motion', () => {

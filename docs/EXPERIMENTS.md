@@ -5,7 +5,7 @@ Target five exceptional launch experiments across distinct creative territories.
 
 | ID | Working concept | Creative premise | Possible technique | Status |
 |---|---|---|---|---|
-| 000 | Origin | The typographic HAUNGO.net lockup that started the rebirth: Georgia Bold crushed to −0.3em tracking, `.net` tucked under the O | CSS only, no web font | Published (local) |
+| 000 | Origin | The typographic HAUNGO.net lockup that started the rebirth: Georgia Bold crushed to −0.3em tracking, `.net` tucked under the O | SVG paths from Georgia Bold, GSAP assembly/drag/fusion | Published (local) |
 | 001 | The Upside Down | Transformative retro supernatural title-sequence homage | CSS/SVG, optional GSAP | Candidate |
 | 002 | Type in Motion | Elastic, interactive letterforms and kinetic typography | Variable fonts, CSS, optional GSAP | Candidate |
 | 003 | Emergence | Generative particles resolve into the identity | Canvas / procedural art | Candidate |

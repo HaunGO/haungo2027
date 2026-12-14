@@ -8,13 +8,13 @@ Origin is where that run ended: the name set in plain Georgia Bold, tracked so t
 
 ### Technique
 
-Georgia set in HTML and CSS, with GSAP (`useGSAP`, timelines, `Draggable`, `quickTo`) for assembly and drag. A −0.3em letter-spacing closes the gaps between Georgia's wide capitals, and a −0.3em top margin pulls `.net` up into the space under the O. A `clamp()` keeps the lockup in proportion from phones to wide screens, and a phone-only rule enlarges it and nudges it left to rebalance the overlap. On first load each letter eases in from a scatter; afterward every glyph, including the dot, can be pulled and releases with a soft snap. Replay restarts the assembly.
+Georgia Bold outlines, converted to independent SVG paths so the lockup no longer depends on the visitor's Georgia install. Paths are grouped as the word HAUNGO, the dot, and net. Spacing is the original −0.3em capital tracking with `.net` tucked under the O. GSAP (`useGSAP`, timelines, `Draggable`, `quickTo`) runs the scatter intro, neighbor follow, and elastic snap. Double-click, pinch, or ctrl-wheel fuses the mark and warps it. Replay remounts the stage and reruns the assembly.
 
 ### Notes
 
-- The tight tracking is tuned to Georgia Bold. Systems without Georgia, such as Android and most Linux desktops, fall back to another serif, and the letters overlap differently.
-- With reduced motion, letters appear at rest but remain draggable; Replay still remounts the world without the scatter intro.
-- Screen readers hear "HaunGo.net" rather than six capital letters spelled out.
+- Paths are Georgia Bold outlines, so the lockup no longer changes on systems that lack Georgia.
+- With reduced motion, letters appear at rest but remain draggable; Replay still remounts the world without the scatter intro. Fusion warp is skipped.
+- Screen readers hear "HaunGo.net" rather than ten letters spelled out.
 
 ### Credits
 

@@ -25,8 +25,6 @@ type NeighborPullFn = (
 const DRAG_COMMIT_PX = 4;
 
 export interface LetterDragOptions {
-  /** Re-append the active letter so it paints above siblings (SVG only; breaks inline typography). */
-  readonly paintStack?: Element;
   readonly order?: readonly string[];
   readonly neighborPull?: NeighborPullFn;
 }
@@ -84,9 +82,6 @@ export function createLetterDraggers(
       type: 'x,y',
       inertia: false,
       onPress() {
-        if (options.paintStack) {
-          options.paintStack.appendChild(node);
-        }
         node.setAttribute('data-dragging', 'true');
       },
       onDrag(this: Draggable) {

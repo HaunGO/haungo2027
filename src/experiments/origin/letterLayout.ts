@@ -30,6 +30,22 @@ export const ASSEMBLY_START: Record<LetterId, { x: number; y: number; rotation: 
   t: { x: 160, y: 140, rotation: 6 },
 };
 
+/** Scatter poses in CSS pixels (same scale as the live 208px lockup). */
+const PIXEL_SCALE = 0.34;
+
+export const PIXEL_ASSEMBLY_START: Record<LetterId, { x: number; y: number; rotation: number }> =
+  Object.fromEntries(
+    LETTER_ORDER.map((id) => {
+      const start = ASSEMBLY_START[id];
+      return [id, { x: start.x * PIXEL_SCALE, y: start.y * PIXEL_SCALE, rotation: start.rotation }];
+    }),
+  ) as Record<LetterId, { x: number; y: number; rotation: number }>;
+
+export const SVG_ASSEMBLY_MOTION = {
+  order: LETTER_ORDER,
+  assemblyStart: PIXEL_ASSEMBLY_START,
+} as const;
+
 export function neighborPull(
   dragged: LetterId,
   offset: { x: number; y: number },

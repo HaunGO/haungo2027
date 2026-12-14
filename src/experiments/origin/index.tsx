@@ -1,12 +1,12 @@
 import type { ExperimentProps } from '../types';
-import { TypographyLockup } from './TypographyLockup';
+import { OriginSvgLockup } from './OriginSvgLockup';
 import styles from './origin.module.css';
 
-/** Georgia HAUNGO.net lockup with GSAP assembly and draggable letters. */
+/** Font-independent Georgia HAUNGO.net paths with GSAP assembly, drag, and fusion. */
 export default function Origin({ reducedMotion }: ExperimentProps) {
   return (
     <div className={styles.world}>
-      <TypographyLockup reducedMotion={reducedMotion} />
+      <OriginSvgLockup reducedMotion={reducedMotion} />
     </div>
   );
 }

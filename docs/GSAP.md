@@ -24,4 +24,4 @@ The `/styleguide` **Motion** section hosts living GSAP specimens: adjustable par
 
 ## Origin (000)
 
-Georgia typography lockup: timeline-based **assembly**, **Draggable** letters with neighbor **push & pull** via `quickTo`, elastic **snap** to rest. Fusion and SVG paths are deferred slices. Replay remounts the stage and reruns the intro when `capabilities.intro` is true.
+Font-independent Georgia **SVG paths**: timeline-based **assembly**, **Draggable** letters with neighbor **push & pull** via `quickTo`, elastic **snap** to rest, and optional **fusion warp**. Replay remounts the stage and reruns the intro when `capabilities.intro` is true. Overlap uses CSS `z-index`, not DOM reorder.

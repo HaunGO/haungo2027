@@ -42,12 +42,14 @@ Measured on the production build of the Origin slice, on a Mac with macOS 27. Th
 | Shell entry JS | 338.5 kB | 107.7 kB | every first visit |
 | Shared CSS | 16.9 kB | 4.5 kB | every first visit |
 | `index.html` | 2.5 kB | 1.1 kB | every first visit |
-| Origin JS and CSS | 1.0 kB | 0.7 kB | with the Origin world |
+| Origin JS and CSS | 1.0 kB | 0.7 kB | with the Origin world (step 3 baseline; see GSAP note below) |
 | Origin info | 1.7 kB | 0.9 kB | when its info view opens |
 | Archive, About, Styleguide | 1.7, 2.4, 13.0 kB | 0.8, 0.9, 4.4 kB | on their pages |
 | Origin preview image | 25.1 kB | — | in the archive |
 
 React DOM is 61% of the shell entry and React Router 29%; the app's own code is about 18 kB raw.
+
+**Origin GSAP/SVG slice (2026-12-13):** Origin JS is 35.1 kB / 8.0 kB gzip (path data lives in the experiment chunk). `Draggable` is a separate 105.5 kB / 40.2 kB chunk, loaded only with Origin and the styleguide Motion Lab. Shell entry is unchanged.
 
 **Lighthouse 13.8**, median of three runs per row against `npm run preview` (which gzips):
 
