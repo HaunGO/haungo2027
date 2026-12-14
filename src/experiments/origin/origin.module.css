@@ -1,8 +1,14 @@
 .world {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: var(--hg-rail-clearance);
   display: grid;
   place-items: center;
+  overflow: visible;
   background: radial-gradient(120% 90% at 50% 45%, #14161a 0%, #0c0d0f 55%, #08090a 100%);
   color: #e9e5dd;
   -webkit-font-smoothing: antialiased;
@@ -11,6 +17,10 @@
 .lockup {
   margin: 0;
   padding: 0 4vw;
+  max-width: 100%;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
   font-family: Georgia, 'Times New Roman', Times, serif;
   font-optical-sizing: auto;
   font-weight: 800;
@@ -20,6 +30,20 @@
   /* Cancels the trailing tracking so the word sits truly centered. */
   text-indent: -0.02em;
   white-space: nowrap;
+}
+
+.capitals {
+  display: inline;
+}
+
+.letter {
+  display: inline-block;
+  cursor: grab;
+  user-select: none;
+}
+
+.letter[data-dragging='true'] {
+  cursor: grabbing;
 }
 
 .tld {
@@ -33,6 +57,11 @@
   text-indent: 0;
 }
 
+.dot,
+.net {
+  display: inline-block;
+}
+
 @media (max-width: 600px) {
   .lockup {
     position: relative;
@@ -40,4 +69,36 @@
     padding: 0 3vw;
     font-size: 24vw;
   }
+}
+
+@media (max-height: 420px) {
+  .lockup {
+    font-size: clamp(2.5rem, 14vw, 8rem);
+  }
+}
+
+/* SVG lockup (set aside; see OriginSvgLockup.tsx). */
+.mark {
+  position: relative;
+  margin: 0;
+  padding: 0 2vw;
+  width: min(96vw, 62rem);
+  max-width: 100%;
+  overflow: visible;
+  touch-action: none;
+}
+
+.markSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mark :global(.origin-letter) {
+  cursor: grab;
+}
+
+.mark :global(.origin-letter[data-dragging='true']) {
+  cursor: grabbing;
 }

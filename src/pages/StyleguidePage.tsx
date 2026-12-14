@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { holdPreloader, PRELOADER_DELAY_MS, releasePreloader } from '../app/preloader';
 import { useReducedMotion } from '../app/preferences';
@@ -87,6 +87,8 @@ const KEYBOARD_MAP = [
 const FORCED_STATES: readonly ForcedState[] = ['hover', 'focus', 'active'];
 
 const SPECIMEN_LINK = '#controls';
+
+const GsapMotionLab = lazy(() => import('../styleguide/GsapMotionLab'));
 
 const SAMPLE_INFO = `
 <h3>Story</h3>
@@ -442,7 +444,16 @@ export function StyleguidePage() {
       <Section id="motion">
         <MotionTokens />
         <div className="mt-m">
-          <MotionDemo />
+          <h3 className="font-display text-[1.125rem] text-ink">Shell motion</h3>
+          <div className="mt-s">
+            <MotionDemo />
+          </div>
+        </div>
+        <div className="mt-l">
+          <h3 className="font-display text-[1.125rem] text-ink">GSAP motion lab</h3>
+          <Suspense fallback={<p className="mt-s text-small text-muted">Loading GSAP specimen…</p>}>
+            <GsapMotionLab />
+          </Suspense>
         </div>
       </Section>
 

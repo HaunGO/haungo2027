@@ -1,12 +1,12 @@
+import type { ExperimentProps } from '../types';
+import { TypographyLockup } from './TypographyLockup';
 import styles from './origin.module.css';
 
-/** A faithful port of the static page that was haungo.net when the rebirth began. */
-export default function Origin() {
+/** Georgia HAUNGO.net lockup with GSAP assembly and draggable letters. */
+export default function Origin({ reducedMotion }: ExperimentProps) {
   return (
     <div className={styles.world}>
-      <div className={styles.lockup} role="img" aria-label="HaunGo.net">
-        HAUNGO<span className={styles.tld}>.net</span>
-      </div>
+      <TypographyLockup reducedMotion={reducedMotion} />
     </div>
   );
 }

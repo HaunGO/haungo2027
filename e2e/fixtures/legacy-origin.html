@@ -16,9 +16,11 @@
     place-items: center;
     -webkit-font-smoothing: antialiased;
   }
-  h1 {
+  .lockup {
     margin: 0;
     padding: 0 4vw;
+    max-width: 100%;
+    overflow: visible;
     font-family: Georgia, "Times New Roman", Times, serif;
     font-optical-sizing: auto;
     font-weight: 800;
@@ -29,7 +31,13 @@
     text-indent: -0.02em;
     white-space: nowrap;
   }
-  h1 .tld {
+  .capitals {
+    display: inline;
+  }
+  .letter {
+    display: inline-block;
+  }
+  .tld {
     display: block;
     text-align: right;
     text-indent: 0;
@@ -39,12 +47,20 @@
     margin-top: -0.3em;
     margin-right: -0.02em;
   }
+  .dot {
+    display: inline-block;
+  }
   @media (max-width: 600px) {
-    h1 { padding: 0 3vw; font-size: 24vw; position: relative; left: -0.14em; }
+    .lockup { padding: 0 3vw; font-size: 24vw; position: relative; left: -0.14em; }
   }
 </style>
 </head>
 <body>
-<h1>HAUNGO<span class="tld">.net</span></h1>
+<div class="lockup" role="img" aria-label="HaunGo.net">
+  <span class="capitals" aria-hidden="true">
+    <span class="letter">H</span><span class="letter">A</span><span class="letter">U</span><span class="letter">N</span><span class="letter">G</span><span class="letter">O</span>
+  </span>
+  <span class="tld" aria-hidden="true"><span class="letter dot">.</span><span class="letter net">net</span></span>
+</div>
 </body>
 </html>

@@ -8,6 +8,6 @@ export const meta = {
     'The HAUNGO.net lockup that greeted visitors when the rebirth began: Georgia Bold, tracked until the letters lean on each other.',
   status: 'published',
   date: '2026-12-11',
-  capabilities: { intro: false, audio: false },
+  capabilities: { intro: true, audio: false },
   controls: { fg: '#e9e5dd', bg: '#0c0d0f' },
 } satisfies ExperimentMeta;
