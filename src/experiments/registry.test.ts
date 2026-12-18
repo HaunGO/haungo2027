@@ -32,6 +32,19 @@ describe('experiment folders', () => {
     expect(registry.get('template')).toBeUndefined();
     expect(registry.all.map((experiment) => experiment.slug)).not.toContain('_template');
   });
+
+  it('puts the pointer melt at 001 and the stretchy lockup at 002', () => {
+    expect(
+      registry.all.map((experiment) => [experiment.id, experiment.slug, experiment.title]),
+    ).toEqual([
+      ['000', 'origin', 'Origin'],
+      ['001', '001', 'Melt'],
+      ['002', '002', 'Untitled'],
+      ['003', '003', 'Untitled'],
+      ['004', '004', 'Untitled'],
+      ['005', '005', 'Untitled'],
+    ]);
+  });
 });
 
 describe('collectExperiments', () => {

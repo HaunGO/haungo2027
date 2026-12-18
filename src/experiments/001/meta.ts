@@ -3,11 +3,10 @@ import type { ExperimentMeta } from '../types';
 export const meta = {
   id: '001',
   slug: '001',
-  title: 'Untitled',
-  summary:
-    'The same Georgia HAUNGO.net lockup as 000 Origin, with drag, neighbor pull, and fusion. Working title, ready to rename.',
+  title: 'Melt',
+  summary: 'The Georgia HAUNGO.net lockup melts under the pointer, from a light edge to a heavy goo.',
   status: 'lab',
-  date: '2026-12-16',
+  date: '2026-12-18',
   capabilities: { intro: true, audio: false },
   controls: { fg: '#e9e5dd', bg: '#0c0d0f' },
 } satisfies ExperimentMeta;

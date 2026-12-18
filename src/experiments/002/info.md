@@ -1,16 +1,16 @@
 ### Inspiration
 
-002 Melt is the liquid reading of the same Georgia HAUNGO.net lockup as 000 Origin. The letters stay sharp until the pointer is close.
+002 Untitled starts from the same Georgia HAUNGO.net lockup as 000 Origin, so the two can sit side by side. This one keeps the earlier drag-and-fuse interaction. Untitled is a working title, ready to rename in `meta.ts`.
 
 ### Technique
 
-A hit about 100px wide gathers the real letter paths into one SVG goo filter. At the rim they are only a little gooey. On the ink they ease into a heavy melt. A letter you roll onto rises on its own, then joins the letters that are already soft. Move away and the blur eases off before the outlines return. Double-click, pinch, or ctrl-wheel still fuses the mark. Replay remounts the stage.
+Georgia Bold outlines as independent SVG paths, grouped as HAUNGO, the dot, and net. GSAP runs the scatter intro, draggable letters, neighbor follow, and elastic snap. Double-click, pinch, or ctrl-wheel fuses the mark and warps it. The liquid adhesion filter is not part of this world. Replay remounts the stage and reruns the assembly.
 
 ### Notes
 
-- This world is in the laboratory, so it stays out of the archive and random entry. Previous and Next still reach it. The direct URL is `/002`.
-- With reduced motion, the letters stay sharp. Fusion warp is skipped.
-- Screen readers hear "HaunGo.net".
+- This world is still in the laboratory, so it stays out of the archive and random entry. Previous and Next still reach it, in catalogue order. The direct URL is `/002`.
+- With reduced motion, letters appear at rest but remain draggable. Replay still remounts the world without the scatter intro. Fusion warp is skipped.
+- Screen readers hear "HaunGo.net" rather than ten letters spelled out.
 
 ### Credits
 
