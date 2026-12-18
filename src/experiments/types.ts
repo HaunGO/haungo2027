@@ -11,7 +11,7 @@ export interface ExperimentMeta {
   readonly title: string;
   /** One sentence for the archive and the info view. */
   readonly summary: string;
-  /** Only published experiments enter random entry, Previous/Next and the archive. */
+  /** Published experiments enter random entry and the archive. Previous/Next walks every world by number. */
   readonly status: ExperimentStatus;
   /** ISO date, YYYY-MM-DD. */
   readonly date: string;

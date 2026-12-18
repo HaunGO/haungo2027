@@ -8,12 +8,12 @@ Origin is where that run ended: the name set in plain Georgia Bold, tracked so t
 
 ### Technique
 
-Georgia Bold outlines, converted to independent SVG paths so the lockup no longer depends on the visitor's Georgia install. Paths are grouped as the word HAUNGO, the dot, and net. Spacing is the original −0.3em capital tracking with `.net` tucked under the O. GSAP runs the scatter intro. A hit about 100px wide travels with the pointer. At the edge of that hit the letters are only a little gooey. Closer to the pointer they ease, slowly, into a heavy melt and merge with each other. Letters outside the hit stay sharp. Move away and the melt eases off over a couple of seconds, then the outlines return. Double-click, pinch, or ctrl-wheel fuses the mark and warps it. Replay remounts the stage and reruns the assembly.
+Georgia Bold outlines, converted to independent SVG paths so the lockup no longer depends on the visitor's Georgia install. Paths are grouped as the word HAUNGO, the dot, and net. Spacing is the original −0.3em capital tracking with `.net` tucked under the O. GSAP (`useGSAP`, timelines, `Draggable`, `quickTo`) runs the scatter intro, neighbor follow, and elastic snap. Double-click, pinch, or ctrl-wheel fuses the mark and warps it. Replay remounts the stage and reruns the assembly.
 
 ### Notes
 
 - Paths are Georgia Bold outlines, so the lockup no longer changes on systems that lack Georgia.
-- With reduced motion, letters appear at rest and stay sharp. Replay still remounts the world without the scatter intro. The melt and the fusion warp are skipped.
+- With reduced motion, letters appear at rest but remain draggable; Replay still remounts the world without the scatter intro. Fusion warp is skipped.
 - Screen readers hear "HaunGo.net" rather than ten letters spelled out.
 
 ### Credits

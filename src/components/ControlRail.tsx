@@ -66,12 +66,19 @@ export function ControlRail({
               icon="previous"
               label="Previous"
               forcedState={forcedState}
+              tabIndex={-1}
             />
           </li>
         )}
         {nextTo !== undefined && (
           <li>
-            <IconButton to={nextTo} icon="next" label="Next" forcedState={forcedState} />
+            <IconButton
+              to={nextTo}
+              icon="next"
+              label="Next"
+              forcedState={forcedState}
+              tabIndex={-1}
+            />
           </li>
         )}
         {onShuffle && (

@@ -126,7 +126,7 @@ describe('experiment routes', () => {
   it('renders deep links with the title in the heading and the document title', async () => {
     renderApp('/beta');
     expect(await screen.findByRole('heading', { level: 1, name: '002 Beta' })).toBeInTheDocument();
-    expect(document.title).toBe('Beta · HaunGo.net');
+    expect(document.title).toBe('002 Beta · HaunGo.net');
   });
 
   it('renders lab experiments by URL, kept out of search results', async () => {
@@ -161,12 +161,12 @@ describe('experiment routes', () => {
 });
 
 describe('control rail', () => {
-  it('links Previous and Next around the published loop', async () => {
+  it('links Previous and Next through the catalogue by number', async () => {
     renderApp('/alpha');
     await screen.findByText('Looping world');
     expect(within(rail()).getByRole('link', { name: 'Previous' })).toHaveAttribute(
       'href',
-      '/gamma',
+      '/draft',
     );
     expect(within(rail()).getByRole('link', { name: 'Next' })).toHaveAttribute('href', '/beta');
   });
@@ -187,10 +187,11 @@ describe('control rail', () => {
     );
   });
 
-  it('keeps lab experiments out of Previous and Next', async () => {
+  it('steps from a laboratory piece to the next catalogue number', async () => {
     renderApp('/draft');
     await screen.findByText('Calm world, sound off');
-    expect(within(rail()).queryByRole('link', { name: 'Next' })).not.toBeInTheDocument();
+    expect(within(rail()).queryByRole('link', { name: 'Previous' })).not.toBeInTheDocument();
+    expect(within(rail()).getByRole('link', { name: 'Next' })).toHaveAttribute('href', '/alpha');
     expect(within(rail()).getByRole('button', { name: 'Shuffle' })).toBeVisible();
   });
 

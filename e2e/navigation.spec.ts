@@ -29,7 +29,7 @@ test.describe('entry and history', () => {
     await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeVisible();
     await page.reload();
     await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeVisible();
-    await expect(page).toHaveTitle('Origin · HaunGo.net');
+    await expect(page).toHaveTitle('000 Origin · HaunGo.net');
   });
 });
 

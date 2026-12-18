@@ -57,7 +57,7 @@ export function ExperimentRoute() {
     setReplay({ slug: experiment.slug, count: replayCount + 1 });
   };
 
-  useDocumentTitle(experiment.title);
+  useDocumentTitle(`${experiment.id} ${experiment.title}`);
   useThemeColor(experiment.controls.bg);
   useNoIndex(experiment.status === 'lab');
   useArrowKeys(controls.previous?.slug, controls.next?.slug);

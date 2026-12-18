@@ -28,7 +28,7 @@ npm run dev
 4. Release every animation loop, timer, listener, observer, media element and WebGL context in effect cleanup, and honor `reducedMotion`. Continuous motion longer than five seconds needs a way to pause.
 5. Write `info.md`: inspiration, technique, notes, credits and source.
 6. Run `npm run previews` for the archive thumbnail, then `npm run check` and `npm run e2e`.
-7. Change `status` to `'published'` once the piece passes the quality bar in `docs/CREATIVE_DIRECTION.md`. Lab pieces are reachable by URL but stay out of the archive, random entry and Previous/Next.
+7. Change `status` to `'published'` once the piece passes the quality bar in `docs/CREATIVE_DIRECTION.md`. Lab pieces stay out of the archive and random entry. Previous and Next still step through every world in catalogue order, laboratory included.
 
 ## Docs
 

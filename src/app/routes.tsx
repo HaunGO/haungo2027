@@ -85,7 +85,7 @@ export function createRoutes(registry: Registry): RouteObject[] {
             return {
               experiment,
               Component: module.default,
-              controls: getControlState(registry.published, experiment),
+              controls: getControlState(registry.published, experiment, registry.all),
             };
           },
           element: <ExperimentRoute />,

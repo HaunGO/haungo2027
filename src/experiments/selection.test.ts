@@ -36,9 +36,10 @@ describe('pickRandom', () => {
 describe('getControlState', () => {
   const published = [one, two, three];
 
-  it('wraps Previous and Next around the published loop', () => {
-    expect(getControlState(published, one)).toMatchObject({ previous: three, next: two });
-    expect(getControlState(published, three)).toMatchObject({ previous: two, next: one });
+  it('stops Previous and Next at the ends of the catalogue', () => {
+    expect(getControlState(published, one)).toMatchObject({ previous: undefined, next: two });
+    expect(getControlState(published, two)).toMatchObject({ previous: one, next: three });
+    expect(getControlState(published, three)).toMatchObject({ previous: two, next: undefined });
   });
 
   it('hides Previous, Next and Shuffle when only one experiment is published', () => {
@@ -53,12 +54,29 @@ describe('getControlState', () => {
     expect(getControlState(published, two).shufflePool).toEqual([one, three]);
   });
 
-  it('keeps lab experiments out of the loop but lets them shuffle into it', () => {
+  it('keeps a laboratory piece out of the published loop, and lets it shuffle into that loop', () => {
     expect(getControlState(published, lab)).toMatchObject({
       previous: undefined,
       next: undefined,
       shufflePool: published,
     });
+  });
+
+  it('steps Previous and Next through the full catalogue by number, laboratory included', () => {
+    const sequence = [lab, one, two, three];
+    expect(getControlState(published, lab, sequence)).toMatchObject({
+      previous: undefined,
+      next: one,
+    });
+    expect(getControlState(published, three, sequence)).toMatchObject({
+      previous: two,
+      next: undefined,
+    });
+    expect(getControlState(published, one, sequence)).toMatchObject({
+      previous: lab,
+      next: two,
+    });
+    expect(getControlState(published, lab, sequence).shufflePool).toEqual(published);
   });
 
   it('offers Replay and Sound only when the experiment has them', () => {

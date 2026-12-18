@@ -20,17 +20,20 @@ export interface ControlState {
   readonly sound: boolean;
 }
 
-/** Decides which experiment controls apply. Lab experiments sit outside the Previous/Next loop. */
+/**
+ * Decides which experiment controls apply.
+ * Previous and Next walk `sequence` in catalogue order and stop at the ends.
+ * Shuffle, random entry and the archive stay on published worlds only.
+ */
 export function getControlState(
   published: readonly Experiment[],
   current: Experiment,
+  sequence: readonly Experiment[] = published,
 ): ControlState {
-  const index = published.findIndex((experiment) => experiment.slug === current.slug);
-  const inLoop = index >= 0 && published.length > 1;
-  const count = published.length;
+  const index = sequence.findIndex((experiment) => experiment.slug === current.slug);
   return {
-    previous: inLoop ? published[(index - 1 + count) % count] : undefined,
-    next: inLoop ? published[(index + 1) % count] : undefined,
+    previous: index > 0 ? sequence[index - 1] : undefined,
+    next: index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : undefined,
     shufflePool: published.filter((experiment) => experiment.slug !== current.slug),
     replay: current.capabilities.intro,
     sound: current.capabilities.audio,

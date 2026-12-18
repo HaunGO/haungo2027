@@ -1,0 +1,18 @@
+/* Scoped classes only: no :root, html, body or bare element selectors. */
+
+.world {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: var(--hg-rail-clearance);
+  background: #0c0d0f;
+  color: #e9e5dd;
+}
+
+.mark {
+  margin: 0;
+  font:
+    700 clamp(3rem, 12vw, 9rem) / 1 Georgia,
+    serif;
+}

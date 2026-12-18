@@ -16,12 +16,12 @@ src/
   test/          # Vitest setup and fixtures
 e2e/             # Playwright and axe specs, the legacy fixture, preview capture
 ```
-The laboratory index page waits for step 4; until then lab experiments open only by direct URL and carry `noindex`. Keep Tailwind primarily for shared UI; experiments may use any of the approved styling methods. This is a suggested convention, not a restriction. Avoid global style leakage, excessive shared state and speculative abstractions.
+The laboratory index page waits for step 4. Lab experiments carry `noindex` and stay out of the archive and random entry. Previous and Next still step through every registered world in catalogue order. Keep Tailwind primarily for shared UI; experiments may use any of the approved styling methods. This is a suggested convention, not a restriction. Avoid global style leakage, excessive shared state and speculative abstractions.
 
 ## Experiment contract (agreed: ADR-014, ADR-015)
 A typed registry exposes lightweight metadata: stable ID/slug, title, summary, preview, publication status, optional variant and capability flags, documentation, and a lazy module loader. Keep heavy imports out of registry metadata. Each module owns its art, assets, styles and lifecycle, and exposes introductory replay and optional audio controls through a small typed interface when needed. Document how to scaffold a new experiment. Validate duplicate IDs and missing metadata in tests/build checks.
 
-The shell owns navigation, routing, fullscreen (feature-detected), sound preference (off by default), exhibition mode and shared loading/error states. Published entries only are eligible for random entry and standard navigation. A direct URL takes precedence over random selection. Browser back/forward and refresh should work; configure static-host routing fallback as needed.
+The shell owns navigation, routing, fullscreen (feature-detected), sound preference (off by default), exhibition mode and shared loading/error states. Published entries only are eligible for random entry, Shuffle and the archive. Previous and Next walk every registered world by catalogue number. A direct URL takes precedence over random selection. Browser back/forward and refresh should work; configure static-host routing fallback as needed.
 
 ## Lifecycle and loading
 Load the selected module and only required assets. One lightweight signature preloader, available without GSAP or WebGL, appears only on meaningful waits. Real progress if measurable; otherwise indeterminate. No forced delay. Ignore stale loads on fast navigation; provide retry and a route to another experiment. Use interruptible transitions, custom hooks where warranted and crossfade fallback. Dispose animation timelines, listeners, timers, RAF loops, media, WebGL resources and observers on exit. Avoid running inactive experiments in the background. Respect reduced motion and stop/pause effects where needed.
