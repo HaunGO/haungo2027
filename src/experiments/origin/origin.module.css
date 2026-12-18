@@ -92,22 +92,14 @@
 
 .markSvg {
   display: block;
-  width: 3.03128em;
+  /* viewBox 435×183 — same aspect as the exported lockup paths */
+  width: 4.04098em;
   height: 1.7em;
   overflow: visible;
 }
 
 .mark :global(#origin-lockup) {
   isolation: isolate;
-}
-
-.mark :global(.origin-letter) {
-  cursor: grab;
-}
-
-.mark :global(.origin-letter[data-dragging='true']) {
-  cursor: grabbing;
-  z-index: 1;
 }
 
 @media (max-width: 600px) {
