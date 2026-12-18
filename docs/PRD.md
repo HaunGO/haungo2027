@@ -1,0 +1,43 @@
+# HaunGo.net — An Experiment in Identity
+**Living PRD · v1.1 · December 2026**  
+**Status:** Foundation and first vertical slice (000 Origin) built on the local `rebirth` branch; see DECISIONS.md ADR-010 to ADR-020.
+
+## 1. Vision
+HaunGo.net is an evolving exhibition of personal identity through typography, art, interaction, parody and creative coding. The website itself is the portfolio piece.
+
+Present Brandon Haun as a creative developer, technologist, frontend engineer and independent digital artist. Build toward the quality of Awwwards, The FWA and CSS Design Awards, while keeping the experience original, efficient and technically restrained. Recognition is an ambition, not a launch dependency.
+
+**Make the simple extraordinary. One identity. Infinite interpretations. Complexity must be earned.**
+
+## 2. Experience
+- Open the home page with a randomly selected published experiment on each visit. Direct experiment links open their intended work.
+- Every experiment is its own visual world. HaunGo must appear somewhere, including abstract interpretations, capitalization variants and optional `.net`. No fixed palette, typography or required animation technique.
+- Persistent, minimal, accessible navigation: previous/next, shuffle, replay, fullscreen, archive, information and sound toggle where applicable. Experiments may restyle the controls without changing their semantics or discoverability.
+- Manual navigation by default; optional exhibition/autoplay mode. Custom entrance/exit transitions with a simple crossfade fallback.
+- Replay restarts the introductory animation, where one exists. Static work is equally valid; hide or disable inapplicable controls.
+- Silent by default; optional experiment-specific sound effects or audio experiences.
+- Editorial thumbnail archive with titles and descriptions. Each experiment has a stable shareable URL and an information view covering inspiration, technologies, development insights and GitHub source links where appropriate.
+- Dedicated About and Contact section; discreet link to https://brandonhaun.com/.
+- Separate laboratory for unfinished work; keep it outside the primary random selection and published collection. Maintain a private creative backlog.
+
+## 3. Shared design system
+Provide a public `/styleguide` page: a refined, portfolio-quality living specimen of the actual shared UI. Demonstrate minimal tokens, typography, color, spacing, buttons, icons, navigation, focus/hover/active/disabled states, loading and default transitions, and responsive/accessibility behavior. Use real components, not duplicate mockups. Keep the system lean; experiments can freely depart from its visual language.
+
+## 4. Technical foundation
+React + strict TypeScript + Vite; CSS/SCSS, custom properties, CSS Modules and Tailwind CSS. GSAP is the preferred animation library, never mandatory. Independently load experiments and heavy dependencies only when necessary. File-based registry and Markdown documentation; static hosting with automatic previews, preferably GitHub + Vercel. No backend or database without a justified need. ESLint, Prettier, essential tests and a documented experiment scaffold. See ARCHITECTURE.md.
+
+## 5. Loading, performance and access
+- One signature, lightweight HaunGo preloader, only when meaningful loading occurs; never add artificial waiting. Load only what is immediately necessary. Recover cleanly from loading or feature failures.
+- Every experiment supports desktop, tablet and mobile; compositions and effects may vary by device. Mouse/pointer, touch/gesture and keyboard; device motion/orientation when creatively appropriate and permissioned.
+- Target WCAG 2.2 AA across the site; shared navigation must always be accessible. Provide applicable motion controls, reduced-motion alternatives, focus handling and equivalents for essential visual interactions.
+- Support modern Chrome, Safari, Firefox and Edge through feature detection. No legacy browser requirement.
+- Evaluate performance per experiment using Lighthouse and Core Web Vitals. Aim for good CWV: LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at the 75th percentile when field data is available. Lab testing is not proof of field INP or conformance.
+
+## 6. Launch gate
+Target five exceptional experiments, but publish when sufficiently polished rather than meeting a quota. Launch requires original art direction, polished navigation and loading, complete responsive support, and performance/accessibility verification. Confirm direct links, replay, sound controls, transition interruption and experiment cleanup; check real browser behavior and essential keyboard/touch flows. Unfinished work stays in the laboratory.
+
+## 7. Ongoing direction
+Maintain this PRD, EXPERIMENTS.md (creative backlog), and DECISIONS.md (concise architectural decision log). Build in short, focused sessions. Support variants, topical/seasonal releases and new work whenever inspiration strikes.
+
+## 8. Open decisions
+Remaining launch experiments beyond 000 Origin, the final shell visual identity (provisional per ADR-018), detailed exhibition timing, deployment/repository setup (local-only per ADR-020) and public promotion/submission strategy are not locked. URL conventions (ADR-012) and the preloader design (ADR-016) were decided on 2026-12-12. Public source repository and formal case study are not required. See CREATIVE_DIRECTION.md for benchmarks; ROADMAP.md for sequencing; HANDOFF.md for agent instructions.

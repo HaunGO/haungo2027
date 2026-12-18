@@ -1,50 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HAUNGO.net</title>
-<meta name="theme-color" content="#0c0d0f">
-<style>
-  html, body { height: 100%; margin: 0; }
-  body {
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: radial-gradient(120% 90% at 50% 45%, #14161a 0%, #0c0d0f 55%, #08090a 100%);
-    color: #e9e5dd;
-    display: grid;
-    place-items: center;
-    -webkit-font-smoothing: antialiased;
-  }
-  h1 {
-    margin: 0;
-    padding: 0 4vw;
-    font-family: Georgia, "Times New Roman", Times, serif;
-    font-optical-sizing: auto;
-    font-weight: 800;
-    font-size: clamp(3.25rem, 17.5vw, 13rem);
-    line-height: 1;
-    letter-spacing: -0.3em;
-    /* cancel the trailing tracking so the word sits truly centered */
-    text-indent: -0.02em;
-    white-space: nowrap;
-  }
-  h1 .tld {
-    display: block;
-    text-align: right;
-    text-indent: 0;
-    font-size: 1em;
-    letter-spacing: -0.2em;
-    line-height: 1;
-    margin-top: -0.3em;
-    margin-right: -0.02em;
-  }
-  @media (max-width: 600px) {
-    h1 { padding: 0 3vw; font-size: 24vw; position: relative; left: -0.14em; }
-  }
-</style>
-</head>
-<body>
-<h1>HAUNGO<span class="tld">.net</span></h1>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>HaunGo.net</title>
+    <meta
+      name="description"
+      content="HaunGo.net is an evolving exhibition of identity by Brandon Haun: one name, many visual worlds in typography, art, interaction and creative code."
+    />
+    <meta name="theme-color" content="#0c0d0f" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      html {
+        background: #0c0d0f;
+        color-scheme: dark;
+      }
+      #hg-preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: grid;
+        place-items: center;
+        background: #0c0d0f;
+        color: #e9e5dd;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+      }
+      #hg-preloader[data-state='boot'] {
+        animation: hg-preloader-in 240ms ease-out 400ms both;
+      }
+      #hg-preloader[data-state='visible'] {
+        animation: hg-preloader-in 240ms ease-out both;
+      }
+      .hg-preloader__letters {
+        display: flex;
+        gap: 0.4em;
+        font:
+          700 1.125rem/1 Georgia,
+          'Times New Roman',
+          Times,
+          serif;
+      }
+      .hg-preloader__letters span {
+        opacity: 0.22;
+        animation: hg-preloader-letter 1.2s ease-in-out infinite;
+        animation-delay: calc(var(--i) * 120ms);
+      }
+      #hg-preloader[data-state='idle'] .hg-preloader__letters span {
+        animation: none;
+      }
+      .hg-preloader__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @keyframes hg-preloader-in {
+        from {
+          opacity: 0;
+          visibility: hidden;
+        }
+        to {
+          opacity: 1;
+          visibility: visible;
+        }
+      }
+      @keyframes hg-preloader-letter {
+        0%,
+        100% {
+          opacity: 0.22;
+        }
+        40% {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hg-preloader__letters span {
+          animation: none;
+          opacity: 0.72;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hg-preloader" data-state="boot" role="status">
+      <span class="hg-preloader__letters" aria-hidden="true">
+        <span style="--i: 0">H</span><span style="--i: 1">A</span><span style="--i: 2">U</span
+        ><span style="--i: 3">N</span><span style="--i: 4">G</span><span style="--i: 5">O</span>
+      </span>
+      <span class="hg-preloader__label">Loading</span>
+    </div>
+    <noscript>
+      <style>
+        #hg-preloader {
+          display: none;
+        }
+      </style>
+      <p style="margin: 0; padding: 2rem; font-family: Georgia, serif; color: #e9e5dd">
+        HaunGo.net is an interactive exhibition and needs JavaScript to run.
+      </p>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

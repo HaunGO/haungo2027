@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Test artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+e2e/.cache/
+
+# Local only
+.DS_Store
+_archive/
+HaunGo-GrokBuild-Handoff-*.zip
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
