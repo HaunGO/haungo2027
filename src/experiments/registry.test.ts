@@ -40,9 +40,7 @@ describe('experiment folders', () => {
       ['000', 'origin', 'Origin'],
       ['001', '001', 'Melt'],
       ['002', '002', 'Untitled'],
-      ['003', '003', 'Untitled'],
-      ['004', '004', 'Untitled'],
-      ['005', '005', 'Untitled'],
+      ['003', '003', 'Pixel'],
     ]);
   });
 });

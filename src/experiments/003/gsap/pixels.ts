@@ -1,5 +1,5 @@
 /**
- * Pointer pixelation for 008 Pixel.
+ * Pointer pixelation for 003 Pixel.
  * Near the pointer the crisp Georgia lockup breaks into big, fat, square pixels:
  * a chunky mosaic sampled from the real letter ink, fuzzy at its rim.
  */
@@ -26,8 +26,8 @@ const ENTER_TIME = 0.22;
 const LEAVE_TIME = 0.55;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const MASK_ID = 'pixel-mask-008';
-const FADE_ID = 'pixel-mask-fade-008';
+const MASK_ID = 'pixel-mask-003';
+const FADE_ID = 'pixel-mask-fade-003';
 
 export function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
