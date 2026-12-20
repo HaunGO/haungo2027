@@ -5,13 +5,16 @@
  */
 
 /** Side of each square pixel, as a fraction of the lockup's rendered width. */
-export const PIXEL_CELL_RATIO = 1 / 20;
+export const PIXEL_CELL_RATIO = 1 / 46;
 
 /** Smallest and largest square pixel, in CSS pixels. */
-export const PIXEL_CELL_LIMITS = { min: 14, max: 50 } as const;
+export const PIXEL_CELL_LIMITS = { min: 6, max: 20 } as const;
 
 /** Radius of the pixelated disc around the pointer, in square pixels. */
-export const PIXEL_RADIUS_CELLS = 6.4;
+export const PIXEL_RADIUS_CELLS = 4.5;
+
+/** Touch devices get a wider pixelated disc so it remains visible around a thumb. */
+export const PIXEL_TOUCH_RADIUS_SCALE = 1.85;
 
 /** Share of that radius, measured in from the rim, that fades from crisp to fully pixelated. */
 export const PIXEL_FEATHER = 0.55;
@@ -66,7 +69,7 @@ export function pixelFill(coverage: number): number {
 
 export interface PixelControls {
   /** Move the pixel disc with the pointer. */
-  readonly move: (clientX: number, clientY: number) => void;
+  readonly move: (clientX: number, clientY: number, pointerType?: string) => void;
   /** Ease the pixels back to the crisp lockup. */
   readonly rest: () => void;
   readonly destroy: () => void;
@@ -74,6 +77,7 @@ export interface PixelControls {
 
 interface Grid {
   readonly cell: number;
+  readonly pad: number;
   readonly cols: number;
   readonly rows: number;
   readonly originX: number;
@@ -152,7 +156,7 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
   let gridKey = '';
   let rasterToken = 0;
 
-  const pointer = { x: -1e4, y: -1e4, inside: false };
+  const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, inside: false, touch: false };
   let amount = 0;
   let frame = 0;
   let lastTime = 0;
@@ -160,13 +164,16 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
 
   const dprOf = () => Math.min(2, window.devicePixelRatio || 1);
 
+  const padOf = (svgWidth: number) => Math.ceil(pixelCellSize(Math.max(1, svgWidth)) * 12);
+
   const place = () => {
     const hostRect = host.getBoundingClientRect();
     const svgRect = svg.getBoundingClientRect();
-    canvas.style.left = String(svgRect.left - hostRect.left) + 'px';
-    canvas.style.top = String(svgRect.top - hostRect.top) + 'px';
-    canvas.style.width = String(svgRect.width) + 'px';
-    canvas.style.height = String(svgRect.height) + 'px';
+    const pad = padOf(svgRect.width);
+    canvas.style.left = String(svgRect.left - hostRect.left - pad) + 'px';
+    canvas.style.top = String(svgRect.top - hostRect.top - pad) + 'px';
+    canvas.style.width = String(svgRect.width + pad * 2) + 'px';
+    canvas.style.height = String(svgRect.height + pad * 2) + 'px';
     return svgRect;
   };
 
@@ -179,8 +186,9 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
     gridKey = key;
     const token = ++rasterToken;
 
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    const pad = padOf(width);
+    canvas.width = Math.round((width + pad * 2) * dpr);
+    canvas.height = Math.round((height + pad * 2) * dpr);
 
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.querySelector('#origin-fusion')?.remove();
@@ -212,12 +220,15 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
       const data = sampleContext.getImageData(0, 0, width, height).data;
 
       const cell = pixelCellSize(width);
-      // Center the grid on the lockup so the squares sit evenly across it.
-      const cols = Math.ceil(width / cell) + 1;
-      const rows = Math.ceil(height / cell) + 1;
-      const originX = (width - cols * cell) / 2;
-      const originY = (height - rows * cell) / 2;
-      const coverage = new Float32Array(cols * rows);
+      // Extend the grid past the lockup box so big pixels bleed beyond top, bottom, and sides.
+      const padCells = Math.ceil(pad / cell);
+      const baseCols = Math.ceil(width / cell) + 1;
+      const baseRows = Math.ceil(height / cell) + 1;
+      const cols = baseCols + padCells * 2;
+      const rows = baseRows + padCells * 2;
+      const originX = (width - baseCols * cell) / 2 - padCells * cell;
+      const originY = (height - baseRows * cell) / 2 - padCells * cell;
+      const rawCoverage = new Float32Array(cols * rows);
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
           const x0 = Math.max(0, Math.floor(originX + col * cell));
@@ -232,10 +243,38 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
               count++;
             }
           }
-          coverage[row * cols + col] = count ? sum / count / 255 : 0;
+          rawCoverage[row * cols + col] = count ? sum / count / 255 : 0;
         }
       }
-      grid = { cell, cols, rows, originX, originY, width, coverage };
+      // Multi-pass soft bleed around ink: dense and attached near letters, tapering out past the bounds.
+      let current = new Float32Array(rawCoverage);
+      const passes = [
+        { orth: 0.45, diag: 0.22 },
+      ];
+      for (const pass of passes) {
+        const next = new Float32Array(current);
+        for (let row = 0; row < rows; row++) {
+          for (let col = 0; col < cols; col++) {
+            const idx = row * cols + col;
+            let best = current[idx] ?? 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = row + dr;
+                const nc = col + dc;
+                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                const v = current[nr * cols + nc] ?? 0;
+                const weight = dr === 0 || dc === 0 ? pass.orth : pass.diag;
+                if (v * weight > best) best = v * weight;
+              }
+            }
+            next[idx] = best;
+          }
+        }
+        current = next;
+      }
+      const coverage = current;
+      grid = { cell, pad, cols, rows, originX, originY, width, coverage };
       requestDraw();
     };
     image.onerror = () => {
@@ -262,8 +301,10 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
       return;
     }
 
-    const { cell, cols, rows, originX, originY, width, coverage } = grid;
-    const radius = cell * PIXEL_RADIUS_CELLS * amount;
+    const { cell, pad, cols, rows, originX, originY, width, coverage } = grid;
+    context.translate(pad, pad);
+    const radiusScale = pointer.touch ? PIXEL_TOUCH_RADIUS_SCALE : 1;
+    const radius = cell * PIXEL_RADIUS_CELLS * radiusScale * amount;
     context.fillStyle = PIXEL_INK;
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
@@ -271,12 +312,30 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
         if (fill <= 0) continue;
         const cx = originX + (col + 0.5) * cell;
         const cy = originY + (row + 0.5) * cell;
-        const mix = pixelMix(Math.hypot(cx - pointer.x, cy - pointer.y), radius);
+        const dx = cx - pointer.x;
+        const dy = cy - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        const mix = pixelMix(dist, radius);
         if (mix <= 0) continue;
-        // Squares swell from small to full size as the disc reaches them.
-        const side = cell * fill * (0.35 + 0.65 * mix) + 0.6;
+        // Deterministic per-cell hash so each block scatters organically without flickering.
+        const h1 = Math.sin(col * 12.9898 + row * 78.233) * 43758.5453;
+        const h2 = Math.sin(col * 39.346 + row * 11.135) * 24634.6345;
+        const jx = (h1 - Math.floor(h1)) * 2 - 1;
+        const jy = (h2 - Math.floor(h2)) * 2 - 1;
+        const nx = dist > 0.001 ? dx / dist : jx;
+        const ny = dist > 0.001 ? dy / dist : jy;
+        // Warp the letter shape: bulge outward from pointer, scatter into blocks, and drag with motion.
+        const bulge = cell * 2.4 * mix * (0.45 + 0.55 * (1 - dist / Math.max(1, radius)));
+        const scatter = cell * 1.65 * mix;
+        const wx = cx + nx * bulge + jx * scatter + pointer.vx * mix * 0.45;
+        const wy = cy + ny * bulge + jy * scatter + pointer.vy * mix * 0.45;
+        // Quantize lightly toward the pixel grid so distorted chunks read as chunky blocks.
+        const q = cell * 0.5;
+        const px = wx + (Math.round(wx / q) * q - wx) * 0.55 * mix;
+        const py = wy + (Math.round(wy / q) * q - wy) * 0.55 * mix;
+        const side = cell * fill * (0.55 + 0.85 * mix) + 0.6;
         context.globalAlpha = Math.min(1, mix * 1.6);
-        context.fillRect(cx - side / 2, cy - side / 2, side, side);
+        context.fillRect(px - side / 2, py - side / 2, side, side);
       }
     }
     context.globalAlpha = 1;
@@ -301,9 +360,12 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
     const target = pointer.inside ? 1 : 0;
     const tau = target > amount ? ENTER_TIME : LEAVE_TIME;
     amount += (target - amount) * (1 - Math.exp(-dt / tau));
+    pointer.vx *= Math.exp(-dt / 0.14);
+    pointer.vy *= Math.exp(-dt / 0.14);
+    if (Math.hypot(pointer.vx, pointer.vy) < 0.2) { pointer.vx = 0; pointer.vy = 0; }
     if (Math.abs(target - amount) < 0.004) amount = target;
     draw();
-    if (amount !== target) frame = requestAnimationFrame(tick);
+    if (amount !== target || pointer.vx !== 0 || pointer.vy !== 0) frame = requestAnimationFrame(tick);
     else lastTime = 0;
   };
 
@@ -320,9 +382,13 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
   });
 
   return {
-    move(clientX, clientY) {
+    move(clientX, clientY, pointerType) {
+      const isTouch =
+        pointerType === 'touch' ||
+        (pointerType === undefined && window.matchMedia?.('(pointer: coarse)').matches === true);
+      pointer.touch = isTouch;
       const rect = svg.getBoundingClientRect();
-      const margin = pixelCellSize(rect.width) * PIXEL_RADIUS_CELLS;
+      const margin = pixelCellSize(rect.width) * PIXEL_RADIUS_CELLS * (isTouch ? PIXEL_TOUCH_RADIUS_SCALE : 1);
       const near =
         clientX >= rect.left - margin &&
         clientX <= rect.right + margin &&
@@ -330,8 +396,14 @@ export function attachPixelation(host: HTMLElement, svg: SVGSVGElement): PixelCo
         clientY <= rect.bottom + margin;
       // Keep the last spot while easing out, so the disc fades where it was.
       if (near) {
-        pointer.x = clientX - rect.left;
-        pointer.y = clientY - rect.top;
+        const nx = clientX - rect.left;
+        const ny = clientY - rect.top;
+        if (pointer.inside) {
+          pointer.vx = Math.max(-45, Math.min(45, (nx - pointer.x) * 0.7 + pointer.vx * 0.3));
+          pointer.vy = Math.max(-45, Math.min(45, (ny - pointer.y) * 0.7 + pointer.vy * 0.3));
+        }
+        pointer.x = nx;
+        pointer.y = ny;
       }
       pointer.inside = near;
       requestDraw();

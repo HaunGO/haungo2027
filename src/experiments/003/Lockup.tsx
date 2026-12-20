@@ -70,15 +70,17 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
       let pointerFrame = 0;
       let pointerX = 0;
       let pointerY = 0;
+      let pointerType = 'mouse';
       const onPointerMove = (event: PointerEvent) => {
         if (!live) return;
         pointerX = event.clientX;
         pointerY = event.clientY;
+        pointerType = event.pointerType;
         if (pointerFrame) return;
         pointerFrame = requestAnimationFrame(() => {
           pointerFrame = 0;
           if (!live) return;
-          pixels?.move(pointerX, pointerY);
+          pixels?.move(pointerX, pointerY, pointerType);
         });
       };
       const onPointerEnd = (event: PointerEvent) => {

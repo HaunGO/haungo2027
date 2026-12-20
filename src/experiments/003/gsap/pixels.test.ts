@@ -10,7 +10,7 @@ import {
 describe('pointer pixelation', () => {
   it('uses big square pixels that stay within chunky limits', () => {
     expect(pixelCellSize(200)).toBe(PIXEL_CELL_LIMITS.min);
-    expect(pixelCellSize(700)).toBeCloseTo(700 / 20);
+    expect(pixelCellSize(700)).toBeCloseTo(700 / 46);
     expect(pixelCellSize(2000)).toBe(PIXEL_CELL_LIMITS.max);
   });
 
