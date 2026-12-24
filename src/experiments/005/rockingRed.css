@@ -1,0 +1,153 @@
+.rr-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #0c0d0f;
+  color: #ece0cf;
+  user-select: none;
+  touch-action: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rr-video-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0c0d0f;
+  pointer-events: none;
+}
+
+.rr-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 52%;
+  transform-origin: 50% 55%;
+  filter: contrast(1.06) saturate(1.08);
+  will-change: opacity, transform;
+}
+
+/* Soft dark vignette that integrates the garage edges into #0c0d0f */
+.rr-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    88% 82% at 52% 50%,
+    rgba(12, 13, 15, 0) 35%,
+    rgba(12, 13, 15, 0.42) 76%,
+    rgba(12, 13, 15, 0.88) 100%
+  );
+}
+
+.rr-brush-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: contents;
+}
+
+.rr-math-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.rr-logo-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: var(--hg-rail-clearance, 0px);
+  pointer-events: none;
+}
+
+.rr-mark-host {
+  position: relative;
+  margin: 0;
+  padding: 0 4vw;
+  max-width: 100%;
+  overflow: visible;
+  font-size: clamp(3.25rem, 17.5vw, 13rem);
+  line-height: 1;
+  pointer-events: auto;
+  cursor: grab;
+  will-change: transform, opacity;
+}
+
+.rr-mark-host:active {
+  cursor: grabbing;
+}
+
+.rr-mark-svg {
+  display: block;
+  width: 4.04098em;
+  height: 1.7em;
+  overflow: visible;
+  filter: drop-shadow(0 12px 32px rgba(198, 59, 66, 0.28))
+    drop-shadow(0 2px 10px rgba(236, 224, 207, 0.16));
+}
+
+.rr-mark-host .origin-letter {
+  fill: url(#rocking-red-logo-fill);
+  stroke: rgba(242, 223, 200, 0.32);
+  stroke-width: 0.75;
+  paint-order: stroke fill;
+}
+
+.rr-subtle-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--hg-rail-clearance, 56px) + 18px);
+  transform: translateX(-50%);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(236, 224, 207, 0.38);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  white-space: nowrap;
+}
+
+.rr-subtle-hint[data-visible='true'] {
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .rr-video {
+    object-position: 58% 50%;
+  }
+
+  .rr-mark-host {
+    left: -0.1em;
+    padding: 0 3vw;
+    font-size: 22.5vw;
+  }
+
+  .rr-subtle-hint {
+    bottom: calc(var(--hg-rail-clearance, 56px) + 64px);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (max-height: 420px) {
+  .rr-mark-host {
+    font-size: clamp(2.5rem, 14vw, 8rem);
+  }
+}
