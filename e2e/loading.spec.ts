@@ -46,7 +46,7 @@ test('a slow navigation keeps the current page until the next world is ready', a
     await route.continue();
   });
 
-  await page.getByRole('link', { name: '001 Melt' }).click();
+  await page.getByRole('link', { name: '001 Goo' }).click();
   await expect(page.locator('#hg-preloader')).toHaveAttribute('data-state', 'visible');
   await expect(page).toHaveURL(/\/archive$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Archive' })).toBeVisible();

@@ -42,7 +42,7 @@ describe('getControlState', () => {
     expect(getControlState(published, three)).toMatchObject({ previous: two, next: undefined });
   });
 
-  it('hides Previous, Next and Shuffle when only one experiment is published', () => {
+  it('stops Previous and Next, and hides Shuffle, when only one experiment is published', () => {
     expect(getControlState([one], one)).toMatchObject({
       previous: undefined,
       next: undefined,

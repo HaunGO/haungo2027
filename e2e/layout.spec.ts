@@ -16,7 +16,7 @@ test('no page scrolls sideways', async ({ page }) => {
   }
 });
 
-test('the rail never covers the Melt lockup, in either orientation', async ({ page }) => {
+test('the rail never covers the Goo lockup, in either orientation', async ({ page }) => {
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('No viewport');
   await page.goto('/001');
@@ -105,7 +105,7 @@ test.describe('reduced motion', () => {
 
   test('removes shell motion', async ({ page }) => {
     await page.goto('/001/info');
-    const dialog = page.getByRole('dialog', { name: 'Melt' });
+    const dialog = page.getByRole('dialog', { name: 'Goo' });
     await expect(dialog).toBeVisible();
     expect(await dialog.evaluate((node) => getComputedStyle(node).animationName)).toBe('none');
     const letter = page.locator('.hg-preloader__letters span').first();

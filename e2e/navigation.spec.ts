@@ -26,7 +26,7 @@ test.describe('entry and history', () => {
 
   test('opens a different published world on refresh', async ({ page }) => {
     await page.goto('/001');
-    await expect(page.getByRole('heading', { level: 1, name: '001 Melt' })).toBeAttached();
+    await expect(page.getByRole('heading', { level: 1, name: '001 Goo' })).toBeAttached();
     await page.reload();
     await expect(page).not.toHaveURL(/\/001$/);
     await expect(page).toHaveURL(/\/00[2-6]$/);
@@ -49,7 +49,7 @@ test.describe('deep links', () => {
 
   test('opens the info view directly and closes it to the world', async ({ page }) => {
     await page.goto('/001/info');
-    const dialog = page.getByRole('dialog', { name: 'Melt' });
+    const dialog = page.getByRole('dialog', { name: 'Goo' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('heading', { name: 'Inspiration' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeAttached();
@@ -62,8 +62,8 @@ test.describe('deep links', () => {
 
   test('closes the info view with Back after opening it from the rail', async ({ page }) => {
     await page.goto('/001');
-    await page.getByRole('link', { name: '001 Melt, info' }).click();
-    await expect(page.getByRole('dialog', { name: 'Melt' })).toBeVisible();
+    await page.getByRole('link', { name: '001 Goo, info' }).click();
+    await expect(page.getByRole('dialog', { name: 'Goo' })).toBeVisible();
     await expect(page).toHaveURL(/\/001\/info$/);
 
     await page.goBack();
@@ -84,8 +84,8 @@ test.describe('deep links', () => {
 test.describe('site pages', () => {
   test('the archive links each world and the styleguide', async ({ page }) => {
     await page.goto('/archive');
-    await page.getByRole('link', { name: '001 Melt' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: '001 Melt' })).toBeAttached();
+    await page.getByRole('link', { name: '001 Goo' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: '001 Goo' })).toBeAttached();
     await expect(page).toHaveURL(/\/001$/);
 
     await page.goto('/archive');

@@ -8,7 +8,7 @@ test('reaches the rail, the info view and the archive by keyboard, with visible 
   await page.goto('/001');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   const rail = page.getByRole('navigation', { name: 'Exhibition' });
-  const caption = rail.getByRole('link', { name: '001 Melt, info' });
+  const caption = rail.getByRole('link', { name: '001 Goo, info' });
   await expect(caption).toBeVisible();
 
   await pressTab(page, browserName);
@@ -20,7 +20,7 @@ test('reaches the rail, the info view and the archive by keyboard, with visible 
   await expectFocusRing(caption);
 
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Melt' });
+  const dialog = page.getByRole('dialog', { name: 'Goo' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
 
@@ -29,6 +29,7 @@ test('reaches the rail, the info view and the archive by keyboard, with visible 
   await expect(page).toHaveURL(/\/001$/);
   await expect(caption).toBeFocused();
 
+  await expect(rail.getByRole('button', { name: 'Previous' })).toBeDisabled();
   const next = rail.getByRole('link', { name: 'Next: 002 Golden' });
   await pressTab(page, browserName);
   await expect(next).toBeFocused();
@@ -58,7 +59,7 @@ test('moves through a page in order with a visible ring on every stop', async ({
     'HaunGo.net',
     'Archive',
     'About',
-    '001 Melt',
+    '001 Goo',
     '002 Golden',
     '003 Pixel',
     '004 Spark',

@@ -13,7 +13,7 @@ export interface ControlRailProps {
   title: string;
   infoTo: To;
   archiveTo: To;
-  /** Each optional control is hidden when it does not apply. */
+  /** Previous and Next stay visible; they disable when there is no destination. */
   previousTo?: To | undefined;
   nextTo?: To | undefined;
   /** Accessible name for Previous, including the destination when known. */
@@ -22,6 +22,7 @@ export interface ControlRailProps {
   nextLabel?: string | undefined;
   onShuffle?: (() => void) | undefined;
   onReplay?: (() => void) | undefined;
+  /** Shuffle, Replay, Sound and Fullscreen are hidden when they do not apply. */
   sound?: Toggle | undefined;
   fullscreen?: Toggle | undefined;
   /** The current world's rail colors. */
@@ -49,6 +50,7 @@ export function ControlRail({
   label = 'Exhibition',
 }: ControlRailProps) {
   const style = { '--rail-fg': colors.fg, '--rail-bg': colors.bg } as CSSProperties;
+  const noop = () => undefined;
 
   return (
     <nav aria-label={label} className="hg-rail" style={style} data-rail>
@@ -65,21 +67,37 @@ export function ControlRail({
         <Icon name="info" className="size-4" />
       </Link>
       <ul className="hg-rail-group hg-controls">
-        {previousTo !== undefined && (
-          <li>
+        <li>
+          {previousTo !== undefined ? (
             <IconButton
               to={previousTo}
               icon="previous"
               label={previousLabel}
               forcedState={forcedState}
             />
-          </li>
-        )}
-        {nextTo !== undefined && (
-          <li>
+          ) : (
+            <IconButton
+              icon="previous"
+              label={previousLabel}
+              onClick={noop}
+              disabled
+              forcedState={forcedState}
+            />
+          )}
+        </li>
+        <li>
+          {nextTo !== undefined ? (
             <IconButton to={nextTo} icon="next" label={nextLabel} forcedState={forcedState} />
-          </li>
-        )}
+          ) : (
+            <IconButton
+              icon="next"
+              label={nextLabel}
+              onClick={noop}
+              disabled
+              forcedState={forcedState}
+            />
+          )}
+        </li>
         {onShuffle && (
           <li>
             <IconButton

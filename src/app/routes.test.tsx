@@ -221,8 +221,8 @@ describe('control rail', () => {
     renderApp('/alpha', createRegistry([alpha]));
     await screen.findByText('Looping world');
     const controls = within(rail());
-    expect(controls.queryByRole('link', { name: /^Previous/ })).not.toBeInTheDocument();
-    expect(controls.queryByRole('link', { name: /^Next/ })).not.toBeInTheDocument();
+    expect(controls.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    expect(controls.getByRole('button', { name: 'Next' })).toBeDisabled();
     expect(controls.queryByRole('button', { name: 'Shuffle' })).not.toBeInTheDocument();
     expect(controls.queryByRole('button', { name: 'Sound' })).not.toBeInTheDocument();
     expect(controls.getByRole('button', { name: 'Replay' })).toBeVisible();
@@ -236,12 +236,22 @@ describe('control rail', () => {
   it('steps from a laboratory piece to the next catalogue number', async () => {
     renderApp('/draft');
     await screen.findByText('Calm world, sound off');
-    expect(within(rail()).queryByRole('link', { name: /^Previous/ })).not.toBeInTheDocument();
+    expect(within(rail()).getByRole('button', { name: 'Previous' })).toBeDisabled();
     expect(within(rail()).getByRole('link', { name: 'Next: 001 Alpha' })).toHaveAttribute(
       'href',
       '/alpha',
     );
     expect(within(rail()).getByRole('button', { name: 'Shuffle' })).toBeVisible();
+  });
+
+  it('keeps Next visible and disabled on the last world', async () => {
+    renderApp('/gamma', createRegistry([draft, alpha, beta, gamma]));
+    await screen.findByText('Calm world, sound off');
+    expect(within(rail()).getByRole('link', { name: 'Previous: 002 Beta' })).toHaveAttribute(
+      'href',
+      '/beta',
+    );
+    expect(within(rail()).getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 
   it('shuffles to another published experiment', async () => {
@@ -491,6 +501,8 @@ describe('site pages', () => {
     expect(specimens.map((nav) => nav.getAttribute('aria-label'))).toEqual([
       'Rail specimen',
       'Rail restyled by a light world specimen',
+      'Rail at the first world specimen',
+      'Rail at the last world specimen',
       'Rail, hover state specimen',
       'Rail, focus state specimen',
       'Rail, active state specimen',

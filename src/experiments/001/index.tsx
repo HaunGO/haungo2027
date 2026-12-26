@@ -1,12 +1,7 @@
 import type { ExperimentProps } from '../types';
-import { Lockup } from './Lockup';
-import styles from './experiment.module.css';
+import { GooStage } from './GooStage';
 
-/** Pointer melt of the Georgia lockup for 001 Melt. */
+/** 001 Goo: the Georgia lockup as warm wax to poke, pull and smear. */
 export default function Experiment({ reducedMotion }: ExperimentProps) {
-  return (
-    <div className={styles.world}>
-      <Lockup reducedMotion={reducedMotion} />
-    </div>
-  );
+  return <GooStage reducedMotion={reducedMotion} />;
 }

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, type To } from 'react-router';
 import { holdPreloader, PRELOADER_DELAY_MS, releasePreloader } from '../app/preloader';
 import { useReducedMotion } from '../app/preferences';
 import { ArchiveCard } from '../components/ArchiveCard';
@@ -271,11 +271,15 @@ function RailSpecimen({
   label,
   world,
   forcedState,
+  at,
 }: {
   label: string;
   world: World;
   forcedState?: ForcedState;
+  at?: 'start' | 'end';
 }) {
+  const previousTo: To | undefined = at === 'start' ? undefined : SPECIMEN_LINK;
+  const nextTo: To | undefined = at === 'end' ? undefined : SPECIMEN_LINK;
   const [soundOn, setSoundOn] = useState(false);
   const [fullscreenOn, setFullscreenOn] = useState(false);
 
@@ -288,10 +292,10 @@ function RailSpecimen({
           title="Origin"
           infoTo={SPECIMEN_LINK}
           archiveTo={SPECIMEN_LINK}
-          previousTo={SPECIMEN_LINK}
-          nextTo={SPECIMEN_LINK}
-          previousLabel="Previous: 000 Origin"
-          nextLabel="Next: 001 Melt"
+          previousTo={previousTo}
+          nextTo={nextTo}
+          previousLabel={at === 'start' ? 'Previous' : 'Previous: 000 Origin'}
+          nextLabel={at === 'end' ? 'Next' : 'Next: 001 Goo'}
           onShuffle={noop}
           onReplay={noop}
           sound={{
@@ -403,7 +407,7 @@ export function StyleguidePage() {
           optional. Each world sets its own type; the shell itself uses Georgia for display and the
           system sans for text. The original lockup lives on in the numbered worlds, starting with{' '}
           <Link to="/001" className="hg-inline-link">
-            001 Melt
+            001 Goo
           </Link>
           .
         </p>
@@ -477,14 +481,16 @@ export function StyleguidePage() {
 
       <Section id="controls">
         <p className="max-w-[40rem] text-muted">
-          The control rail sits over every world. Controls that do not apply are hidden rather than
-          disabled, and the rail wraps onto two rows on narrow screens. Previous and Next stay in
-          the tab order and name their destination. Sound and Fullscreen toggle here so you can try
-          their pressed states.
+          The control rail sits over every world. Previous and Next stay visible: they disable at
+          the first and last worlds, and otherwise stay in the tab order and name their destination.
+          Other controls that do not apply are hidden. The rail wraps onto two rows on narrow
+          screens. Sound and Fullscreen toggle here so you can try their pressed states.
         </p>
         <div className="mt-m grid gap-m">
           <RailSpecimen label="Rail" world={DARK_WORLD} />
           <RailSpecimen label="Rail restyled by a light world" world={LIGHT_WORLD} />
+          <RailSpecimen label="Rail at the first world" world={DARK_WORLD} at="start" />
+          <RailSpecimen label="Rail at the last world" world={DARK_WORLD} at="end" />
           {FORCED_STATES.map((state) => (
             <RailSpecimen
               key={state}

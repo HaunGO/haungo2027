@@ -38,7 +38,7 @@ describe('experiment folders', () => {
     expect(
       registry.all.map((experiment) => [experiment.id, experiment.slug, experiment.title]),
     ).toEqual([
-      ['001', '001', 'Melt'],
+      ['001', '001', 'Goo'],
       ['002', '002', 'Golden'],
       ['003', '003', 'Pixel'],
       ['004', '004', 'Spark'],

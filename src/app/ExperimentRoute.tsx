@@ -99,10 +99,10 @@ export function ExperimentRoute() {
         title={experiment.title}
         infoTo={`/${experiment.slug}/info`}
         archiveTo="/archive"
-        previousTo={previous && `/${previous.slug}`}
-        nextTo={next && `/${next.slug}`}
-        previousLabel={previous && `Previous: ${previous.id} ${previous.title}`}
-        nextLabel={next && `Next: ${next.id} ${next.title}`}
+        previousTo={previous ? `/${previous.slug}` : undefined}
+        nextTo={next ? `/${next.slug}` : undefined}
+        previousLabel={previous ? `Previous: ${previous.id} ${previous.title}` : 'Previous'}
+        nextLabel={next ? `Next: ${next.id} ${next.title}` : 'Next'}
         onShuffle={controls.shufflePool.length > 0 ? shuffle : undefined}
         onReplay={controls.replay ? restart : undefined}
         sound={
