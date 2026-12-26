@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRegistry, type Registry } from '../experiments/registry';
 import type { ExperimentModule, ExperimentProps } from '../experiments/types';
 import { makeExperiment } from '../test/fixtures';
+import { resetDocumentLoad } from './reload';
 import { createRoutes } from './routes';
 
 const lifecycle = { mounts: 0, unmounts: 0, activeLoops: 0 };
@@ -83,9 +84,17 @@ function rail() {
   return screen.getByRole('navigation', { name: 'Exhibition' });
 }
 
+function stubNavigation(type: string) {
+  vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+    { type },
+  ] as unknown as PerformanceEntryList);
+}
+
 beforeEach(() => {
+  vi.restoreAllMocks();
   Object.assign(lifecycle, { mounts: 0, unmounts: 0, activeLoops: 0 });
   fragileBroken = false;
+  resetDocumentLoad();
 });
 
 describe('entering at /', () => {
@@ -119,6 +128,40 @@ describe('entering at /', () => {
     await act(() => router.navigate('/'));
     expect(router.state.location.pathname).toBe('/gamma');
     expect(router.state.historyAction).toBe('PUSH');
+  });
+});
+
+describe('refreshing a world', () => {
+  it('opens a different published experiment', async () => {
+    stubNavigation('reload');
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { router } = renderApp('/alpha');
+    expect(await screen.findByRole('heading', { level: 1, name: '002 Beta' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/beta');
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  it('keeps a direct link on a first visit', async () => {
+    stubNavigation('navigate');
+    renderApp('/beta');
+    expect(await screen.findByRole('heading', { level: 1, name: '002 Beta' })).toBeInTheDocument();
+  });
+
+  it('keeps the info view of the current world', async () => {
+    stubNavigation('reload');
+    const { router } = renderApp('/beta/info');
+    expect(await screen.findByRole('dialog', { name: 'Beta' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/beta/info');
+  });
+
+  it('does not re-roll later in-app navigation after a refresh', async () => {
+    stubNavigation('reload');
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { router } = renderApp('/alpha');
+    await screen.findByRole('heading', { level: 1, name: '002 Beta' });
+    await act(() => router.navigate('/gamma'));
+    expect(await screen.findByRole('heading', { level: 1, name: '003 Gamma' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/gamma');
   });
 });
 
@@ -164,19 +207,22 @@ describe('control rail', () => {
   it('links Previous and Next through the catalogue by number', async () => {
     renderApp('/alpha');
     await screen.findByText('Looping world');
-    expect(within(rail()).getByRole('link', { name: 'Previous' })).toHaveAttribute(
+    expect(within(rail()).getByRole('link', { name: 'Previous: 000 Draft' })).toHaveAttribute(
       'href',
       '/draft',
     );
-    expect(within(rail()).getByRole('link', { name: 'Next' })).toHaveAttribute('href', '/beta');
+    expect(within(rail()).getByRole('link', { name: 'Next: 002 Beta' })).toHaveAttribute(
+      'href',
+      '/beta',
+    );
   });
 
   it('shows only the controls that apply', async () => {
     renderApp('/alpha', createRegistry([alpha]));
     await screen.findByText('Looping world');
     const controls = within(rail());
-    expect(controls.queryByRole('link', { name: 'Previous' })).not.toBeInTheDocument();
-    expect(controls.queryByRole('link', { name: 'Next' })).not.toBeInTheDocument();
+    expect(controls.queryByRole('link', { name: /^Previous/ })).not.toBeInTheDocument();
+    expect(controls.queryByRole('link', { name: /^Next/ })).not.toBeInTheDocument();
     expect(controls.queryByRole('button', { name: 'Shuffle' })).not.toBeInTheDocument();
     expect(controls.queryByRole('button', { name: 'Sound' })).not.toBeInTheDocument();
     expect(controls.getByRole('button', { name: 'Replay' })).toBeVisible();
@@ -190,8 +236,11 @@ describe('control rail', () => {
   it('steps from a laboratory piece to the next catalogue number', async () => {
     renderApp('/draft');
     await screen.findByText('Calm world, sound off');
-    expect(within(rail()).queryByRole('link', { name: 'Previous' })).not.toBeInTheDocument();
-    expect(within(rail()).getByRole('link', { name: 'Next' })).toHaveAttribute('href', '/alpha');
+    expect(within(rail()).queryByRole('link', { name: /^Previous/ })).not.toBeInTheDocument();
+    expect(within(rail()).getByRole('link', { name: 'Next: 001 Alpha' })).toHaveAttribute(
+      'href',
+      '/alpha',
+    );
     expect(within(rail()).getByRole('button', { name: 'Shuffle' })).toBeVisible();
   });
 
@@ -218,10 +267,10 @@ describe('control rail', () => {
   it('keeps focus on the control used and announces the new experiment', async () => {
     const { user } = renderApp('/alpha');
     await screen.findByText('Looping world');
-    const next = within(rail()).getByRole('link', { name: 'Next' });
+    const next = within(rail()).getByRole('link', { name: 'Next: 002 Beta' });
     await user.click(next);
     await screen.findByRole('heading', { level: 1, name: '002 Beta' });
-    const nextAfter = within(rail()).getByRole('link', { name: 'Next' });
+    const nextAfter = within(rail()).getByRole('link', { name: 'Next: 003 Gamma' });
     expect(nextAfter).toHaveFocus();
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('002 Beta');
@@ -272,7 +321,7 @@ describe('experiment lifecycle', () => {
   it('releases every loop when leaving', async () => {
     const { user } = renderApp('/alpha');
     await screen.findByText('Looping world');
-    await user.click(within(rail()).getByRole('link', { name: 'Next' }));
+    await user.click(within(rail()).getByRole('link', { name: 'Next: 002 Beta' }));
     await screen.findByText('Calm world, sound off');
     expect(lifecycle.activeLoops).toBe(0);
   });
@@ -408,7 +457,7 @@ describe('site pages', () => {
       .map((heading) => heading.textContent);
     expect(titles).toEqual(['Alpha', 'Beta', 'Gamma']);
 
-    await user.click(screen.getByRole('link', { name: 'Beta' }));
+    await user.click(screen.getByRole('link', { name: '002 Beta' }));
 
     await screen.findByRole('heading', { level: 1, name: '002 Beta' });
     expect(router.state.location.pathname).toBe('/beta');

@@ -43,6 +43,30 @@
   cursor: grab;
 }
 
+.mark :global(.origin-letter[data-magnet='true']) {
+  stroke: none;
+  stroke-width: 0;
+}
+
+.mark :global(#untitled-gold-layer),
+.mark :global(#untitled-sheen-layer) {
+  pointer-events: none;
+}
+
+.mark :global(#untitled-gold-layer) {
+  filter: drop-shadow(0 2px 3px rgb(28 18 4 / 0.5)) drop-shadow(0 0 10px rgb(240 204 85 / 0.38));
+}
+
+.mark :global(.untitled-extrude),
+.mark :global(.untitled-gold) {
+  pointer-events: none;
+}
+
+.mark :global(.untitled-sheen) {
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
 .mark :global(.origin-letter[data-dragging='true']) {
   cursor: grabbing;
   z-index: 1;

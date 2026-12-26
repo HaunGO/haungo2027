@@ -7,7 +7,7 @@ export const ORIGIN_EASE = {
 export const ORIGIN_DURATION = {
   assemblyLetter: 1.35,
   assemblyStagger: 0.075,
-  snapBack: 0.85,
+  snapBack: 0.72,
   neighborFollow: 0.35,
   fusionFade: 0.38,
 } as const;

@@ -22,6 +22,7 @@ export function makeExperiment(
     ...fixtureMeta,
     title: overrides.slug,
     preview: undefined,
+    previewSm: undefined,
     load: () => Promise.resolve({ default: Component }),
     loadInfo: () => Promise.resolve(`<p>Notes on ${overrides.slug}.</p>`),
     ...overrides,

@@ -1,5 +1,5 @@
 import { Link, useLoaderData } from 'react-router';
-import { formatDate } from '../components/InfoDialog';
+import { ArchiveCard } from '../components/ArchiveCard';
 import { PageFrame } from '../components/PageFrame';
 import type { Experiment } from '../experiments/types';
 
@@ -17,36 +17,7 @@ export function ArchivePage() {
       ) : (
         <ul className="mt-l grid gap-x-m gap-y-l sm:grid-cols-2 lg:grid-cols-3">
           {experiments.map((experiment, index) => (
-            <li key={experiment.slug} className="hg-card">
-              <div className="overflow-hidden rounded-xl border border-line bg-raised">
-                {experiment.preview ? (
-                  <img
-                    src={experiment.preview}
-                    alt=""
-                    width={1200}
-                    height={630}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={index === 0 ? 'high' : 'auto'}
-                    decoding="async"
-                    className="hg-card__image aspect-[1200/630] w-full object-cover"
-                  />
-                ) : (
-                  <div className="grid aspect-[1200/630] place-items-center font-display text-title text-muted">
-                    {experiment.title}
-                  </div>
-                )}
-              </div>
-              <p className="mt-s font-mono text-small text-muted">
-                {experiment.id} ·{' '}
-                <time dateTime={experiment.date}>{formatDate(experiment.date)}</time>
-              </p>
-              <h2 className="mt-2xs font-display text-title text-ink">
-                <Link to={`/${experiment.slug}`} className="hg-card__link">
-                  {experiment.title}
-                </Link>
-              </h2>
-              <p className="mt-2xs max-w-[36rem] text-muted">{experiment.summary}</p>
-            </li>
+            <ArchiveCard key={experiment.slug} experiment={experiment} eager={index === 0} />
           ))}
         </ul>
       )}

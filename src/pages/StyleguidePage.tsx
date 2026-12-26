@@ -2,12 +2,14 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { holdPreloader, PRELOADER_DELAY_MS, releasePreloader } from '../app/preloader';
 import { useReducedMotion } from '../app/preferences';
+import { ArchiveCard } from '../components/ArchiveCard';
 import { ControlRail } from '../components/ControlRail';
 import { ErrorState } from '../components/ErrorState';
 import { Icon, ICON_NAMES } from '../components/Icon';
 import { IconButton, type ForcedState } from '../components/IconButton';
 import { InfoDialog } from '../components/InfoDialog';
 import { PageFrame } from '../components/PageFrame';
+import { registry } from '../experiments';
 import { hexContrast } from '../utils/contrast';
 
 const SECTIONS = [
@@ -78,7 +80,7 @@ const MOTION_TOKENS = [
 ] as const;
 
 const KEYBOARD_MAP = [
-  { term: 'Tab, Shift+Tab', detail: 'Move between controls' },
+  { term: 'Tab, Shift+Tab', detail: 'Move between controls, including Previous and Next' },
   { term: 'Enter, Space', detail: 'Activate a control' },
   { term: '← →', detail: 'Previous or next world, unless focus is inside the artwork' },
   { term: 'Esc', detail: 'Close the info view and return focus to its link' },
@@ -288,6 +290,8 @@ function RailSpecimen({
           archiveTo={SPECIMEN_LINK}
           previousTo={SPECIMEN_LINK}
           nextTo={SPECIMEN_LINK}
+          previousLabel="Previous: 000 Origin"
+          nextLabel="Next: 001 Melt"
           onShuffle={noop}
           onReplay={noop}
           sound={{
@@ -384,7 +388,7 @@ export function StyleguidePage() {
         <ol className="flex flex-wrap gap-x-s text-small">
           {SECTIONS.map(({ id, title }, index) => (
             <li key={id}>
-              <a href={`#${id}`} className="hg-inline-link inline-flex min-h-8 items-center">
+              <a href={`#${id}`} className="hg-inline-link inline-flex min-h-11 items-center">
                 <span className="font-mono text-muted">{String(index + 1).padStart(2, '0')}</span>{' '}
                 {title}
               </a>
@@ -397,9 +401,9 @@ export function StyleguidePage() {
         <p className="max-w-[40rem] text-muted">
           One identity, many interpretations. Every capitalization is valid and the .net is
           optional. Each world sets its own type; the shell itself uses Georgia for display and the
-          system sans for text. The original lockup lives on as{' '}
-          <Link to="/origin" className="hg-inline-link">
-            000 Origin
+          system sans for text. The original lockup lives on in the numbered worlds, starting with{' '}
+          <Link to="/001" className="hg-inline-link">
+            001 Melt
           </Link>
           .
         </p>
@@ -474,8 +478,9 @@ export function StyleguidePage() {
       <Section id="controls">
         <p className="max-w-[40rem] text-muted">
           The control rail sits over every world. Controls that do not apply are hidden rather than
-          disabled, and the rail wraps onto two rows on narrow screens. Sound and Fullscreen toggle
-          here so you can try their pressed states.
+          disabled, and the rail wraps onto two rows on narrow screens. Previous and Next stay in
+          the tab order and name their destination. Sound and Fullscreen toggle here so you can try
+          their pressed states.
         </p>
         <div className="mt-m grid gap-m">
           <RailSpecimen label="Rail" world={DARK_WORLD} />
@@ -538,6 +543,37 @@ export function StyleguidePage() {
             </button>
           </li>
         </ul>
+
+        <h3 className="mt-l font-display text-[1.125rem] text-ink">Archive cards</h3>
+        <p className="mt-s max-w-[40rem] text-muted">
+          Each published world is one card: the logo, the catalogue number on the frame, and the
+          title. The whole card is a single link named with the number and the title.
+        </p>
+        <ul className="mt-s grid gap-x-m gap-y-l sm:grid-cols-2">
+          {registry.published[0] && (
+            <ArchiveCard experiment={registry.published[0]} headingLevel="h3" />
+          )}
+          {registry.published[0] && (
+            <ArchiveCard experiment={registry.published[0]} headingLevel="h3" forcedState="hover" />
+          )}
+          {registry.published[0] && (
+            <ArchiveCard experiment={registry.published[0]} headingLevel="h3" forcedState="focus" />
+          )}
+          <ArchiveCard
+            experiment={{
+              id: '000',
+              slug: '001',
+              title: 'Missing preview',
+              summary:
+                'A published card still needs a title when the thumbnail has not been captured.',
+              date: '2026-12-11',
+              preview: undefined,
+              previewSm: undefined,
+            }}
+            headingLevel="h3"
+          />
+        </ul>
+        <Label>default · hover · focus · missing preview</Label>
       </Section>
 
       <Section id="loading">
@@ -575,8 +611,8 @@ export function StyleguidePage() {
         <TermList items={KEYBOARD_MAP} />
         <ul className="mt-m grid max-w-[44rem] list-disc gap-xs ps-m text-muted">
           <li>
-            Every focusable element shows a two-tone ring, white outside and black inside, so it
-            stays visible over any world.
+            Every page starts with a skip link to the main content. Every focusable element shows a
+            two-tone ring, white outside and black inside, so it stays visible over any world.
           </li>
           <li>Controls are at least 44 by 44 pixels, above the 24 pixel minimum in WCAG 2.2.</li>
           <li>

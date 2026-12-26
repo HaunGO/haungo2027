@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { MAGNET_GOLD_LAYER_ID, MAGNET_SHEEN_LAYER_ID } from '../magnet';
 import { ORIGIN_DURATION } from './constants';
 
 export type OriginMode = 'letters' | 'fusion';
@@ -23,6 +24,7 @@ export function attachOriginFusion(
 ): FusionControls {
   const fusion = svg.querySelector<SVGGElement>('#origin-fusion');
   const displacement = svg.querySelector('feDisplacementMap');
+  const overlays = svg.querySelectorAll(`#${MAGNET_GOLD_LAYER_ID}, #${MAGNET_SHEEN_LAYER_ID}`);
   let mode: OriginMode = 'letters';
 
   const applyMode = (next: OriginMode) => {
@@ -32,6 +34,7 @@ export function attachOriginFusion(
     if (next === 'fusion') {
       setDragEnabled(false);
       gsap.to(letters, { opacity: 0, duration: ORIGIN_DURATION.fusionFade, ease: 'power2.out' });
+      gsap.to(overlays, { opacity: 0, duration: ORIGIN_DURATION.fusionFade, ease: 'power2.out' });
       gsap.set(fusion, { pointerEvents: 'auto' });
       gsap.to(fusion, { opacity: 1, duration: ORIGIN_DURATION.fusionFade, ease: 'power2.out' });
       return;
@@ -43,6 +46,7 @@ export function attachOriginFusion(
       onComplete: () => gsap.set(fusion, { pointerEvents: 'none' }),
     });
     gsap.to(letters, { opacity: 1, duration: ORIGIN_DURATION.fusionFade, ease: 'power2.out' });
+    gsap.to(overlays, { opacity: 1, duration: ORIGIN_DURATION.fusionFade, ease: 'power2.out' });
     if (displacement) {
       gsap.to(displacement, { attr: { scale: 0 }, duration: 0.45, ease: 'power2.out' });
     }

@@ -24,4 +24,4 @@ The `/styleguide` **Motion** section hosts living GSAP specimens: adjustable par
 
 ## Origin (000)
 
-Font-independent Georgia **SVG paths**: timeline-based **assembly**, **Draggable** letters with neighbor **push & pull** via `quickTo`, elastic **snap** to rest, and optional **fusion warp**. Replay remounts the stage and reruns the intro when `capabilities.intro` is true. Overlap uses CSS `z-index`, not DOM reorder.
+Font-independent Georgia **SVG paths**: timeline-based **assembly**, a **goo** that gathers the real letter paths inside a pointer hit about 100px wide and eases from a light melt at the rim to a heavy one on the ink, and optional **fusion warp**. Letters outside the hit stay sharp vectors. The letters are not draggable. Replay remounts the stage and reruns the intro when `capabilities.intro` is true. The filter stays on while that melt eases off over a couple of seconds, then it is removed.

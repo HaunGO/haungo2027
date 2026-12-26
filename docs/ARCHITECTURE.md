@@ -21,7 +21,7 @@ The laboratory index page waits for step 4. Lab experiments carry `noindex` and 
 ## Experiment contract (agreed: ADR-014, ADR-015)
 A typed registry exposes lightweight metadata: stable ID/slug, title, summary, preview, publication status, optional variant and capability flags, documentation, and a lazy module loader. Keep heavy imports out of registry metadata. Each module owns its art, assets, styles and lifecycle, and exposes introductory replay and optional audio controls through a small typed interface when needed. Document how to scaffold a new experiment. Validate duplicate IDs and missing metadata in tests/build checks.
 
-The shell owns navigation, routing, fullscreen (feature-detected), sound preference (off by default), exhibition mode and shared loading/error states. Published entries only are eligible for random entry, Shuffle and the archive. Previous and Next walk every registered world by catalogue number. A direct URL takes precedence over random selection. Browser back/forward and refresh should work; configure static-host routing fallback as needed.
+The shell owns navigation, routing, fullscreen (feature-detected), sound preference (off by default), exhibition mode and shared loading/error states. Published entries only are eligible for random entry, Shuffle and the archive. Previous and Next walk every registered world by catalogue number. A direct URL takes precedence over random selection. Refreshing a world opens a different published experiment. Browser back/forward should work; configure static-host routing fallback as needed.
 
 ## Lifecycle and loading
 Load the selected module and only required assets. One lightweight signature preloader, available without GSAP or WebGL, appears only on meaningful waits. Real progress if measurable; otherwise indeterminate. No forced delay. Ignore stale loads on fast navigation; provide retry and a route to another experiment. Use interruptible transitions, custom hooks where warranted and crossfade fallback. Dispose animation timelines, listeners, timers, RAF loops, media, WebGL resources and observers on exit. Avoid running inactive experiments in the background. Respect reduced motion and stop/pause effects where needed.
@@ -81,6 +81,6 @@ Set from the baseline with room for ordinary growth. Check them at the end of ea
 Each experiment gets its own weight budget, set from its first measurement and recorded in its backlog entry, because a typographic world and a WebGL one cannot share a ceiling.
 
 **Follow-ups from the baseline:**
-- Give archive previews a smaller `srcset` variant: phones show the 1200 px image at 362 px (Lighthouse estimates 18 KiB and 150 ms of LCP).
+- Archive previews now ship a 640-wide `preview-sm.jpg` for `srcset`. Phones no longer need the 1200 px file.
 - Render-blocking CSS costs about 150 ms of mobile FCP; inline critical CSS only if the shell grows.
 - About 48–50 KiB of shell JavaScript is unused on first load, mostly React DOM and React Router features a page doesn't touch; revisit if the shell budget gets tight.

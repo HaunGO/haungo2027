@@ -24,6 +24,7 @@ export interface ExperimentSources {
   readonly component: Record<string, () => Promise<ExperimentModule>>;
   readonly info: Record<string, () => Promise<string>>;
   readonly preview: Record<string, string>;
+  readonly previewSm: Record<string, string>;
 }
 
 export interface Registry {
@@ -51,6 +52,7 @@ export function collectExperiments(sources: ExperimentSources): {
   const components = byFolder(sources.component);
   const infos = byFolder(sources.info);
   const previews = byFolder(sources.preview);
+  const previewSms = byFolder(sources.previewSm);
   const experiments: Experiment[] = [];
   const problems: string[] = [];
 
@@ -70,10 +72,11 @@ export function collectExperiments(sources: ExperimentSources): {
       problems.push(`${folder}: slug "${meta.slug}" must equal the folder name`);
     }
     const preview = previews.get(folder);
+    const previewSm = previewSms.get(folder);
     if (meta.status === 'published' && !preview) {
       problems.push(`${folder}: published experiments need a preview.jpg (npm run previews)`);
     }
-    experiments.push({ ...meta, preview, load, loadInfo });
+    experiments.push({ ...meta, preview, previewSm, load, loadInfo });
   }
 
   return { experiments, problems };

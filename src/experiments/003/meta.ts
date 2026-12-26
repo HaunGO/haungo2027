@@ -5,7 +5,7 @@ export const meta = {
   slug: '003',
   title: 'Pixel',
   summary: 'The Georgia HAUNGO.net lockup breaks into big, fat, square pixels under the pointer.',
-  status: 'lab',
+  status: 'published',
   date: '2026-12-20',
   capabilities: { intro: true, audio: false },
   controls: { fg: '#e9e5dd', bg: '#0c0d0f' },

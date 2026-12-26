@@ -46,15 +46,72 @@ export const SVG_ASSEMBLY_MOTION = {
   assemblyStart: PIXEL_ASSEMBLY_START,
 } as const;
 
+interface PxRect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+const LETTER_BY_ID = Object.fromEntries(LETTERS.map((entry) => [entry.id, entry])) as Record<
+  LetterId,
+  (typeof LETTERS)[number]
+>;
+
+function clipCenter(id: LetterId): { x: number; y: number } {
+  const { clip } = LETTER_BY_ID[id];
+  return {
+    x: clip.x + clip.width / 2,
+    y: clip.y + clip.height / 2,
+  };
+}
+
+function clipRect(id: LetterId): PxRect {
+  return { ...LETTER_BY_ID[id].clip };
+}
+
+/** Positive = separating gap; negative = overlap (touching capitals). */
+function axisAlignedGap(a: PxRect, b: PxRect): number {
+  const gapX = Math.max(a.x - (b.x + b.width), b.x - (a.x + a.width));
+  const gapY = Math.max(a.y - (b.y + b.height), b.y - (a.y + a.height));
+  if (gapX <= 0 && gapY <= 0) return -1;
+  if (gapX <= 0) return gapY;
+  if (gapY <= 0) return gapX;
+  return Math.hypot(gapX, gapY);
+}
+
+function smooth01(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  return clamped * clamped * (3 - 2 * clamped);
+}
+
+/** Rest-pose coupling from clip layout: overlap, gap, and center distance. */
+export function neighborInfluence(dragged: LetterId, letter: LetterId): number {
+  if (dragged === letter) return 1;
+
+  const gap = axisAlignedGap(clipRect(dragged), clipRect(letter));
+  if (gap < 0) return 0.48;
+
+  const touchGap = 14;
+  if (gap < touchGap) {
+    return 0.4 + (1 - gap / touchGap) * 0.1;
+  }
+
+  const from = clipCenter(dragged);
+  const to = clipCenter(letter);
+  const centerDistance = Math.hypot(to.x - from.x, to.y - from.y);
+  const influenceRadius = 260;
+  const proximity = smooth01(1 - centerDistance / influenceRadius);
+  return proximity * 0.5;
+}
+
 export function neighborPull(
   dragged: LetterId,
   offset: { x: number; y: number },
   letter: LetterId,
 ): { x: number; y: number } {
-  const i = LETTER_ORDER.indexOf(dragged);
-  const j = LETTER_ORDER.indexOf(letter);
-  const distance = Math.abs(i - j);
-  if (distance === 0) return offset;
-  const falloff = distance === 1 ? 0.45 : distance === 2 ? 0.22 : 0.1;
-  return { x: offset.x * falloff, y: offset.y * falloff };
+  if (dragged === letter) return offset;
+  const strength = neighborInfluence(dragged, letter);
+  if (strength <= 0) return { x: 0, y: 0 };
+  return { x: offset.x * strength, y: offset.y * strength };
 }

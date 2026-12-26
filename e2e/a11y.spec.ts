@@ -4,7 +4,7 @@ import { expectPreloaderGone } from './helpers';
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-for (const path of ['/origin', '/origin/info', '/archive', '/about', '/styleguide', '/nope']) {
+for (const path of ['/001', '/001/info', '/archive', '/about', '/styleguide', '/nope']) {
   test(`${path} has no WCAG 2.2 AA violations`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('h1').first()).toBeAttached();

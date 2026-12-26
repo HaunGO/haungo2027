@@ -18,8 +18,8 @@ export function AboutPage() {
             site itself is the portfolio piece.
           </p>
           <p className="mt-xs text-muted">
-            Each visit opens a random world. The controls along the bottom move between worlds,
-            replay an intro, turn sound on, go fullscreen or open the{' '}
+            Each visit or refresh opens a random world. The controls along the bottom move between
+            worlds, replay an intro, turn sound on, go fullscreen or open the{' '}
             <Link to="/archive" className="hg-inline-link">
               archive
             </Link>

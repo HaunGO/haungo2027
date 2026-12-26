@@ -3,7 +3,7 @@ import { Draggable } from 'gsap/Draggable';
 
 let registered = false;
 
-/** Registers Origin's GSAP plugins once per bundle load. */
+/** Registers GSAP plugins for the parked draggable lockup. The live mark does not drag. */
 export function registerOriginGsap(): void {
   if (registered) return;
   gsap.registerPlugin(Draggable);

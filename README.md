@@ -18,7 +18,7 @@ npm run dev
 | `npm run preview`  | Serve the production build                                                                                                |
 | `npm run check`    | Typecheck, lint, format check, unit tests and build                                                                       |
 | `npm run e2e`      | Playwright and axe on Chromium, Firefox and WebKit at desktop, tablet and phone sizes (run `npx playwright install` once) |
-| `npm run previews` | Regenerate archive thumbnails (`preview.jpg`) for every experiment                                                        |
+| `npm run previews` | Regenerate archive thumbnails (`preview.jpg` and `preview-sm.jpg`) unless `preview.authored` is present                   |
 
 ## Add an experiment
 
@@ -27,7 +27,7 @@ npm run dev
 3. Build the piece in `index.tsx`. It receives `soundOn` and `reducedMotion`. Style it with a CSS Module only: no `:root`, `html`, `body` or bare element selectors, and prefix any `@font-face` family names.
 4. Release every animation loop, timer, listener, observer, media element and WebGL context in effect cleanup, and honor `reducedMotion`. Continuous motion longer than five seconds needs a way to pause.
 5. Write `info.md`: inspiration, technique, notes, credits and source.
-6. Run `npm run previews` for the archive thumbnail, then `npm run check` and `npm run e2e`.
+6. Run `npm run previews` for the default archive frame (`preview.jpg` plus `preview-sm.jpg`). To keep a chosen still, replace `preview.jpg` and add an empty `preview.authored` file so capture will not overwrite it. Then run `npm run check` and `npm run e2e`.
 7. Change `status` to `'published'` once the piece passes the quality bar in `docs/CREATIVE_DIRECTION.md`. Lab pieces stay out of the archive and random entry. Previous and Next still step through every world in catalogue order, laboratory included.
 
 ## Docs

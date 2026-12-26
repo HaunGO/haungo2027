@@ -7,6 +7,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { ExperimentRoute, InfoRoute, type ExperimentData, type InfoData } from './ExperimentRoute';
 import { readLastSeen } from './preferences';
 import { isReloading } from './recovery';
+import { isInfoPath, takeReloadReroll } from './reload';
 import { RootLayout } from './RootLayout';
 import { ExperimentError, RootError } from './RouteErrors';
 
@@ -71,6 +72,8 @@ export function createRoutes(registry: Registry): RouteObject[] {
         {
           index: true,
           loader: () => {
+            // Consume a refresh here so the world `/` chooses is not re-rolled again.
+            takeReloadReroll();
             const target = pickRandom(registry.published, readLastSeen());
             const to = target ? `/${target.slug}` : '/archive';
             return rendered ? redirect(to) : replace(to);
@@ -79,8 +82,15 @@ export function createRoutes(registry: Registry): RouteObject[] {
         {
           id: 'experiment',
           path: ':slug',
-          loader: async ({ params }): Promise<ExperimentData> => {
+          loader: async ({ params, request }): Promise<ExperimentData | Response> => {
+            const reroll = takeReloadReroll();
             const experiment = find(registry, params.slug);
+            // Refreshing a world opens a different published one. Direct links and the
+            // info view still open the experiment they name.
+            if (reroll && !isInfoPath(request, experiment.slug)) {
+              const target = pickRandom(registry.published, experiment.slug);
+              if (target && target.slug !== experiment.slug) return replace(`/${target.slug}`);
+            }
             const module = await loaded(experiment.load(), `Experiment "${experiment.slug}"`);
             return {
               experiment,

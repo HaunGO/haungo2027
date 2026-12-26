@@ -13,6 +13,11 @@ const { experiments, problems } = collectExperiments({
     import: 'default',
     query: '?url',
   }),
+  previewSm: import.meta.glob<string>(['./*/preview-sm.jpg', '!./_*/**'], {
+    eager: true,
+    import: 'default',
+    query: '?url',
+  }),
 });
 
 /** Problems in the experiment folders. Unit tests require this to be empty. */
@@ -25,4 +30,9 @@ if (import.meta.env.DEV && registryProblems.length > 0) {
   console.error(`Experiment registry problems:\n- ${registryProblems.join('\n- ')}`);
 }
 
-export const registry = createRegistry(experiments);
+/** Origin stays in the tree, but it is off the live catalogue while the world is broken. */
+const HIDDEN_SLUGS = new Set(['origin']);
+
+export const registry = createRegistry(
+  experiments.filter((experiment) => !HIDDEN_SLUGS.has(experiment.slug)),
+);

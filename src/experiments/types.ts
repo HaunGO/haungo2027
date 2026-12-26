@@ -39,6 +39,8 @@ export interface ExperimentModule {
 export interface Experiment extends ExperimentMeta {
   /** URL of the folder's 1200×630 `preview.jpg`, once captured. */
   readonly preview: string | undefined;
+  /** URL of the folder's 640-wide `preview-sm.jpg`, when that variant exists. */
+  readonly previewSm: string | undefined;
   readonly load: () => Promise<ExperimentModule>;
   /** Resolves to the HTML compiled from the folder's `info.md`. */
   readonly loadInfo: () => Promise<string>;

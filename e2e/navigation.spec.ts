@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-const originHeading = { level: 1, name: '000 Origin' } as const;
+const publishedWorld = /\/00[1-5]$/;
 
 test.describe('entry and history', () => {
   test('replaces / with a published world, so Back skips it', async ({ page }) => {
     await page.goto('/archive');
     await page.goto('/');
-    await expect(page).toHaveURL(/\/origin$/);
-    await expect(page.getByRole('heading', originHeading)).toBeAttached();
+    await expect(page).toHaveURL(publishedWorld);
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
 
     await page.goBack();
 
@@ -17,19 +17,20 @@ test.describe('entry and history', () => {
   test('pushes history when / is visited from inside the site', async ({ page }) => {
     await page.goto('/archive');
     await page.getByRole('link', { name: 'HaunGo.net' }).click();
-    await expect(page).toHaveURL(/\/origin$/);
+    await expect(page).toHaveURL(publishedWorld);
 
     await page.goBack();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Archive' })).toBeVisible();
   });
 
-  test('survives a refresh', async ({ page }) => {
-    await page.goto('/origin');
-    await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeVisible();
+  test('opens a different published world on refresh', async ({ page }) => {
+    await page.goto('/001');
+    await expect(page.getByRole('heading', { level: 1, name: '001 Melt' })).toBeAttached();
     await page.reload();
-    await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeVisible();
-    await expect(page).toHaveTitle('000 Origin · HaunGo.net');
+    await expect(page).not.toHaveURL(/\/001$/);
+    await expect(page).toHaveURL(/\/00[2-5]$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
   });
 });
 
@@ -47,31 +48,31 @@ test.describe('deep links', () => {
   }
 
   test('opens the info view directly and closes it to the world', async ({ page }) => {
-    await page.goto('/origin/info');
-    const dialog = page.getByRole('dialog', { name: 'Origin' });
+    await page.goto('/001/info');
+    const dialog = page.getByRole('dialog', { name: 'Melt' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Story' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Inspiration' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeAttached();
 
     await dialog.getByRole('button', { name: 'Close' }).click();
 
     await expect(dialog).toBeHidden();
-    await expect(page).toHaveURL(/\/origin$/);
+    await expect(page).toHaveURL(/\/001$/);
   });
 
   test('closes the info view with Back after opening it from the rail', async ({ page }) => {
-    await page.goto('/origin');
-    await page.getByRole('link', { name: '000 Origin, info' }).click();
-    await expect(page.getByRole('dialog', { name: 'Origin' })).toBeVisible();
-    await expect(page).toHaveURL(/\/origin\/info$/);
+    await page.goto('/001');
+    await page.getByRole('link', { name: '001 Melt, info' }).click();
+    await expect(page.getByRole('dialog', { name: 'Melt' })).toBeVisible();
+    await expect(page).toHaveURL(/\/001\/info$/);
 
     await page.goBack();
 
     await expect(page.getByRole('dialog')).toBeHidden();
-    await expect(page).toHaveURL(/\/origin$/);
+    await expect(page).toHaveURL(/\/001$/);
   });
 
-  for (const path of ['/nope', '/origin/nope', '/archive/nope']) {
+  for (const path of ['/nope', '/001/nope', '/archive/nope']) {
     test(`shows not found for ${path}`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: 'Nothing here' })).toBeVisible();
@@ -83,9 +84,9 @@ test.describe('deep links', () => {
 test.describe('site pages', () => {
   test('the archive links each world and the styleguide', async ({ page }) => {
     await page.goto('/archive');
-    await page.getByRole('link', { name: 'Origin' }).click();
-    await expect(page.getByRole('heading', originHeading)).toBeAttached();
-    await expect(page).toHaveURL(/\/origin$/);
+    await page.getByRole('link', { name: '001 Melt' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: '001 Melt' })).toBeAttached();
+    await expect(page).toHaveURL(/\/001$/);
 
     await page.goto('/archive');
     await page.getByRole('link', { name: 'styleguide' }).click();

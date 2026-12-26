@@ -20,7 +20,8 @@
     box-shadow: 0 0 0 2px var(--focus-inner);
   }
 
-  [data-route-focus]:focus {
+  [data-route-focus]:focus,
+  #content:focus {
     outline: none;
     box-shadow: none;
   }

@@ -16,8 +16,6 @@ interface LinkProps extends CommonProps {
   onClick?: never;
   pressed?: never;
   disabled?: never;
-  /** Kept out of the tab order when the arrow keys already move between worlds. */
-  tabIndex?: number | undefined;
 }
 
 interface ButtonProps extends CommonProps {
@@ -41,7 +39,7 @@ export function IconButton(props: IconButtonProps) {
 
   if (props.to !== undefined) {
     return (
-      <Link to={props.to} tabIndex={props.tabIndex} {...shared}>
+      <Link to={props.to} {...shared}>
         {icon}
       </Link>
     );

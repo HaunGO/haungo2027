@@ -19,6 +19,7 @@ function sources(overrides: Partial<ExperimentSources> = {}): ExperimentSources 
     component: { './alpha/index.tsx': load },
     info: { './alpha/info.md': loadInfo },
     preview: { './alpha/preview.jpg': '/assets/alpha.jpg' },
+    previewSm: { './alpha/preview-sm.jpg': '/assets/alpha-sm.jpg' },
     ...overrides,
   };
 }
@@ -37,12 +38,23 @@ describe('experiment folders', () => {
     expect(
       registry.all.map((experiment) => [experiment.id, experiment.slug, experiment.title]),
     ).toEqual([
-      ['000', 'origin', 'Origin'],
       ['001', '001', 'Melt'],
-      ['002', '002', 'Untitled'],
+      ['002', '002', 'Golden'],
       ['003', '003', 'Pixel'],
       ['004', '004', 'Spark'],
       ['005', '005', 'Rocking Red'],
+    ]);
+  });
+
+  it('keeps Origin in the tree and off the live catalogue', () => {
+    expect(registry.get('origin')).toBeUndefined();
+    expect(registry.all.map((experiment) => experiment.slug)).not.toContain('origin');
+    expect(registry.published.map((experiment) => experiment.slug)).toEqual([
+      '001',
+      '002',
+      '003',
+      '004',
+      '005',
     ]);
   });
 });
@@ -52,7 +64,11 @@ describe('collectExperiments', () => {
     const { experiments, problems } = collectExperiments(sources());
     expect(problems).toEqual([]);
     expect(experiments).toHaveLength(1);
-    expect(experiments[0]).toMatchObject({ slug: 'alpha', preview: '/assets/alpha.jpg' });
+    expect(experiments[0]).toMatchObject({
+      slug: 'alpha',
+      preview: '/assets/alpha.jpg',
+      previewSm: '/assets/alpha-sm.jpg',
+    });
     expect(experiments[0]?.load).toBe(load);
   });
 

@@ -1,6 +1,7 @@
 import { ViewTransition, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { SITE_NAME, useDocumentTitle } from '../app/head';
+import { CONTENT_ID, SkipLink } from './SkipLink';
 
 export interface PageFrameProps {
   title: string;
@@ -19,6 +20,7 @@ export function PageFrame({ title, intro, children }: PageFrameProps) {
   return (
     <ViewTransition update="none">
       <div className="hg-page">
+        <SkipLink />
         <header className="hg-page__header">
           <Link to="/" className="hg-nav-link font-display text-ink">
             {SITE_NAME}
@@ -38,7 +40,7 @@ export function PageFrame({ title, intro, children }: PageFrameProps) {
             </ul>
           </nav>
         </header>
-        <main className="hg-page__main">
+        <main id={CONTENT_ID} tabIndex={-1} className="hg-page__main">
           <h1 tabIndex={-1} data-route-focus className="font-display text-display text-ink">
             {title}
           </h1>

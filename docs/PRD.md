@@ -1,6 +1,6 @@
 # HaunGo.net — An Experiment in Identity
 **Living PRD · v1.1 · December 2026**  
-**Status:** Foundation and first vertical slice (000 Origin) built on the local `rebirth` branch; see DECISIONS.md ADR-010 to ADR-020.
+**Status:** Foundation and first vertical slice (000 Origin) built; the live catalogue is 001 Melt through 005 Rocking Red while Origin is held off the registry (ADR-030). See DECISIONS.md.
 
 ## 1. Vision
 HaunGo.net is an evolving exhibition of personal identity through typography, art, interaction, parody and creative coding. The website itself is the portfolio piece.
@@ -10,13 +10,13 @@ Present Brandon Haun as a creative developer, technologist, frontend engineer an
 **Make the simple extraordinary. One identity. Infinite interpretations. Complexity must be earned.**
 
 ## 2. Experience
-- Open the home page with a randomly selected published experiment on each visit. Direct experiment links open their intended work.
+- Open the home page with a randomly selected published experiment on each visit or refresh. Direct experiment links open their intended work.
 - Every experiment is its own visual world. HaunGo must appear somewhere, including abstract interpretations, capitalization variants and optional `.net`. No fixed palette, typography or required animation technique.
 - Persistent, minimal, accessible navigation: previous/next, shuffle, replay, fullscreen, archive, information and sound toggle where applicable. Experiments may restyle the controls without changing their semantics or discoverability.
 - Manual navigation by default; optional exhibition/autoplay mode. Custom entrance/exit transitions with a simple crossfade fallback.
 - Replay restarts the introductory animation, where one exists. Static work is equally valid; hide or disable inapplicable controls.
 - Silent by default; optional experiment-specific sound effects or audio experiences.
-- Editorial thumbnail archive with titles and descriptions. Each experiment has a stable shareable URL and an information view covering inspiration, technologies, development insights and GitHub source links where appropriate.
+- Editorial thumbnail archive with titles and descriptions. Each card uses a default frame of the logo and catalogue number; the title names the work. Each experiment has a stable shareable URL and an information view covering inspiration, technologies, development insights and GitHub source links where appropriate.
 - Dedicated About and Contact section; discreet link to https://brandonhaun.com/.
 - Separate laboratory for unfinished work; keep it outside the primary random selection and published collection. Maintain a private creative backlog.
 

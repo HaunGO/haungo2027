@@ -2,6 +2,7 @@ import { useEffect, useState, ViewTransition } from 'react';
 import { Outlet, useLoaderData, useLocation, useNavigate } from 'react-router';
 import { ControlRail } from '../components/ControlRail';
 import { InfoDialog } from '../components/InfoDialog';
+import { CONTENT_ID, SkipLink } from '../components/SkipLink';
 import { pickRandom, type ControlState } from '../experiments/selection';
 import type { Experiment, ExperimentComponent } from '../experiments/types';
 import { useFullscreen } from './fullscreen';
@@ -70,11 +71,15 @@ export function ExperimentRoute() {
     if (target) void navigate(`/${target.slug}`);
   };
 
+  const previous = controls.previous;
+  const next = controls.next;
+
   return (
     <>
+      <SkipLink />
       {/* Crossfades only when the world changes; re-renders and Replay never start one. */}
       <ViewTransition key={experiment.slug} update="none">
-        <main>
+        <main id={CONTENT_ID} tabIndex={-1}>
           <h1 className="sr-only" tabIndex={-1} data-route-focus>
             {experiment.id} {experiment.title}
           </h1>
@@ -94,8 +99,10 @@ export function ExperimentRoute() {
         title={experiment.title}
         infoTo={`/${experiment.slug}/info`}
         archiveTo="/archive"
-        previousTo={controls.previous && `/${controls.previous.slug}`}
-        nextTo={controls.next && `/${controls.next.slug}`}
+        previousTo={previous && `/${previous.slug}`}
+        nextTo={next && `/${next.slug}`}
+        previousLabel={previous && `Previous: ${previous.id} ${previous.title}`}
+        nextLabel={next && `Next: ${next.id} ${next.title}`}
         onShuffle={controls.shufflePool.length > 0 ? shuffle : undefined}
         onReplay={controls.replay ? restart : undefined}
         sound={

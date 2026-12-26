@@ -16,6 +16,10 @@ export interface ControlRailProps {
   /** Each optional control is hidden when it does not apply. */
   previousTo?: To | undefined;
   nextTo?: To | undefined;
+  /** Accessible name for Previous, including the destination when known. */
+  previousLabel?: string | undefined;
+  /** Accessible name for Next, including the destination when known. */
+  nextLabel?: string | undefined;
   onShuffle?: (() => void) | undefined;
   onReplay?: (() => void) | undefined;
   sound?: Toggle | undefined;
@@ -34,6 +38,8 @@ export function ControlRail({
   archiveTo,
   previousTo,
   nextTo,
+  previousLabel = 'Previous',
+  nextLabel = 'Next',
   onShuffle,
   onReplay,
   sound,
@@ -64,21 +70,14 @@ export function ControlRail({
             <IconButton
               to={previousTo}
               icon="previous"
-              label="Previous"
+              label={previousLabel}
               forcedState={forcedState}
-              tabIndex={-1}
             />
           </li>
         )}
         {nextTo !== undefined && (
           <li>
-            <IconButton
-              to={nextTo}
-              icon="next"
-              label="Next"
-              forcedState={forcedState}
-              tabIndex={-1}
-            />
+            <IconButton to={nextTo} icon="next" label={nextLabel} forcedState={forcedState} />
           </li>
         )}
         {onShuffle && (
