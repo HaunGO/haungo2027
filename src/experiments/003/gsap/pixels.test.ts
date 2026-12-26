@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  INTRO_JITTER,
+  INTRO_SWEEP,
+  introStart,
   PIXEL_CELL_LIMITS,
   PIXEL_COVERAGE_MIN,
+  PIXEL_GOLD_SHARE,
+  PIXEL_GOLDS,
+  pixelBite,
   pixelCellSize,
+  pixelColor,
   pixelFill,
   pixelMix,
 } from './pixels';
@@ -30,5 +37,33 @@ describe('pointer pixelation', () => {
     expect(pixelFill(1)).toBeCloseTo(1);
     expect(pixelFill(0.3)).toBeGreaterThanOrEqual(0.62);
     expect(pixelFill(0.3)).toBeLessThan(pixelFill(0.9));
+  });
+
+  it('turns a steady share of blocks gold', () => {
+    const golds: readonly string[] = PIXEL_GOLDS;
+    let gold = 0;
+    for (let col = 0; col < 50; col++) {
+      for (let row = 0; row < 50; row++) {
+        const color = pixelColor(col, row);
+        expect(pixelColor(col, row)).toBe(color);
+        if (golds.includes(color)) gold++;
+      }
+    }
+    expect(gold / 2500).toBeGreaterThan(PIXEL_GOLD_SHARE - 0.06);
+    expect(gold / 2500).toBeLessThan(PIXEL_GOLD_SHARE + 0.06);
+  });
+
+  it('bites the letters away quarter by quarter, never at rest and always when lifted', () => {
+    const bites = [pixelBite(0, 0), pixelBite(1, 0), pixelBite(0, 1), pixelBite(1, 1)];
+    expect(new Set(bites).size).toBe(4);
+    expect(Math.min(...bites)).toBeGreaterThan(0);
+    expect(Math.max(...bites)).toBeLessThan(1);
+  });
+
+  it('sweeps the intro from left to right with a ragged edge', () => {
+    expect(introStart(0, 0, 0)).toBeLessThanOrEqual(INTRO_JITTER);
+    expect(introStart(3, 2, 1)).toBeGreaterThanOrEqual(INTRO_SWEEP);
+    expect(introStart(3, 2, 1)).toBeLessThanOrEqual(INTRO_SWEEP + INTRO_JITTER);
+    expect(introStart(3, 0, 0.5)).not.toBe(introStart(3, 1, 0.5));
   });
 });

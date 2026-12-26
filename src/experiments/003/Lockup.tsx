@@ -2,10 +2,9 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import markSvg from './assets/lockup-letters.svg?raw';
-import { createAssemblyTimeline } from './gsap/assembly';
 import { attachOriginFusion, type FusionControls } from './gsap/fusion';
 import { attachPixelation, type PixelControls } from './gsap/pixels';
-import { LETTER_ORDER, SVG_ASSEMBLY_MOTION } from './letterLayout';
+import { LETTER_ORDER } from './letterLayout';
 import styles from './experiment.module.css';
 
 function letterNodes(svg: SVGSVGElement) {
@@ -16,7 +15,7 @@ function letterNodes(svg: SVGSVGElement) {
   });
 }
 
-/** Font-independent Georgia paths: assembly, pointer-triggered pixelation, and fusion warp. */
+/** Font-independent Georgia paths: pixel intro, layered pointer pixels, and fusion warp. */
 export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -58,14 +57,15 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
         transformBox: 'fill-box',
       });
 
+      gsap.set(letters, { x: 0, y: 0, rotation: 0, opacity: 1 });
+
       const markSettled = () => {
-        gsap.set(letters, { x: 0, y: 0, rotation: 0 });
         host.dataset.settled = 'true';
       };
 
-      const pixels = reducedMotion ? null : attachPixelation(host, svg);
+      const pixels = reducedMotion ? null : attachPixelation(host, svg, markSettled);
       pixelsRef.current = pixels;
-      let live = false;
+      let live = true;
 
       let pointerFrame = 0;
       let pointerX = 0;
@@ -83,6 +83,11 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
           pixels?.move(pointerX, pointerY, pointerType);
         });
       };
+      const onPointerDown = (event: PointerEvent) => {
+        if (!live || !event.isPrimary || event.button !== 0) return;
+        pixels?.move(event.clientX, event.clientY, event.pointerType);
+        pixels?.pop(event.clientX, event.clientY);
+      };
       const onPointerEnd = (event: PointerEvent) => {
         if (event.pointerType === 'touch') pixels?.rest();
       };
@@ -91,6 +96,7 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
       };
 
       if (pixels) {
+        host.addEventListener('pointerdown', onPointerDown);
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerEnd);
         window.addEventListener('pointercancel', onPointerEnd);
@@ -104,24 +110,12 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
 
       fusionRef.current = attachOriginFusion(svg, letters, reducedMotion, setLettersLive);
 
-      if (reducedMotion) {
-        gsap.set(letters, { x: 0, y: 0, rotation: 0, opacity: 1 });
-        markSettled();
-        live = true;
-      } else {
-        gsap.set(letters, { opacity: 0 });
-        createAssemblyTimeline(
-          letters,
-          () => {
-            markSettled();
-            live = true;
-          },
-          SVG_ASSEMBLY_MOTION,
-        );
-      }
+      // Without pixels there is no intro to wait for.
+      if (!pixels) markSettled();
 
       return () => {
         if (pointerFrame) cancelAnimationFrame(pointerFrame);
+        host.removeEventListener('pointerdown', onPointerDown);
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerEnd);
         window.removeEventListener('pointercancel', onPointerEnd);

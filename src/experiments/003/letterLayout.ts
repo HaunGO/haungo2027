@@ -12,49 +12,9 @@ export const LETTERS = [
   { id: 't', clip: { x: 384.38, y: 100, width: 50.13, height: 82.38 } },
 ] as const;
 
-const LOCKUP_VIEWBOX = { w: 435, h: 183 } as const;
-const LEGACY_VIEWBOX = { w: 630.50625, h: 353.609375 } as const;
-
 export type LetterId = (typeof LETTERS)[number]['id'];
 
 export const LETTER_ORDER: LetterId[] = ['H', 'A', 'U', 'N', 'G', 'O', 'dot', 'n', 'e', 't'];
-
-/** Assembly origins for a soft elastic settle (viewBox units). */
-export const ASSEMBLY_START: Record<LetterId, { x: number; y: number; rotation: number }> = {
-  H: { x: -140, y: -90, rotation: -11 },
-  A: { x: -90, y: 70, rotation: 8 },
-  U: { x: -40, y: -110, rotation: -6 },
-  N: { x: 30, y: 85, rotation: 7 },
-  G: { x: 80, y: -75, rotation: -9 },
-  O: { x: 130, y: 95, rotation: 10 },
-  dot: { x: 120, y: 110, rotation: 5 },
-  n: { x: 140, y: 125, rotation: 5 },
-  e: { x: 150, y: 132, rotation: 6 },
-  t: { x: 160, y: 140, rotation: 6 },
-};
-
-/** Scatter offsets in current lockup viewBox units (scaled from the legacy intro). */
-const ASSEMBLY_SCALE = 0.34;
-
-export const PIXEL_ASSEMBLY_START: Record<LetterId, { x: number; y: number; rotation: number }> =
-  Object.fromEntries(
-    LETTER_ORDER.map((id) => {
-      const start = ASSEMBLY_START[id];
-      return [
-        id,
-        {
-          x: start.x * ASSEMBLY_SCALE * (LOCKUP_VIEWBOX.w / LEGACY_VIEWBOX.w),
-          y: start.y * ASSEMBLY_SCALE * (LOCKUP_VIEWBOX.h / LEGACY_VIEWBOX.h),
-          rotation: start.rotation,
-        },
-      ];
-    }),
-  ) as Record<LetterId, { x: number; y: number; rotation: number }>;
-
-export const SVG_ASSEMBLY_MOTION = {
-  order: LETTER_ORDER,
-  assemblyStart: PIXEL_ASSEMBLY_START,
-} as const;
 
 interface PxRect {
   readonly x: number;
