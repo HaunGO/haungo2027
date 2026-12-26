@@ -4,25 +4,60 @@ import gsap from 'gsap';
 import markSvgRaw from './assets/lockup-letters.svg?raw';
 import videoSrc from './assets/rocking-red.mp4';
 import {
-  createBrushRibbons,
-  type LiveStroke,
-  renderBrushLayer,
-} from './brushSwirls';
-import {
-  ACT_TIMING,
   clamp01,
-  createPendulumState,
-  type PendulumState,
-  ROCKING_PALETTE,
+  gripAngle,
+  LEVEL,
   sampleRockingState,
   staggeredPeel,
-  stepPendulum,
-  VIDEO_DURATION,
+  stepRock,
+  VIDEO_SOURCE_DURATION,
+  VIDEO_TRIM_START,
 } from './rockingPhysics';
-import { buildMathGeometry } from './swirlGeometry';
+import { createSwoops, renderSwoops } from './swoops';
 import styles from './rockingRed.css?inline';
 
 const LETTER_ORDER = ['H', 'A', 'U', 'N', 'G', 'O', 'dot', 'n', 'e', 't'] as const;
+
+/** Gold underplate: a hair larger than the letters, slipping out behind them as the mark swings. */
+const GOLD_SCALE = 1.007;
+const GOLD_X = 0.45;
+const GOLD_Y = 0.75;
+const GOLD_SLIP = 8;
+
+/** Sideways roll per radian of tilt, as a rocker rolls along the floor. Phones have no room for it. */
+const ROLL_PX = 160;
+const ROLL_MIN_WIDTH = 600;
+
+/** How far a hand can tilt the mark, and where a hard throw starts to push back, in radians. */
+const TILT = { reach: 0.21, limit: 0.26 };
+const TILT_NARROW = { reach: 0.14, limit: 0.16 };
+
+/**
+ * The instructions arch the way the top of the mark swings. The ends tilt as far as the mark does
+ * on a hard throw, so each arrow points along the swing.
+ */
+const HINT_TILT = 18;
+const HINT_RADIUS = 712;
+
+function hintPoint(deg: number, lift = 0): string {
+  const a = (deg * Math.PI) / 180;
+  const r = HINT_RADIUS + lift;
+  return `${(230 + r * Math.sin(a)).toFixed(1)} ${(738 - r * Math.cos(a)).toFixed(1)}`;
+}
+
+const HINT_CURVE = `M ${hintPoint(-HINT_TILT)} A ${HINT_RADIUS} ${HINT_RADIUS} 0 0 1 ${hintPoint(HINT_TILT)}`;
+
+/** An arrow along the curve toward `side`, raised to the middle of the lettering. */
+function hintArrow(side: -1 | 1): string {
+  const r = HINT_RADIUS + 6;
+  const tip = hintPoint(side * HINT_TILT, 6);
+  const barb = side * (HINT_TILT - 0.7);
+  return `M ${hintPoint(side * 12.2, 6)} A ${r} ${r} 0 0 ${side < 0 ? 0 : 1} ${tip} M ${hintPoint(barb, 12)} L ${tip} L ${hintPoint(barb, 0)}`;
+}
+
+function placeGold(gold: SVGGElement, slip = 0): void {
+  gold.style.transform = `translate(${(GOLD_X + slip).toFixed(2)}px, ${GOLD_Y}px) scale(${GOLD_SCALE})`;
+}
 
 /** Initial rocking-arc entry offsets per letter for natural staggered Act 3 resolve. */
 const LETTER_ARC_OFFSETS: readonly { x: number; y: number; rot: number }[] = [
@@ -38,13 +73,6 @@ const LETTER_ARC_OFFSETS: readonly { x: number; y: number; rot: number }[] = [
   { x: 154, y: 54, rot: 19 }, // t
 ];
 
-const LIVE_COLORS = [
-  ROCKING_PALETTE.crimsonVivid,
-  ROCKING_PALETTE.honeyWood,
-  ROCKING_PALETTE.crimsonMid,
-  ROCKING_PALETTE.creamHighlight,
-] as const;
-
 function injectLogoGradient(svg: SVGSVGElement): void {
   const ns = 'http://www.w3.org/2000/svg';
   let defs = svg.querySelector('defs');
@@ -56,10 +84,12 @@ function injectLogoGradient(svg: SVGSVGElement): void {
 
   const grad = document.createElementNS(ns, 'linearGradient');
   grad.setAttribute('id', 'rocking-red-logo-fill');
-  grad.setAttribute('x1', '0%');
-  grad.setAttribute('y1', '0%');
-  grad.setAttribute('x2', '12%');
-  grad.setAttribute('y2', '100%');
+  // One gradient field for the whole lockup (viewBox 0 0 435 × 183), not per-letter boxes.
+  grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+  grad.setAttribute('x1', '0');
+  grad.setAttribute('y1', '0');
+  grad.setAttribute('x2', '52');
+  grad.setAttribute('y2', '183');
 
   const stops: [string, string][] = [
     ['0%', '#f4e4ce'],
@@ -80,27 +110,21 @@ function injectLogoGradient(svg: SVGSVGElement): void {
 /**
  * 005 Rocking Red stage:
  * - Real bentwood rocking video synced to measured damped-pendulum physics
- * - GSAP-animated SVG mathematical geometry (Euler clothoid, golden spirals, epitrochoid)
- * - Canvas 2D multi-filament dry-brush calligraphic swirls
- * - Official Georgia HAUNGO.net SVG logo with staggered peel-in & interactive pendulum rest
+ * - Canvas 2D calligraphic swoops, each one closed tapered shape
+ * - Official Georgia HAUNGO.net SVG logo with staggered peel-in & a grab, drag, let go rock
  */
 export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
   const worldRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const videoLayerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const mathSvgRef = useRef<SVGSVGElement>(null);
-  const mathRigRef = useRef<SVGGElement>(null);
-  const contactDotRef = useRef<SVGCircleElement>(null);
-  const tangentLineRef = useRef<SVGLineElement>(null);
-  const pulseRingRef = useRef<SVGCircleElement>(null);
   const logoHostRef = useRef<HTMLDivElement>(null);
   const lettersRef = useRef<SVGPathElement[]>([]);
 
   const [settled, setSettled] = useState(reducedMotion);
   const [logoReady, setLogoReady] = useState(false);
 
-  const mathSpec = useMemo(() => buildMathGeometry(), []);
-  const ribbons = useMemo(() => createBrushRibbons(), []);
+  const swoops = useMemo(() => createSwoops(), []);
 
   // Inject the official Georgia HAUNGO.net SVG lockup once
   useEffect(() => {
@@ -116,6 +140,16 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
     svg.classList.add('rr-mark-svg');
     injectLogoGradient(svg);
 
+    const outline = svg.querySelector<SVGGElement>('#origin-outline');
+    const lockup = svg.querySelector('#origin-lockup');
+    if (outline && lockup?.parentNode) {
+      lockup.parentNode.insertBefore(outline, lockup);
+      outline.classList.add('rr-mark-outline');
+      outline.removeAttribute('opacity');
+      const outlinePath = outline.querySelector('#origin-outline-path');
+      outlinePath?.classList.add('rr-mark-outline-path');
+    }
+
     const nodes = LETTER_ORDER.map((id) => {
       const el = svg.querySelector<SVGPathElement>(`.origin-letter[data-letter="${id}"]`);
       if (!el) throw new Error(`Missing HAUNGO.net letter path: ${id}`);
@@ -130,11 +164,9 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
       const world = worldRef.current;
       const video = videoRef.current;
       const canvas = canvasRef.current;
-      const mathSvg = mathSvgRef.current;
-      const mathRig = mathRigRef.current;
       const logoHost = logoHostRef.current;
       const letters = lettersRef.current;
-      if (!world || !canvas || !mathSvg || !mathRig || !logoHost || !logoReady || letters.length === 0) {
+      if (!world || !canvas || !logoHost || !logoReady || letters.length === 0) {
         return;
       }
 
@@ -143,84 +175,25 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
         transformBox: 'fill-box',
       });
 
-      const mathPaths = Array.from(mathSvg.querySelectorAll<SVGGeometryElement>('[data-math-path]'));
-      const mathCircles = Array.from(mathSvg.querySelectorAll<SVGCircleElement>('[data-math-circle]'));
-      const whisperNodes = Array.from(mathSvg.querySelectorAll<SVGElement>('[data-math-whisper]'));
-
-      // Measure path lengths for GSAP stroke-dashoffset draw-on animation
-      const pathLengths = mathPaths.map((p) => {
-        const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 600;
-        gsap.set(p, { strokeDasharray: len, strokeDashoffset: reducedMotion ? 0 : len });
-        return len;
-      });
+      const outlineGroup = logoHost.querySelector<SVGGElement>('#origin-outline');
 
       if (reducedMotion) {
         gsap.set(letters, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 });
         gsap.set(logoHost, { opacity: 1, x: 0, rotation: 0 });
-        gsap.set(mathPaths, { opacity: 0.24, strokeDashoffset: 0 });
-        gsap.set(mathCircles, { opacity: 0.18 });
-        gsap.set(whisperNodes, { opacity: 0.2 });
+        if (outlineGroup) {
+          outlineGroup.style.opacity = '1';
+          placeGold(outlineGroup);
+        }
         if (video) {
           video.pause();
-          video.style.opacity = '0';
+        }
+        if (videoLayerRef.current) {
+          videoLayerRef.current.style.opacity = '0';
         }
         setSettled(true);
-        return;
       }
 
-      // Master GSAP timeline synced directly to video.currentTime (scrubbed every frame)
-      const mathTl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
-
-      // Act 1 late whisper (3.1s – 4.5s): mathematical pivot & tangent construction lines fade in softly
-      mathTl.fromTo(
-        whisperNodes,
-        { opacity: 0 },
-        { opacity: 0.42, duration: 1.4, stagger: 0.15 },
-        ACT_TIMING.whisperStart,
-      );
-
-      // Act 2 draw-on (4.5s – 8.2s): GSAP draws clothoid, golden volutes, epitrochoid & osculating circles
-      mathPaths.forEach((p, idx) => {
-        const len = pathLengths[idx] ?? 600;
-        mathTl.fromTo(
-          p,
-          { strokeDashoffset: len, opacity: 0 },
-          { strokeDashoffset: 0, opacity: idx < 3 ? 0.92 : 0.72, duration: 2.2, ease: 'power2.out' },
-          ACT_TIMING.swirlStart + idx * 0.22,
-        );
-      });
-
-      mathTl.fromTo(
-        mathCircles,
-        { opacity: 0, scale: 0.86, transformOrigin: '50% 50%', transformBox: 'fill-box' },
-        { opacity: 0.58, scale: 1, duration: 1.8, stagger: 0.18, ease: 'power2.out' },
-        ACT_TIMING.swirlStart + 0.45,
-      );
-
-      // Act 3 peel & soften (12.0s – 17.5s): outer drafting lines relax into subtle living resting hairlines
-      mathPaths.forEach((p, idx) => {
-        const len = pathLengths[idx] ?? 600;
-        mathTl.to(
-          p,
-          {
-            strokeDashoffset: idx % 2 === 0 ? -len * 0.28 : len * 0.22,
-            opacity: idx === 5 ? 0.28 : 0.16,
-            duration: 3.4,
-            ease: 'sine.inOut',
-          },
-          ACT_TIMING.resolveStart + idx * 0.32,
-        );
-      });
-
-      mathTl.to(
-        mathCircles,
-        { opacity: 0.16, duration: 3.0, stagger: 0.15, ease: 'sine.inOut' },
-        ACT_TIMING.resolveStart + 0.8,
-      );
-      mathTl.to(whisperNodes, { opacity: 0.18, duration: 2.6 }, ACT_TIMING.resolveStart + 1.0);
-
-      // Quick setters for butter-smooth GSAP interactive pointer pulse & rig transforms
-      const pulseRing = pulseRingRef.current;
+      const videoLayer = videoLayerRef.current;
 
       // Resize canvas to crisp devicePixelRatio
       const ctx = canvas.getContext('2d');
@@ -239,131 +212,40 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
       resizeObserver.observe(world);
 
       // Playback & physics state
-      let syntheticTime = 0;
+      let syntheticTime = VIDEO_TRIM_START;
       let videoStarted = false;
       let videoEnded = false;
-      let hasSettled = false;
+      let hasSettled = reducedMotion;
       let lastFrameMs = performance.now();
-      let pendulum: PendulumState = createPendulumState();
-      const liveStrokes: LiveStroke[] = [];
-      let strokeCounter = 0;
+      // Grab the mark and it follows the hand; let go and it keeps the hand's speed.
+      let rock = LEVEL;
+      let across: number | null = null;
+      let lastGrip: number | null = null;
 
-      // Pointer interaction state for Act 4 (and gentle nudges late Act 3)
-      let dragging = false;
-      let lastPointerX = 0;
-      let lastPointerY = 0;
-      let lastSpawnMs = 0;
-
-      const spawnInteractiveSwirl = (clientX: number, clientY: number, vx: number, vy: number) => {
+      const follow = (e: PointerEvent) => {
         const rect = world.getBoundingClientRect();
-        const px = clientX - rect.left;
-        const py = clientY - rect.top;
-        const speed = Math.hypot(vx, vy);
-        const dir = vx >= 0 ? 1 : -1;
-
-        // Build a lush logarithmic spiral calligraphic flourish curling out from the pointer
-        strokeCounter += 1;
-        const pts: { x: number; y: number; vx: number; vy: number }[] = [];
-        const curlSign = strokeCounter % 2 === 0 ? dir : -dir;
-        const baseAngle = Math.atan2(vy, vx) || (dir > 0 ? -0.25 : Math.PI + 0.25);
-        const startR = 14 + Math.min(26, speed * 0.45);
-        const growth = 0.24;
-        const sweep = 3.9 + (strokeCounter % 3) * 0.65;
-        const steps = 34;
-        for (let i = 0; i <= steps; i += 1) {
-          const u = i / steps;
-          const theta = baseAngle - curlSign * 0.8 + curlSign * u * sweep;
-          const r = startR * Math.exp(growth * u * sweep);
-          pts.push({
-            x: px + Math.cos(theta) * r - vx * (1 - u) * 0.45,
-            y: py + Math.sin(theta) * r * 0.74 - vy * (1 - u) * 0.45,
-            vx: vx * 0.05 * (1 - u),
-            vy: vy * 0.05 * (1 - u),
-          });
-        }
-
-        liveStrokes.push({
-          points: pts,
-          color: LIVE_COLORS[strokeCounter % LIVE_COLORS.length]!,
-          width: 6.5 + Math.min(6.0, speed * 0.16),
-          life: 0,
-          maxLife: 1.35 + (strokeCounter % 3) * 0.22,
-          seed: strokeCounter * 11.7,
-        });
-        if (liveStrokes.length > 16) liveStrokes.shift();
-
-        // GSAP SVG math ripple ring at pointer in 1280×720 SVG coords
-        if (pulseRing) {
-          const svgX = (px / Math.max(1, rect.width)) * 1280;
-          const svgY = (py / Math.max(1, rect.height)) * 720;
-          gsap.killTweensOf(pulseRing);
-          gsap.fromTo(
-            pulseRing,
-            { attr: { cx: svgX, cy: svgY, r: 12 }, opacity: 0.65 },
-            { attr: { r: 92 + Math.min(50, speed) }, opacity: 0, duration: 0.85, ease: 'power2.out' },
-          );
-        }
+        across = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
       };
-
       const onPointerDown = (e: PointerEvent) => {
-        dragging = true;
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
-        if (!hasSettled) return;
-        const rect = world.getBoundingClientRect();
-        const side = e.clientX - rect.left < rect.width * 0.5 ? -1 : 1;
-        pendulum = stepPendulum(pendulum, 0.016, side * 34);
-        spawnInteractiveSwirl(e.clientX, e.clientY, side * 18, -8);
+        if (!hasSettled || !e.isPrimary || e.button !== 0) return;
+        world.setPointerCapture(e.pointerId);
+        lastGrip = null;
+        follow(e);
       };
-
       const onPointerMove = (e: PointerEvent) => {
-        const dx = e.clientX - lastPointerX;
-        const dy = e.clientY - lastPointerY;
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
-        if (!hasSettled) return;
-
-        const speed = Math.hypot(dx, dy);
-        if (speed < 1.5) return;
-
-        const torqueScale = dragging ? 1.55 : 0.72;
-        const torque = Math.max(-42, Math.min(42, dx * torqueScale));
-        pendulum = stepPendulum(pendulum, 0.016, torque);
-
-        const now = performance.now();
-        if (now - lastSpawnMs > (dragging ? 95 : 130)) {
-          lastSpawnMs = now;
-          spawnInteractiveSwirl(e.clientX, e.clientY, dx, dy);
-        }
+        if (across !== null && e.isPrimary) follow(e);
+      };
+      const letGo = (e: PointerEvent) => {
+        if (across === null || !e.isPrimary) return;
+        across = null;
       };
 
-      const onPointerUp = () => {
-        dragging = false;
-      };
-
-      const restartExperience = () => {
-        syntheticTime = 0;
-        videoEnded = false;
-        hasSettled = false;
-        setSettled(false);
-        pendulum = createPendulumState();
-        liveStrokes.length = 0;
-        if (video) {
-          video.currentTime = 0;
-          video.style.opacity = '1';
-          void video.play().catch(() => {});
-        }
-      };
-
-      const onDoubleClick = () => {
-        restartExperience();
-      };
-
-      world.addEventListener('pointerdown', onPointerDown);
-      window.addEventListener('pointermove', onPointerMove);
-      window.addEventListener('pointerup', onPointerUp);
-      window.addEventListener('pointercancel', onPointerUp);
-      world.addEventListener('dblclick', onDoubleClick);
+      if (!reducedMotion) {
+        world.addEventListener('pointerdown', onPointerDown);
+        world.addEventListener('pointermove', onPointerMove);
+        world.addEventListener('pointerup', letGo);
+        world.addEventListener('pointercancel', letGo);
+      }
 
       const onVideoEnded = () => {
         videoEnded = true;
@@ -372,123 +254,113 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
         videoStarted = true;
       };
 
-      if (video) {
-        video.addEventListener('ended', onVideoEnded);
-        video.addEventListener('playing', onVideoPlaying);
-        video.currentTime = 0;
-        void video.play().catch(() => {
-          // Autoplay blocked fallback: synthetic clock drives the exact choreography cleanly
-        });
+      if (!reducedMotion) {
+        if (videoLayer) {
+          videoLayer.style.opacity = '0';
+        }
+
+        if (video) {
+          video.addEventListener('ended', onVideoEnded);
+          video.addEventListener('playing', onVideoPlaying);
+          video.currentTime = VIDEO_TRIM_START;
+          void video.play().catch(() => {
+            // Autoplay blocked fallback: synthetic clock drives the exact choreography cleanly
+          });
+        }
       }
 
-      // Unified requestAnimationFrame loop syncing video, GSAP math geometry, brush canvas, and logo
+      // Unified requestAnimationFrame loop syncing video, swoops, and logo
+      let swoopsVisible = false;
+      let lettersHome = false;
       let rafId = 0;
       const tick = (nowMs: number) => {
         const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
         lastFrameMs = nowMs;
 
-        // Read playback time from video when playing, else advance synthetic clock smoothly
-        let t: number;
-        if (video && videoStarted && !video.paused && !videoEnded && !Number.isNaN(video.currentTime)) {
-          t = video.currentTime;
-          syntheticTime = t;
+        // File playback time (seconds into rocking-red.mp4); choreography uses trimmed experience time.
+        let fileTime: number;
+        if (reducedMotion) {
+          fileTime = VIDEO_SOURCE_DURATION;
+        } else if (
+          video &&
+          videoStarted &&
+          !video.paused &&
+          !videoEnded &&
+          !Number.isNaN(video.currentTime)
+        ) {
+          fileTime = Math.max(VIDEO_TRIM_START, video.currentTime);
+          syntheticTime = fileTime;
         } else if (video && videoEnded) {
-          syntheticTime = Math.min(VIDEO_DURATION + 2, syntheticTime + dt);
-          t = VIDEO_DURATION;
+          syntheticTime = Math.min(VIDEO_SOURCE_DURATION + 2, syntheticTime + dt);
+          fileTime = VIDEO_SOURCE_DURATION;
         } else {
-          syntheticTime = Math.min(VIDEO_DURATION, syntheticTime + dt);
-          t = syntheticTime;
+          syntheticTime = Math.min(VIDEO_SOURCE_DURATION, syntheticTime + dt);
+          fileTime = Math.max(VIDEO_TRIM_START, syntheticTime);
         }
 
-        const sample = sampleRockingState(t);
+        const sample = sampleRockingState(fileTime);
 
-        if (!hasSettled && sample.resolveProgress >= 0.995) {
+        if (!hasSettled && sample.act === 'rest') {
           hasSettled = true;
           setSettled(true);
         }
 
-        // Advance interactive damped pendulum in Act 4 (and subtle ambient breathing)
-        pendulum = stepPendulum(pendulum, dt, 0);
-        const ambientBreath = hasSettled ? Math.sin(nowMs * 0.0011) * 0.006 : 0;
-        const totalAngleRad = sample.angleRad + pendulum.angle + ambientBreath;
-        const totalAngleDeg = (totalAngleRad * 180) / Math.PI;
-        const totalShiftX = sample.rollShift * 26 + pendulum.shiftX * 0.45;
-
-        // 1. Video layer opacity & subtle breathing scale
-        if (video) {
-          video.style.opacity = sample.videoOpacity.toFixed(4);
-        }
-
-        // 2. Scrub GSAP SVG math timeline & pitch rig around the measured rocker pivot (640, 632)
-        mathTl.time(Math.min(t, VIDEO_DURATION), false);
-        mathRig.setAttribute(
-          'transform',
-          `translate(${totalShiftX.toFixed(2)}, 0) rotate(${totalAngleDeg.toFixed(3)}, 640, 632)`,
+        // The only motion on the finished mark: everything below follows this one angle
+        const { reach, limit } = viewW < ROLL_MIN_WIDTH ? TILT_NARROW : TILT;
+        const grip = across === null ? null : gripAngle(across, reach);
+        const handSpeed = grip === null || lastGrip === null ? 0 : (grip - lastGrip) / dt;
+        rock = stepRock(
+          rock,
+          dt,
+          grip === null ? null : { angle: grip, velocity: handSpeed },
+          limit,
         );
+        lastGrip = grip;
 
-        // Update rolling contact-point marker & tangent line along the slatted table
-        if (contactDotRef.current) {
-          contactDotRef.current.setAttribute('cx', (640 + totalShiftX * 2.1).toFixed(1));
-        }
-        if (tangentLineRef.current) {
-          const cx = 640 + totalShiftX * 2.1;
-          tangentLineRef.current.setAttribute('x1', (cx - 190).toFixed(1));
-          tangentLineRef.current.setAttribute('x2', (cx + 190).toFixed(1));
+        // 1. Footage layer: black open, fade in with playback, fade to black as letters resolve
+        if (videoLayer) {
+          videoLayer.style.opacity = sample.videoOpacity.toFixed(4);
         }
 
-        // 3. Age & drift live interactive dry-brush strokes
-        for (let i = liveStrokes.length - 1; i >= 0; i -= 1) {
-          const st = liveStrokes[i]!;
-          st.life += dt;
-          if (st.life >= st.maxLife) {
-            liveStrokes.splice(i, 1);
-            continue;
-          }
-          for (const p of st.points) {
-            p.x += p.vx * dt * 20;
-            p.y += p.vy * dt * 20;
-          }
-        }
-
-        // 4. Render Canvas 2D dry-brush swirl layer
+        // 2. Swoops: written over the chair, lifted away as the letters arrive, then nothing to draw
         if (ctx) {
-          renderBrushLayer({
-            ctx,
-            width: viewW,
-            height: viewH,
-            ribbons,
-            sample,
-            interactiveAngle: pendulum.angle + ambientBreath,
-            interactiveShiftX: pendulum.shiftX,
-            liveStrokes,
-          });
+          if (swoopsVisible) ctx.clearRect(0, 0, viewW, viewH);
+          swoopsVisible = !reducedMotion && renderSwoops(ctx, viewW, viewH, swoops, sample);
         }
 
-        // 5. Staggered peel-in & damped-pendulum rocking for the official HAUNGO.net SVG logo
+        // 3. Staggered peel-in & gentle rocking for the official HAUNGO.net SVG logo
         logoHost.style.opacity = sample.logoOpacity > 0.005 ? '1' : '0';
-        const hostRockDeg = hasSettled ? ((pendulum.angle + ambientBreath) * 180) / Math.PI : 0;
-        const hostShiftX = hasSettled ? pendulum.shiftX * 0.4 : 0;
-        logoHost.style.transform = `translate3d(${hostShiftX.toFixed(2)}px, 0, 0) rotate(${hostRockDeg.toFixed(3)}deg)`;
+        const hostShiftX =
+          rock.angle * Math.min(ROLL_PX, Math.max(0, viewW - ROLL_MIN_WIDTH) * 0.4);
+        logoHost.style.transform = `translate3d(${hostShiftX.toFixed(2)}px, 0, 0) rotate(${rock.angle.toFixed(5)}rad)`;
 
-        for (let i = 0; i < letters.length; i += 1) {
-          const el = letters[i]!;
-          const peel = staggeredPeel(sample.resolveProgress, i, letters.length, 0.5);
+        // Letters hold still once home, so the mark's glow is not repainted while it rests
+        for (const [i, el] of lettersHome ? [] : letters.entries()) {
+          const peel = staggeredPeel(sample.resolveProgress, i, letters.length, 0.42);
           const off = LETTER_ARC_OFFSETS[i] ?? { x: 0, y: 0, rot: 0 };
           const rem = 1 - peel;
 
-          // Subtle per-letter pendulum phase ripple when user perturbs the settled logo
-          const letterLag = hasSettled ? pendulum.velocity * (i - 4.5) * 0.55 : 0;
           const rockCarry = rem * sample.angleDeg * 1.4;
           const x = off.x * rem * rem + Math.sin(rem * Math.PI) * (i % 2 === 0 ? -18 : 18);
-          const y = off.y * rem * rem - Math.sin(rem * Math.PI) * 26 + letterLag * 1.4;
-          const rot = off.rot * rem + rockCarry + letterLag;
+          const y = off.y * rem * rem - Math.sin(rem * Math.PI) * 26;
+          const rot = off.rot * rem + rockCarry;
           const scale = 0.72 + 0.28 * peel;
           const op = clamp01(peel * 1.25);
 
           gsap.set(el, { x, y, rotation: rot, scale, opacity: op });
         }
 
-        rafId = requestAnimationFrame(tick);
+        lettersHome = sample.resolveProgress >= 1;
+
+        if (outlineGroup) {
+          const outlineReveal = clamp01((sample.resolveProgress - 0.28) / 0.55);
+          outlineGroup.style.opacity = outlineReveal.toFixed(4);
+
+          placeGold(outlineGroup, -rock.velocity * GOLD_SLIP);
+        }
+
+        // Reduced motion needs only this one frame
+        if (!reducedMotion) rafId = requestAnimationFrame(tick);
       };
 
       rafId = requestAnimationFrame(tick);
@@ -496,12 +368,10 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
       return () => {
         cancelAnimationFrame(rafId);
         resizeObserver.disconnect();
-        mathTl.kill();
         world.removeEventListener('pointerdown', onPointerDown);
-        window.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerUp);
-        world.removeEventListener('dblclick', onDoubleClick);
+        world.removeEventListener('pointermove', onPointerMove);
+        world.removeEventListener('pointerup', letGo);
+        world.removeEventListener('pointercancel', letGo);
         if (video) {
           video.removeEventListener('ended', onVideoEnded);
           video.removeEventListener('playing', onVideoPlaying);
@@ -509,14 +379,19 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
         }
       };
     },
-    { scope: worldRef, dependencies: [logoReady, reducedMotion, ribbons, mathSpec] },
+    { scope: worldRef, dependencies: [logoReady, reducedMotion, swoops] },
   );
 
   return (
-    <div ref={worldRef} className="rr-world" data-settled={settled ? 'true' : 'false'}>
+    <div
+      ref={worldRef}
+      className="rr-world"
+      data-settled={settled ? 'true' : 'false'}
+      data-rockable={settled && !reducedMotion ? 'true' : 'false'}
+    >
       <style>{styles}</style>
 
-      <div className="rr-video-layer" aria-hidden="true">
+      <div ref={videoLayerRef} className="rr-video-layer" aria-hidden="true">
         <video
           ref={videoRef}
           className="rr-video"
@@ -529,164 +404,7 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
         <div className="rr-vignette" />
       </div>
 
-      <canvas ref={canvasRef} className="rr-brush-canvas" aria-hidden="true" />
-
-      <svg
-        ref={mathSvgRef}
-        className="rr-math-svg"
-        viewBox="0 0 1280 720"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        {/* Static table horizon & rolling contact-point construction line */}
-        <g data-math-whisper="true" opacity="0">
-          <line
-            ref={tangentLineRef}
-            x1="450"
-            y1="632"
-            x2="830"
-            y2="632"
-            stroke={ROCKING_PALETTE.draftingSage}
-            strokeWidth="1"
-            strokeDasharray="6 6"
-          />
-          <circle
-            ref={contactDotRef}
-            cx="640"
-            cy="632"
-            r="4.5"
-            fill="none"
-            stroke={ROCKING_PALETTE.creamHighlight}
-            strokeWidth="1.25"
-          />
-          <line
-            x1="640"
-            y1="618"
-            x2="640"
-            y2="646"
-            stroke={ROCKING_PALETTE.draftingSage}
-            strokeWidth="0.9"
-          />
-        </g>
-
-        {/* Rocking mathematical rig pitched around the real wooden runner pivot */}
-        <g ref={mathRigRef}>
-          {/* Osculating circles & drafting crosshairs */}
-          {mathSpec.osculatingCircles.map((c, idx) => (
-            <circle
-              key={`osc-${idx}`}
-              data-math-circle="true"
-              cx={c.cx}
-              cy={c.cy}
-              r={c.r}
-              fill="none"
-              stroke={idx % 2 === 0 ? ROCKING_PALETTE.draftingSage : ROCKING_PALETTE.creamHighlight}
-              strokeWidth={idx === 4 ? 0.9 : 1.05}
-              strokeDasharray={idx % 2 === 0 ? '4 7' : '2 5'}
-              opacity="0"
-            />
-          ))}
-
-          {/* Tangent construction axes through the main volute centers */}
-          <g data-math-whisper="true" opacity="0">
-            <line
-              x1="332"
-              y1="488"
-              x2="955"
-              y2="430"
-              stroke={ROCKING_PALETTE.honeyWood}
-              strokeWidth="0.85"
-              strokeDasharray="3 6"
-            />
-            <line
-              x1="640"
-              y1="632"
-              x2="955"
-              y2="430"
-              stroke={ROCKING_PALETTE.draftingSage}
-              strokeWidth="0.85"
-              strokeDasharray="5 5"
-            />
-            <line
-              x1="640"
-              y1="632"
-              x2="332"
-              y2="488"
-              stroke={ROCKING_PALETTE.draftingSage}
-              strokeWidth="0.85"
-              strokeDasharray="5 5"
-            />
-          </g>
-
-          {/* True parametric math curves animated by GSAP */}
-          <path
-            data-math-path="true"
-            d={mathSpec.mainClothoidD}
-            fill="none"
-            stroke={ROCKING_PALETTE.creamHighlight}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            opacity="0"
-          />
-          <path
-            data-math-path="true"
-            d={mathSpec.rightVoluteD}
-            fill="none"
-            stroke={ROCKING_PALETTE.honeyWood}
-            strokeWidth="1.85"
-            strokeLinecap="round"
-            opacity="0"
-          />
-          <path
-            data-math-path="true"
-            d={mathSpec.runnerArcD}
-            fill="none"
-            stroke={ROCKING_PALETTE.crimsonVivid}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            opacity="0"
-          />
-          <path
-            data-math-path="true"
-            d={mathSpec.counterClothoidD}
-            fill="none"
-            stroke={ROCKING_PALETTE.draftingSage}
-            strokeWidth="1.25"
-            strokeDasharray="8 5"
-            opacity="0"
-          />
-          <path
-            data-math-path="true"
-            d={mathSpec.innerVoluteD}
-            fill="none"
-            stroke={ROCKING_PALETTE.creamHighlight}
-            strokeWidth="1.2"
-            opacity="0"
-          />
-          <path
-            data-math-path="true"
-            d={mathSpec.orbitalArcD}
-            fill="none"
-            stroke={ROCKING_PALETTE.honeyWood}
-            strokeWidth="1.15"
-            strokeDasharray="6 6"
-            opacity="0"
-          />
-        </g>
-
-        {/* Interactive pointer math ripple ring */}
-        <circle
-          ref={pulseRingRef}
-          cx="640"
-          cy="360"
-          r="12"
-          fill="none"
-          stroke={ROCKING_PALETTE.draftingSage}
-          strokeWidth="1.2"
-          strokeDasharray="4 4"
-          opacity="0"
-        />
-      </svg>
+      <canvas ref={canvasRef} className="rr-swoop-canvas" aria-hidden="true" />
 
       <div className="rr-logo-stage">
         <div
@@ -698,9 +416,22 @@ export function RockingRedStage({ reducedMotion }: { reducedMotion: boolean }) {
         />
       </div>
 
-      <span className="rr-subtle-hint" data-visible={settled && !reducedMotion ? 'true' : 'false'}>
-        drag or hover to rock · double-click to replay
-      </span>
+      <svg
+        className="rr-hint"
+        viewBox="0 0 460 72"
+        role="img"
+        aria-label="Drag side to side, then let go"
+        data-visible={settled && !reducedMotion ? 'true' : 'false'}
+      >
+        <path id="rr-hint-curve" d={HINT_CURVE} fill="none" />
+        <text>
+          <textPath href="#rr-hint-curve" startOffset="50%">
+            Drag side to side, then let go
+          </textPath>
+        </text>
+        <path className="rr-hint-arrow" d={hintArrow(-1)} />
+        <path className="rr-hint-arrow" d={hintArrow(1)} />
+      </svg>
     </div>
   );
 }

@@ -9,25 +9,30 @@
  * - Camera pulls back left between 11.0s and 16.0s while rocking momentum damps down.
  */
 
-export const VIDEO_DURATION = 21.833;
+/** Full rocking-red.mp4 duration on disk. */
+export const VIDEO_SOURCE_DURATION = 21.833;
+
+/** Skip this many seconds of head footage (garage lead-in). */
+export const VIDEO_TRIM_START = 1;
 
 /** Measured rocking period in seconds (close-up and damped tail). */
 export const ROCK_PERIOD_EARLY = 1.48;
 export const ROCK_PERIOD_LATE = 1.36;
-export const ROCK_OMEGA_NATURAL = (2 * Math.PI) / 1.44;
 export const ROCK_PHASE_OFFSET = -2.15;
 
-/** Four-act choreography timestamps (seconds of video playback). */
+/** Four-act choreography timestamps (seconds after {@link VIDEO_TRIM_START}). */
 export const ACT_TIMING = {
-  whisperStart: 3.1,
-  swirlStart: 4.5,
-  swirlFull: 6.2,
-  pullbackStart: 11.0,
-  resolveStart: 12.0,
-  pullbackEnd: 16.0,
-  resolveEnd: 17.5,
-  videoFadeStart: 17.5,
-  videoFadeEnd: 20.6,
+  videoFadeInStart: 0,
+  videoFadeInEnd: 1.15,
+  swirlStart: 2.0,
+  pullbackStart: 6.2,
+  pullbackEnd: 10.0,
+  /** Letters start a short beat after the last swoop finishes drawing (about 5.3). */
+  resolveStart: 5.6,
+  resolveEnd: 9.6,
+  /** Video starts a slow fade under the last swoops and reaches black just after the letters land. */
+  videoFadeOutStart: 4.2,
+  videoFadeOutEnd: 10.2,
 } as const;
 
 /** True sRGB palette sampled from tone-mapped keyframes of rocking-red.mp4. */
@@ -38,7 +43,8 @@ export const ROCKING_PALETTE = {
   honeyWood: '#cc8f54',
   warmOchre: '#b67d57',
   creamHighlight: '#ece0cf',
-  draftingSage: '#7eb894',
+  goldPlate: '#f0b93a',
+  goldPlateRim: '#ffdc60',
   nightVoid: '#0c0d0f',
 } as const;
 
@@ -59,15 +65,11 @@ export interface RockingSample {
   readonly rollShift: number;
   /** Amplitude envelope in [0, 1]. */
   readonly envelope: number;
-  /** Subtle mathematical hairline whisper in late Act 1 [0, 1]. */
-  readonly whisperWeight: number;
-  /** Full swirl & geometry layer intensity [0, 1]. */
-  readonly swirlWeight: number;
   /** Camera pull-back progress [0, 1] across 11–16s. */
   readonly pullback: number;
   /** Global resolve progress [0, 1] across 12–17.5s. */
   readonly resolveProgress: number;
-  /** Video opacity [0, 1] fading out across 17.5–20.6s. */
+  /** Footage layer opacity [0, 1]: fade in at open, fade to black as letters resolve. */
   readonly videoOpacity: number;
   /** Overall logo visibility [0, 1]. */
   readonly logoOpacity: number;
@@ -121,17 +123,25 @@ function integratedPhase(t: number): number {
   return wEff * t + ROCK_PHASE_OFFSET;
 }
 
-/** Samples the measured damped-pendulum rocking state at playback time `t` (seconds). */
-export function sampleRockingState(rawTime: number): RockingSample {
-  const time = Math.max(0, rawTime);
+/**
+ * Maps file playback time (seconds into rocking-red.mp4) to trimmed experience time.
+ */
+export function experienceTimeFromPlayback(fileTime: number): number {
+  return Math.max(0, fileTime - VIDEO_TRIM_START);
+}
+
+/** Samples rocking at file playback time `fileTime` (seconds into rocking-red.mp4). */
+export function sampleRockingState(fileTime: number): RockingSample {
+  const playback = Math.max(0, fileTime);
+  const time = experienceTimeFromPlayback(playback);
   const pullback = smoothstep(ACT_TIMING.pullbackStart, ACT_TIMING.pullbackEnd, time);
 
   // Amplitude builds gently in early close-up, peaks around 7–13s (~10.5°), then damps smoothly.
-  const buildUp = 0.55 + 0.45 * smoothstep(0.5, 7.5, time);
-  const damping = Math.exp(-0.145 * Math.max(0, time - 13.5));
+  const buildUp = 0.55 + 0.45 * smoothstep(0.5, 7.5, playback);
+  const damping = Math.exp(-0.145 * Math.max(0, playback - 13.5));
   const envelope = clamp01(buildUp * damping);
 
-  const phase = integratedPhase(time);
+  const phase = integratedPhase(playback);
   const wNow =
     (2 * Math.PI) / (ROCK_PERIOD_EARLY + (ROCK_PERIOD_LATE - ROCK_PERIOD_EARLY) * pullback);
 
@@ -143,15 +153,14 @@ export function sampleRockingState(rawTime: number): RockingSample {
   // Rolling rocker translates slightly in phase with pitch angle along the slatted table.
   const rollShift = normalizedOsc;
 
-  const whisperWeight = smoothstep(ACT_TIMING.whisperStart, ACT_TIMING.swirlStart, time);
-  const swirlIn = smoothstep(ACT_TIMING.swirlStart, ACT_TIMING.swirlFull, time);
   const resolveProgress = clamp01(
     (time - ACT_TIMING.resolveStart) / (ACT_TIMING.resolveEnd - ACT_TIMING.resolveStart),
   );
-  // Swirls stay alive through resolve, tapering gently into ambient resting math hairlines.
-  const swirlWeight = swirlIn * (1 - 0.72 * smoothstep(0.62, 1.0, resolveProgress));
-  const videoOpacity = 1 - smoothstep(ACT_TIMING.videoFadeStart, ACT_TIMING.videoFadeEnd, time);
-  const logoOpacity = smoothstep(0.06, 0.55, resolveProgress);
+  const videoFadeIn = smoothstep(ACT_TIMING.videoFadeInStart, ACT_TIMING.videoFadeInEnd, time);
+  const videoFadeOut =
+    1 - smoothstep(ACT_TIMING.videoFadeOutStart, ACT_TIMING.videoFadeOutEnd, time);
+  const videoOpacity = videoFadeIn * videoFadeOut;
+  const logoOpacity = smoothstep(0.02, 0.42, resolveProgress);
 
   let act: ChoreographyAct = 'rock';
   if (time >= ACT_TIMING.resolveEnd) {
@@ -171,8 +180,6 @@ export function sampleRockingState(rawTime: number): RockingSample {
     normalizedOsc,
     rollShift,
     envelope,
-    whisperWeight,
-    swirlWeight,
     pullback,
     resolveProgress,
     videoOpacity,
@@ -180,41 +187,47 @@ export function sampleRockingState(rawTime: number): RockingSample {
   };
 }
 
-/** Interactive damped-pendulum state for Act 4 hover/drag/tap physics. */
-export interface PendulumState {
-  angle: number;
-  velocity: number;
-  shiftX: number;
-  shiftVelX: number;
+/** The mark's rock: one tilt in radians, and its speed. */
+export interface Rock {
+  readonly angle: number;
+  readonly velocity: number;
 }
 
-export function createPendulumState(): PendulumState {
-  return { angle: 0, velocity: 0, shiftX: 0, shiftVelX: 0 };
+/** Where a hand is holding the mark, and how fast that hand is moving it. */
+export interface Grip {
+  readonly angle: number;
+  readonly velocity: number;
+}
+
+export const LEVEL: Rock = { angle: 0, velocity: 0 };
+
+const DEG = Math.PI / 180;
+const FASTEST_HAND = 110 * DEG;
+
+/** The tilt a hand asks for: level at the middle of the stage, `reach` at either edge. */
+export function gripAngle(across: number, reach: number): number {
+  return reach * Math.sin((Math.max(-1, Math.min(1, across)) * Math.PI) / 2);
 }
 
 /**
- * Advances the interactive damped-pendulum oscillator by `dt` seconds.
- * Uses the chair's natural frequency (T ≈ 1.44s) and wood-on-table damping ratio ζ = 0.15.
+ * One spring. Held, it pulls the mark to the hand and matches the hand's speed. Let go, it pulls
+ * back to level at the chair's own 1.44s period, so a harder throw swings wider. Past `limit` the
+ * rocker runs out of curve and pushes back.
  */
-export function stepPendulum(
-  state: PendulumState,
+export function stepRock(
+  { angle, velocity }: Rock,
   dt: number,
-  externalTorque = 0,
-  dampingRatio = 0.15,
-): PendulumState {
-  const clampedDt = Math.min(0.05, Math.max(0, dt));
-  if (clampedDt === 0) return state;
-
-  const w0 = ROCK_OMEGA_NATURAL;
-  const accel = externalTorque - 2 * dampingRatio * w0 * state.velocity - w0 * w0 * state.angle;
-  const velocity = state.velocity + accel * clampedDt;
-  const angle = Math.max(-0.34, Math.min(0.34, state.angle + velocity * clampedDt));
-
-  // Coupled horizontal rolling displacement proportional to angle
-  const targetShift = angle * 115;
-  const shiftAccel = (targetShift - state.shiftX) * 26 - state.shiftVelX * 6.5;
-  const shiftVelX = state.shiftVelX + shiftAccel * clampedDt;
-  const shiftX = state.shiftX + shiftVelX * clampedDt;
-
-  return { angle, velocity, shiftX, shiftVelX };
+  grip: Grip | null,
+  limit: number,
+): Rock {
+  const omega = grip ? 7 : (2 * Math.PI) / 1.44;
+  const damping = grip ? 0.6 : 0.09;
+  const hand = Math.max(-FASTEST_HAND, Math.min(FASTEST_HAND, grip?.velocity ?? 0));
+  const past = angle - Math.max(-limit, Math.min(limit, angle));
+  const force =
+    omega * omega * ((grip?.angle ?? 0) - angle) +
+    2 * damping * omega * (hand - velocity) -
+    180 * past;
+  const speed = velocity + force * dt;
+  return { angle: angle + speed * dt, velocity: speed };
 }
