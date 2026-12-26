@@ -5,6 +5,7 @@ import {
   MAGNET_EXTRUDE_Y,
   MAGNET_GOLD_LAYER_ID,
   MAGNET_LIGHT_ID,
+  MAGNET_RELEASE_HOLD_MS,
   MAGNET_REST,
   MAGNET_SHEEN_ID,
   MAGNET_SHEEN_LAYER_ID,
@@ -154,8 +155,37 @@ export function attachLetterMagnet(
   });
 
   let paused = false;
+  let held: Element | null = null;
+  let releaseTimer = 0;
+  let fadeTimer = 0;
   let pointer: { x: number; y: number } | null = null;
   let restCenters = drivers.map((driver) => letterCenter(driver.node));
+
+  const clearHoldTimers = () => {
+    window.clearTimeout(releaseTimer);
+    window.clearTimeout(fadeTimer);
+    releaseTimer = 0;
+    fadeTimer = 0;
+  };
+
+  const driverFor = (node: Element) => drivers.find((driver) => driver.node === node);
+
+  const letterFromEvent = (event: PointerEvent): Element | null => {
+    if (!(event.target instanceof Element)) return null;
+    const closest = event.target.closest('.origin-letter');
+    return closest && letters.includes(closest) ? closest : null;
+  };
+
+  const paintHeldGold = () => {
+    if (!held) return;
+    for (const driver of drivers) {
+      driver.rotation(MAGNET_REST.rotation);
+      driver.scaleX(MAGNET_REST.scaleX);
+      driver.scaleY(MAGNET_REST.scaleY);
+      applyGold(driver, driver.node === held ? 1 : 0);
+    }
+    if (pointer) paintSheen(pointer.x, pointer.y);
+  };
 
   const captureRestCenters = () => {
     restCenters = drivers.map((driver) => letterCenter(driver.node));
@@ -202,33 +232,52 @@ export function attachLetterMagnet(
   const onPointerMove = (event: PointerEvent) => {
     if (event.pointerType === 'touch') return;
     pointer = { x: event.clientX, y: event.clientY };
+    if (held) {
+      paintSheen(pointer.x, pointer.y);
+      return;
+    }
     paint();
   };
 
   const onPointerDown = (event: PointerEvent) => {
     if (event.pointerType === 'touch') return;
-    if (!(event.target instanceof Element)) return;
-    if (!letters.includes(event.target) && !event.target.closest('.origin-letter')) return;
+    const letter = letterFromEvent(event);
+    if (!letter) return;
+    clearHoldTimers();
     paused = true;
-    for (const driver of drivers) {
-      driver.rotation(MAGNET_REST.rotation);
-      driver.scaleX(MAGNET_REST.scaleX);
-      driver.scaleY(MAGNET_REST.scaleY);
-      applyGold(driver, 0);
-    }
+    held = letter;
+    pointer = { x: event.clientX, y: event.clientY };
+    paintHeldGold();
   };
 
   const onPointerUp = () => {
-    window.setTimeout(() => {
-      if (isBlocked()) return;
-      paused = false;
-      captureRestCenters();
-      paint();
-    }, 760);
+    if (!held) {
+      window.setTimeout(() => {
+        if (isBlocked()) return;
+        paused = false;
+        captureRestCenters();
+        paint();
+      }, MAGNET_RELEASE_HOLD_MS);
+      return;
+    }
+
+    const released = held;
+    clearHoldTimers();
+    releaseTimer = window.setTimeout(() => {
+      const driver = driverFor(released);
+      if (driver) applyGold(driver, 0);
+      held = null;
+      fadeTimer = window.setTimeout(() => {
+        if (isBlocked()) return;
+        paused = false;
+        captureRestCenters();
+      }, MAGNET_COLOR_DURATION * 1000);
+    }, MAGNET_RELEASE_HOLD_MS);
   };
 
   const onPointerLeave = () => {
     pointer = null;
+    if (held) return;
     if (!paused && !isBlocked()) applyRest(drivers);
   };
 
@@ -238,6 +287,14 @@ export function attachLetterMagnet(
   };
 
   const followOverlays = () => {
+    if (held) {
+      for (const driver of drivers) {
+        syncOverlay(driver.node, driver.extrude, MAGNET_EXTRUDE_X, MAGNET_EXTRUDE_Y);
+        syncOverlay(driver.node, driver.gold);
+        syncOverlay(driver.node, driver.sheen);
+      }
+      return;
+    }
     if (paused || isBlocked() || !pointer) return;
     for (const driver of drivers) {
       syncOverlay(driver.node, driver.extrude, MAGNET_EXTRUDE_X, MAGNET_EXTRUDE_Y);
@@ -250,6 +307,7 @@ export function attachLetterMagnet(
   window.addEventListener('pointerleave', onPointerLeave);
   window.addEventListener('pointerdown', onPointerDown);
   window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
   window.addEventListener('resize', onResize);
   document.addEventListener('mouseleave', onPointerLeave);
   gsap.ticker.add(followOverlays);
@@ -257,18 +315,25 @@ export function attachLetterMagnet(
   return {
     pause() {
       paused = true;
+      held = null;
+      clearHoldTimers();
       applyRest(drivers);
     },
     resume() {
       paused = false;
+      held = null;
+      clearHoldTimers();
       captureRestCenters();
       paint();
     },
     destroy() {
+      clearHoldTimers();
+      held = null;
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('mouseleave', onPointerLeave);
       gsap.ticker.remove(followOverlays);

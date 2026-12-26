@@ -8,6 +8,7 @@ import {
   MAGNET_LIGHT_ID,
   MAGNET_METAL_FILTER_ID,
   MAGNET_RADIUS_PX,
+  MAGNET_RELEASE_HOLD_MS,
   MAGNET_REST,
   MAGNET_SHEEN_ID,
   MAGNET_SHEEN_OPACITY,
@@ -68,6 +69,7 @@ describe('magnet gold rollover', () => {
     expect(MAGNET_GOLD.band).toBe('#8a5a0c');
     expect(MAGNET_SHEEN_OPACITY).toBe(0.9);
     expect(MAGNET_COLOR_DURATION).toBeGreaterThan(0.2);
+    expect(MAGNET_RELEASE_HOLD_MS).toBeGreaterThan(700);
     expect(sheenBand(120)).toEqual({ x1: 68, x2: 172 });
   });
 });

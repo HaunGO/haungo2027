@@ -54,6 +54,9 @@ export const MAGNET_EXTRUDE_Y = 2.05;
 /** Seconds for ivory and gold to ease into each other. */
 export const MAGNET_COLOR_DURATION = 0.36;
 
+/** Milliseconds to keep a released letter gold while it snaps home. */
+export const MAGNET_RELEASE_HOLD_MS = 760;
+
 const MAX_PULL_PX = 16;
 const MAX_ROTATION_DEG = 7;
 const MAX_STRETCH = 0.08;

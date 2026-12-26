@@ -4,7 +4,7 @@
 
 ### Technique
 
-Georgia Bold outlines as independent SVG paths, grouped as HAUNGO, the dot, and net. GSAP runs the scatter intro, a pointer magnet that leans and squashes nearby letters, draggable letters, neighbor follow, and elastic snap. Magnetized letters ease from ivory into solid metallic gold, with a bright sheen and light that follow the pointer. Double-click, pinch, or ctrl-wheel fuses the mark and warps it. The liquid adhesion filter is not part of this world. Replay remounts the stage and reruns the assembly.
+Georgia Bold outlines as independent SVG paths, grouped as HAUNGO, the dot, and net. GSAP runs the scatter intro, a pointer magnet that leans and squashes nearby letters, draggable letters, neighbor follow, and elastic snap. Magnetized letters ease from ivory into solid metallic gold, with a bright sheen and light that follow the pointer. Grabbing a letter keeps that glyph gold while the others ease back to ivory; on release it stays gold as it returns, then fades to ivory with the rest. Double-click, pinch, or ctrl-wheel fuses the mark and warps it. The liquid adhesion filter is not part of this world. Replay remounts the stage and reruns the assembly.
 
 ### Notes
 
