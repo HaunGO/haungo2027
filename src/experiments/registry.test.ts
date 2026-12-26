@@ -43,6 +43,7 @@ describe('experiment folders', () => {
       ['003', '003', 'Pixel'],
       ['004', '004', 'Spark'],
       ['005', '005', 'Rocking Red'],
+      ['006', '006', 'Gilded Wordmark'],
     ]);
   });
 
@@ -55,6 +56,7 @@ describe('experiment folders', () => {
       '003',
       '004',
       '005',
+      '006',
     ]);
   });
 });

@@ -63,6 +63,7 @@ test('moves through a page in order with a visible ring on every stop', async ({
     '003 Pixel',
     '004 Spark',
     '005 Rocking Red',
+    '006 Gilded Wordmark',
     'About',
     'styleguide',
   ];
