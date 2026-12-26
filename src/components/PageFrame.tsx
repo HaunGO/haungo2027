@@ -7,7 +7,7 @@ export interface PageFrameProps {
   title: string;
   /** Short line under the title. */
   intro?: ReactNode;
-  /** Phones get a small title, no intro and tighter margins, so the content comes first. */
+  /** A small title, tight margins and the full page width, so the content comes first. */
   compact?: boolean;
   children?: ReactNode;
 }
@@ -45,22 +45,16 @@ export function PageFrame({ title, intro, compact = false, children }: PageFrame
         <main
           id={CONTENT_ID}
           tabIndex={-1}
-          className={`hg-page__main ${compact ? 'max-sm:px-s max-sm:pt-s max-sm:pb-m' : ''}`}
+          className={`hg-page__main ${compact ? 'hg-page__main--compact' : ''}`}
         >
           <h1
             tabIndex={-1}
             data-route-focus
-            className={`font-display text-display text-ink ${compact ? 'max-sm:text-title' : ''}`}
+            className={`font-display text-ink ${compact ? 'text-title' : 'text-display'}`}
           >
             {title}
           </h1>
-          {intro && (
-            <div
-              className={`mt-s max-w-[40rem] text-title text-muted ${compact ? 'max-sm:hidden' : ''}`}
-            >
-              {intro}
-            </div>
-          )}
+          {intro && <div className="mt-s max-w-[40rem] text-title text-muted">{intro}</div>}
           {children}
         </main>
       </div>

@@ -16,7 +16,7 @@ Present Brandon Haun as a creative developer, technologist, frontend engineer an
 - Manual navigation by default; optional exhibition/autoplay mode. Custom entrance/exit transitions with a simple crossfade fallback.
 - Replay restarts the introductory animation, where one exists. Static work is equally valid; hide or disable inapplicable controls.
 - Silent by default; optional experiment-specific sound effects or audio experiences.
-- Editorial thumbnail archive with titles and descriptions. Each card uses a default frame of the logo and catalogue number; the title names the work. Each experiment has a stable shareable URL and an information view covering inspiration, technologies, development insights and GitHub source links where appropriate.
+- Compact thumbnail archive that shows as many worlds at once as fit. Each card is a default frame of the logo with its catalogue number and title; dates and descriptions live in the information view. Each experiment has a stable shareable URL and an information view covering inspiration, technologies, development insights and GitHub source links where appropriate.
 - Dedicated About and Contact section; discreet link to https://brandonhaun.com/.
 - Separate laboratory for unfinished work; keep it outside the primary random selection and published collection. Maintain a private creative backlog.
 

@@ -1,12 +1,8 @@
 import { Link } from 'react-router';
-import { formatDate } from './InfoDialog';
 import type { Experiment } from '../experiments/types';
 
 export interface ArchiveCardProps {
-  experiment: Pick<
-    Experiment,
-    'id' | 'slug' | 'title' | 'summary' | 'date' | 'preview' | 'previewSm'
-  >;
+  experiment: Pick<Experiment, 'id' | 'slug' | 'title' | 'preview' | 'previewSm'>;
   /** First card on the archive: load the preview immediately. */
   eager?: boolean | undefined;
   headingLevel?: 'h2' | 'h3' | undefined;
@@ -14,8 +10,8 @@ export interface ArchiveCardProps {
 }
 
 /**
- * Shared archive thumbnail: logo still, catalogue number on the frame, title underneath.
- * Phones show only those; the date and summary join from `sm` up.
+ * Shared archive thumbnail: the logo still, with the catalogue number and title on one line below.
+ * The date and summary live in each world's information view.
  */
 export function ArchiveCard({
   experiment,
@@ -37,7 +33,7 @@ export function ArchiveCard({
           <img
             src={experiment.preview}
             srcSet={srcSet}
-            sizes={srcSet ? '(min-width: 64rem) 22rem, 45vw' : undefined}
+            sizes={srcSet ? '(min-width: 40rem) 15rem, 45vw' : undefined}
             alt=""
             width={1200}
             height={630}
@@ -47,28 +43,26 @@ export function ArchiveCard({
             className="hg-card__image aspect-[1200/630] w-full object-cover"
           />
         ) : (
-          <div className="grid aspect-[1200/630] place-items-center font-display text-title text-muted">
+          <div className="grid aspect-[1200/630] place-items-center font-display text-small text-muted">
             {experiment.title}
           </div>
         )}
-        <span className="hg-card__id" aria-hidden="true">
+      </div>
+      <div className="hg-card__caption">
+        <span className="font-mono text-muted" aria-hidden="true">
           {experiment.id}
         </span>
+        <Heading className="font-display text-ink">
+          <Link
+            to={`/${experiment.slug}`}
+            className="hg-card__link"
+            aria-label={name}
+            data-force-state={forcedState}
+          >
+            {experiment.title}
+          </Link>
+        </Heading>
       </div>
-      <p className="mt-s font-mono text-small text-muted max-sm:hidden">
-        {experiment.id} · <time dateTime={experiment.date}>{formatDate(experiment.date)}</time>
-      </p>
-      <Heading className="mt-2xs font-display text-title text-ink max-sm:mt-xs max-sm:text-body max-sm:leading-tight">
-        <Link
-          to={`/${experiment.slug}`}
-          className="hg-card__link"
-          aria-label={name}
-          data-force-state={forcedState}
-        >
-          {experiment.title}
-        </Link>
-      </Heading>
-      <p className="mt-2xs max-w-[36rem] text-muted max-sm:hidden">{experiment.summary}</p>
     </li>
   );
 }

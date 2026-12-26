@@ -552,10 +552,10 @@ export function StyleguidePage() {
 
         <h3 className="mt-l font-display text-[1.125rem] text-ink">Archive cards</h3>
         <p className="mt-s max-w-[40rem] text-muted">
-          Each published world is one card: the logo, the catalogue number on the frame, and the
-          title. The whole card is a single link named with the number and the title.
+          Each published world is one card: the logo, with the catalogue number and title on one
+          line below. The whole card is a single link named with the number and the title.
         </p>
-        <ul className="mt-s grid gap-x-m gap-y-l sm:grid-cols-2">
+        <ul className="hg-archive">
           {registry.published[0] && (
             <ArchiveCard experiment={registry.published[0]} headingLevel="h3" />
           )}
@@ -570,9 +570,6 @@ export function StyleguidePage() {
               id: '000',
               slug: '001',
               title: 'Missing preview',
-              summary:
-                'A published card still needs a title when the thumbnail has not been captured.',
-              date: '2026-12-11',
               preview: undefined,
               previewSm: undefined,
             }}
