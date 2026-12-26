@@ -1,8 +1,11 @@
+import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import flowUrl from './assets/gilded-flow.png';
 import masterUrl from './assets/gilded-master.webp';
 import { ARTWORK, createEntrance, initialEntrance } from './entrance';
 import { createFlowRenderer } from './flowRenderer';
+import { followLight, initialLight } from './light';
+import { createSparkles } from './sparkles';
 import styles from './experiment.module.css';
 
 /** A slow or failed download shows the finished still rather than an empty stage. */
@@ -15,7 +18,7 @@ async function loadImage(url: string): Promise<HTMLImageElement> {
   return image;
 }
 
-/** Plays the pour on a canvas appended to `host`. Returns its cleanup. */
+/** Plays the pour on a canvas appended to `host`, then lets the pointer light it. Returns its cleanup. */
 function playEntrance(host: HTMLElement, onDone: () => void): () => void {
   let active = true;
   let release: (() => void) | undefined;
@@ -40,18 +43,55 @@ function playEntrance(host: HTMLElement, onDone: () => void): () => void {
       return;
     }
 
-    const state = initialEntrance();
+    const state = { ...initialEntrance(), ...initialLight() };
+    let stale = false;
+    const invalidate = () => {
+      stale = true;
+    };
+    const sparkles = createSparkles(art, host, state, invalidate);
     const draw = () => {
-      renderer.draw(state);
+      renderer.draw(state, sparkles.uniforms);
     };
     host.append(canvas);
     draw();
-    const timeline = createEntrance(state, { onUpdate: draw, onComplete: finish });
-    canvas.addEventListener('webglcontextlost', finish);
+
+    let stopLight: (() => void) | undefined;
+    // The light and every flare animate separately, but share one draw per frame.
+    const drawIfStale = () => {
+      if (!stale) return;
+      stale = false;
+      draw();
+      // The canvas stands in for the still only while there is light on it.
+      host.toggleAttribute('data-lit', state.lightStrength > 0 || sparkles.active());
+    };
+    const timeline = createEntrance(state, {
+      onUpdate: draw,
+      onComplete: () => {
+        finish();
+        gsap.ticker.add(drawIfStale);
+        stopLight = followLight(host.parentElement ?? host, host, state, () => {
+          sparkles.catchLight();
+          invalidate();
+        });
+        sparkles.finale();
+      },
+    });
+    const stop = () => {
+      timeline.kill();
+      stopLight?.();
+      sparkles.destroy();
+      gsap.ticker.remove(drawIfStale);
+      host.removeAttribute('data-lit');
+    };
+    const onLost = () => {
+      stop();
+      finish();
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
 
     release = () => {
-      canvas.removeEventListener('webglcontextlost', finish);
-      timeline.kill();
+      canvas.removeEventListener('webglcontextlost', onLost);
+      stop();
       renderer.destroy();
       canvas.remove();
     };
@@ -68,7 +108,7 @@ function playEntrance(host: HTMLElement, onDone: () => void): () => void {
   };
 }
 
-/** The approved gilded sculpture, poured into place and then left as the exact still. */
+/** The approved gilded sculpture, poured into place, left as the exact still, and lit by the pointer. */
 export function GildedStage({ reducedMotion }: { reducedMotion: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);

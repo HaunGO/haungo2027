@@ -7,6 +7,8 @@
   padding-bottom: var(--hg-rail-clearance);
   overflow: hidden;
   background: #020202;
+  /* A finger carries the light across the gold instead of scrolling the page. */
+  touch-action: none;
 }
 
 /* Limited by width or height, whichever runs out first, so the artwork is never cropped. */
@@ -41,4 +43,15 @@
 .stage[data-settled='true'] .canvas {
   visibility: hidden;
   transition: visibility 0s 300ms;
+}
+
+/* While lit, the canvas replaces the still at once; both show the same frame at that moment. */
+.stage[data-lit][data-settled='true'] .still {
+  opacity: 0;
+  transition: none;
+}
+
+.stage[data-lit][data-settled='true'] .canvas {
+  visibility: visible;
+  transition: none;
 }
