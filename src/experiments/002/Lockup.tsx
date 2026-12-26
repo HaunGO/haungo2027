@@ -2,12 +2,10 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import markSvg from './assets/lockup-letters.svg?raw';
-import { createAssemblyTimeline } from './gsap/assembly';
-import { createLetterDraggers, type LetterDraggers } from './gsap/drag';
 import { attachOriginFusion, type FusionControls } from './gsap/fusion';
 import { attachLetterMagnet, type LetterMagnet } from './gsap/magnet';
-import { registerOriginGsap } from './gsap/register';
-import { LETTER_ORDER, SVG_ASSEMBLY_MOTION } from './letterLayout';
+import { attachSheen, type SheenControls } from './gsap/sheen';
+import { LETTER_ORDER } from './letterLayout';
 import {
   MAGNET_GOLD,
   MAGNET_GOLD_FILL,
@@ -20,8 +18,6 @@ import {
   MAGNET_SHEEN_LAYER_ID,
 } from './magnet';
 import styles from './experiment.module.css';
-
-registerOriginGsap();
 
 function letterNodes(svg: SVGSVGElement) {
   return LETTER_ORDER.map((id) => {
@@ -83,7 +79,7 @@ function attachGoldStage(svg: SVGSVGElement): void {
       <stop offset="68%" stop-color="${MAGNET_GOLD.sheen}" stop-opacity="0.18"/>
       <stop offset="100%" stop-color="${MAGNET_GOLD.sheen}" stop-opacity="0"/>
     </linearGradient>
-    <filter id="${MAGNET_METAL_FILTER_ID}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-24" y="-24" width="483" height="231" color-interpolation-filters="sRGB">
+    <filter id="${MAGNET_METAL_FILTER_ID}" primitiveUnits="userSpaceOnUse" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceAlpha" stdDeviation="0.85" result="blur"/>
       <feSpecularLighting in="blur" surfaceScale="3.6" specularConstant="0.92" specularExponent="26" lighting-color="${MAGNET_GOLD.light}" result="spec">
         <fePointLight id="${MAGNET_LIGHT_ID}" x="210" y="28" z="78"/>
@@ -111,11 +107,11 @@ function attachGoldStage(svg: SVGSVGElement): void {
   svg.appendChild(sheenLayer);
 }
 
-/** Georgia paths with assembly, drag, neighbor pull, and fusion. */
+/** Georgia paths with pointer magnet (which also plays the intro), rollover sheen, and fusion. */
 export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const draggersRef = useRef<LetterDraggers | null>(null);
+  const sheenRef = useRef<SheenControls | null>(null);
   const fusionRef = useRef<FusionControls | null>(null);
   const magnetRef = useRef<LetterMagnet | null>(null);
   const [ready, setReady] = useState(false);
@@ -143,8 +139,8 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
       const svg = svgRef.current;
       if (!host || !svg || !ready) return;
 
-      draggersRef.current?.kill();
-      draggersRef.current = null;
+      sheenRef.current?.destroy();
+      sheenRef.current = null;
       fusionRef.current?.destroy();
       fusionRef.current = null;
       magnetRef.current?.destroy();
@@ -157,43 +153,32 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
         transformBox: 'fill-box',
       });
 
-      const markSettled = () => {
-        gsap.set(letters, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 });
-        host.dataset.settled = 'true';
-      };
+      gsap.set(letters, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1 });
 
-      const enableDrag = () => {
-        draggersRef.current?.kill();
-        draggersRef.current = createLetterDraggers(letters);
-        markSettled();
-        if (!reducedMotion) {
-          magnetRef.current?.destroy();
-          magnetRef.current = attachLetterMagnet(svg, letters, () => {
-            return (
-              svg.dataset.mode === 'fusion' ||
-              letters.some((letter) => letter.getAttribute('data-dragging') === 'true')
-            );
-          });
+      const setLettersLive = (enabled: boolean) => {
+        if (enabled) {
+          magnetRef.current?.resume();
+          sheenRef.current?.resume();
+        } else {
+          magnetRef.current?.pause();
+          sheenRef.current?.pause();
         }
       };
 
-      const setDragEnabled = (enabled: boolean) => {
-        draggersRef.current?.instances.forEach((drag) => {
-          if (enabled) drag.enable();
-          else drag.disable();
-        });
-        if (enabled) magnetRef.current?.resume();
-        else magnetRef.current?.pause();
-      };
-
-      fusionRef.current = attachOriginFusion(svg, letters, reducedMotion, setDragEnabled);
+      fusionRef.current = attachOriginFusion(svg, letters, reducedMotion, setLettersLive);
 
       if (reducedMotion) {
-        gsap.set(letters, { x: 0, y: 0, rotation: 0, opacity: 1 });
-        enableDrag();
+        host.dataset.settled = 'true';
       } else {
-        gsap.set(letters, { opacity: 0 });
-        createAssemblyTimeline(letters, enableDrag, SVG_ASSEMBLY_MOTION);
+        magnetRef.current = attachLetterMagnet(
+          svg,
+          letters,
+          () => svg.dataset.mode === 'fusion',
+          () => {
+            host.dataset.settled = 'true';
+            sheenRef.current = attachSheen(host, svg, letters);
+          },
+        );
       }
 
       return () => {
@@ -201,8 +186,8 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
         fusionRef.current = null;
         magnetRef.current?.destroy();
         magnetRef.current = null;
-        draggersRef.current?.kill();
-        draggersRef.current = null;
+        sheenRef.current?.destroy();
+        sheenRef.current = null;
       };
     },
     { scope: hostRef, dependencies: [ready, reducedMotion] },

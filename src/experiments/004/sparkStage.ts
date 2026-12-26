@@ -27,6 +27,11 @@ import {
   VIDEO_TRIM_START,
   VIDEO_TRIM_END,
   VIDEO_FADE_SECONDS,
+  DESKTOP_CLIP,
+  FULL_CLIP,
+  PHONE_CLIP,
+  PHONE_CLIP_FILE,
+  type Clip,
   type SparkSource,
 } from './videoSource';
 
@@ -59,7 +64,7 @@ const SWIRL_VISIBLE_SHARE = 0.34;
 
 /** Ambient sparks that keep drifting after the logo forms, even once the video is black. */
 const AMBIENT_COUNT_DESKTOP = 64;
-const AMBIENT_COUNT_PHONE = 36;
+const AMBIENT_COUNT_PHONE = 18;
 
 export interface SparkStageOptions {
   reducedMotion: boolean;
@@ -111,10 +116,16 @@ export function mountSparkStage(
   const dprOf = () => Math.min(2, window.devicePixelRatio || 1);
 
   let source: SparkSource = createProceduralSource();
-  const bundled = pickBundledVideo(bundledVideos);
-  const useVideo = (url: string) => {
+  /** Phones, either way up, get the small barrel clip, fewer sparks and cheaper drawing. */
+  const isPhone = () => Math.min(window.innerWidth, window.innerHeight) <= 600;
+  let clip: Clip = FULL_CLIP;
+  const bundled = pickBundledVideo(bundledVideos, isPhone() ? PHONE_CLIP_FILE : undefined);
+  const useVideo = (url: string, shown: Clip = FULL_CLIP) => {
     const previous = source;
+    clip = shown;
     const next = createVideoSource(url, {
+      clip,
+      sampled: !isPhone(),
       onError: () => {
         if (source === next) {
           next.destroy();
@@ -127,7 +138,7 @@ export function mountSparkStage(
     previous.destroy();
     options.onSourceChange?.(source.kind);
   };
-  if (bundled) useVideo(bundled);
+  if (bundled) useVideo(bundled, isPhone() ? PHONE_CLIP : DESKTOP_CLIP);
   options.onSourceChange?.(source.kind);
 
   let stage: Stage = {
@@ -374,7 +385,7 @@ export function mountSparkStage(
     p.heat = 1 - 0.2 * u;
   }
 
-  const ambientCount = () => (stage.width <= 600 ? AMBIENT_COUNT_PHONE : AMBIENT_COUNT_DESKTOP);
+  const ambientCount = () => (isPhone() ? AMBIENT_COUNT_PHONE : AMBIENT_COUNT_DESKTOP);
 
   function resetAmbient(a: AmbientSpark, initial: boolean) {
     const w = stage.width;
@@ -430,6 +441,35 @@ export function mountSparkStage(
    * bright yellow-orange at the head and cooling to deeper orange toward the tail.
    * Colours were sampled from the geyser as Chrome renders it (HLG footage tone-mapped by the browser).
    */
+  /** Ready-made streaks from hot to cool, 48 by 8, so phones need no gradient per spark. */
+  const STREAK = { length: 48, width: 8, shades: 6 } as const;
+  let streaks: HTMLCanvasElement[] = [];
+  function readyStreak(cool: number): HTMLCanvasElement | undefined {
+    if (streaks.length === 0) {
+      streaks = Array.from({ length: STREAK.shades }, (_, i) => {
+        const sprite = document.createElement('canvas');
+        sprite.width = STREAK.length;
+        sprite.height = STREAK.width;
+        const c = sprite.getContext('2d');
+        if (!c) return sprite;
+        const shade = i / (STREAK.shades - 1);
+        const g = Math.round(124 - 34 * shade);
+        const b = Math.round(52 - 16 * shade);
+        const fill = c.createLinearGradient(0, 0, STREAK.length, 0);
+        fill.addColorStop(0, 'rgba(214,64,22,0)');
+        fill.addColorStop(0.45, `rgba(236,${Math.round(g * 0.7)},26,0.55)`);
+        fill.addColorStop(0.85, `rgb(255,${g},${b})`);
+        fill.addColorStop(1, `rgb(255,${g + 52},${b + 62})`);
+        c.fillStyle = fill;
+        c.beginPath();
+        c.ellipse(STREAK.length / 2, STREAK.width / 2, STREAK.length / 2, STREAK.width / 2, 0, 0, 7);
+        c.fill();
+        return sprite;
+      });
+    }
+    return streaks[Math.round(clamp01(cool) * (STREAK.shades - 1))];
+  }
+
   function drawStreak(
     x: number,
     y: number,
@@ -444,6 +484,18 @@ export function mountSparkStage(
     const L = Math.max(len, width * 1.6);
     const tx = x - ux * L;
     const ty = y - uy * L;
+    const ready = isPhone() ? readyStreak(cool) : undefined;
+    if (ready) {
+      const dpr = dprOf();
+      const along = (L * dpr) / STREAK.length;
+      const across = (width * 1.3 * dpr) / STREAK.width;
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.setTransform(ux * along, uy * along, -uy * across, ux * across, tx * dpr, ty * dpr);
+      ctx.drawImage(ready, 0, -STREAK.width / 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
+      return;
+    }
     // Orange, hue ~15-18, matching the geyser sparks in the browser-rendered (tone-mapped) footage.
     const g = Math.round(124 - 34 * cool);
     const bch = Math.round(52 - 16 * cool);
@@ -511,8 +563,9 @@ export function mountSparkStage(
 
   /** Map a source-video pixel to stage coordinates, matching videoSource.drawBackdrop. */
   function sourceToStage(sx: number, sy: number): { x: number; y: number; scale: number } {
-    const vw = 720;
-    const vh = 1280;
+    const { width: vw, height: vh } = clip;
+    sx -= clip.x;
+    sy -= clip.y;
     const { width, height } = stage;
     if (width / height > (vw / vh) * 1.15) {
       const fit = (height / vh) * 1.3;
@@ -641,7 +694,7 @@ export function mountSparkStage(
       if (!sctx) return;
       sctx.drawImage(image, 0, 0, w, h);
       const data = sctx.getImageData(0, 0, w, h).data;
-      targets = sampleTargets(data, w, h, sparkStep(w), stage.lockup.x, stage.lockup.y);
+      targets = sampleTargets(data, w, h, sparkStep(w, isPhone()), stage.lockup.x, stage.lockup.y);
       if (!started) {
         started = true;
         particles = createParticles(targets, stage, introActive);
@@ -703,7 +756,8 @@ export function mountSparkStage(
     const key = sheen ? String(Math.floor(time * 20)) : 'static';
     if (tinted && tintedFor === lockupImage && tintedKey === key) return tinted;
     tintedKey = key;
-    const tint = document.createElement('canvas');
+    const tint = tinted ?? document.createElement('canvas');
+    // Setting the size also clears it.
     tint.width = lockupImage.width;
     tint.height = lockupImage.height;
     const tctx = tint.getContext('2d');
@@ -714,6 +768,48 @@ export function mountSparkStage(
     tinted = tint;
     tintedFor = lockupImage;
     return tint;
+  }
+
+  /**
+   * The logo's two soft glows, blurred once and kept. Blurring them again every frame is one of the
+   * slowest things a phone can be asked to draw.
+   */
+  let glow: HTMLCanvasElement | null = null;
+  let glowFor: HTMLImageElement | null = null;
+  function keptGlow(): { image: HTMLCanvasElement; room: number } | null {
+    if (!lockupImage) return null;
+    const { width, height } = stage.lockup;
+    const wide = Math.max(14, width * 0.045);
+    const room = Math.ceil(wide * 2);
+    if (glow && glowFor === lockupImage) return { image: glow, room };
+    glow ??= document.createElement('canvas');
+    glow.width = Math.ceil(width + room * 2);
+    glow.height = Math.ceil(height + room * 2);
+    // The logo goes on the left half and only its shadow on the right, which is the part to keep.
+    // Safari casts no shadow from anything drawn off the canvas, or from an SVG, hence the copy.
+    const copy = document.createElement('canvas');
+    copy.width = lockupImage.width;
+    copy.height = lockupImage.height;
+    copy.getContext('2d')?.drawImage(lockupImage, 0, 0);
+    const pair = document.createElement('canvas');
+    pair.width = glow.width * 2;
+    pair.height = glow.height;
+    const gctx = pair.getContext('2d');
+    const kept = glow.getContext('2d');
+    if (!gctx || !kept) return null;
+    glowFor = lockupImage;
+    gctx.globalCompositeOperation = 'lighter';
+    gctx.shadowOffsetX = glow.width;
+    for (const [color, blur] of [
+      ['rgba(255,130,20,0.95)', wide],
+      ['rgba(255,190,60,0.8)', Math.max(6, width * 0.014)],
+    ] as const) {
+      gctx.shadowColor = color;
+      gctx.shadowBlur = blur;
+      gctx.drawImage(copy, room, room, width, height);
+    }
+    kept.drawImage(pair, -glow.width, 0);
+    return { image: glow, room };
   }
 
   let layer: HTMLCanvasElement | null = null;
@@ -741,6 +837,11 @@ export function mountSparkStage(
     if (!ctx) return;
     const { width, height } = stage;
     ctx.globalCompositeOperation = 'source-over';
+    if (source.kind === 'video' && videoFade <= 0.001) {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, width, height);
+      return;
+    }
     const bg = ctx.createRadialGradient(
       width / 2,
       height * 0.45,
@@ -816,8 +917,10 @@ export function mountSparkStage(
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawBackdrop();
 
-    const step = sparkStep(stage.lockup.width);
-    const baseSize = Math.max(1.1, step * 0.62);
+    const phone = isPhone();
+    const step = sparkStep(stage.lockup.width, phone);
+    // Phones space their sparks wider without drawing each one bigger.
+    const baseSize = Math.max(1.1, sparkStep(stage.lockup.width) * 0.62);
 
     // Crisp lockup fades in underneath as particles settle, keeping letterforms sharp.
     const share = settledShare(particles, 2.5);
@@ -856,11 +959,18 @@ export function mountSparkStage(
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = crisp * 0.9 * pulse;
-        ctx.shadowColor = 'rgba(255,130,20,0.95)';
-        ctx.shadowBlur = Math.max(14, stage.lockup.width * 0.045) * pulse;
+        const kept = phone ? keptGlow() : null;
+        if (kept) {
+          ctx.drawImage(kept.image, stage.lockup.x - kept.room, stage.lockup.y - kept.room);
+        } else {
+          ctx.shadowColor = 'rgba(255,130,20,0.95)';
+          ctx.shadowBlur = Math.max(14, stage.lockup.width * 0.045) * pulse;
+        }
         ctx.drawImage(layer, 0, 0, stage.width, stage.height);
-        ctx.shadowColor = 'rgba(255,190,60,0.8)';
-        ctx.shadowBlur = Math.max(6, stage.lockup.width * 0.014);
+        if (!kept) {
+          ctx.shadowColor = 'rgba(255,190,60,0.8)';
+          ctx.shadowBlur = Math.max(6, stage.lockup.width * 0.014);
+        }
         ctx.drawImage(layer, 0, 0, stage.width, stage.height);
         ctx.restore();
         ctx.globalAlpha = crisp;
@@ -961,6 +1071,9 @@ export function mountSparkStage(
         drawStreak(p.x, p.y, ux, uy, settled ? width * 1.6 : len, width, alpha, cool);
         continue;
       }
+
+      // Hidden under the finished letters, so there is nothing to see.
+      if (phone && formed && crisp > 0.98 && !p.knocked && p.fizzle <= 0) continue;
 
       const s = source.sample(p.x / stage.width, p.y / stage.height);
       const waiting = p.age < p.delay;
@@ -1309,16 +1422,7 @@ export function mountSparkStage(
       nextFizzle = 1.5;
       particles = createParticles(targets, stage, true);
       for (const p of particles) p.delay = 0;
-      const video = (source as SparkSource & { video?: HTMLVideoElement }).video;
-      if (video) {
-        try {
-          video.currentTime = VIDEO_TRIM_START;
-          const p = video.play();
-          if (p && typeof p.catch === 'function') p.catch(() => undefined);
-        } catch {
-          // Ignore if not seekable yet.
-        }
-      }
+      source.restart?.();
     },
     setVideoUrl(url) {
       useVideo(url);

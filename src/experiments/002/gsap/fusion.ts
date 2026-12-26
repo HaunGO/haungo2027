@@ -20,7 +20,7 @@ export function attachOriginFusion(
   svg: SVGSVGElement,
   letters: Element[],
   reducedMotion: boolean,
-  setDragEnabled: (enabled: boolean) => void,
+  setLettersLive: (enabled: boolean) => void,
 ): FusionControls {
   const fusion = svg.querySelector<SVGGElement>('#origin-fusion');
   const displacement = svg.querySelector('feDisplacementMap');
@@ -32,7 +32,7 @@ export function attachOriginFusion(
     mode = next;
     svg.dataset.mode = next;
     if (next === 'fusion') {
-      setDragEnabled(false);
+      setLettersLive(false);
       gsap.to(letters, { opacity: 0, duration: ORIGIN_DURATION.fusionFade, ease: 'power2.out' });
       gsap.to(overlays, { opacity: 0, duration: ORIGIN_DURATION.fusionFade, ease: 'power2.out' });
       gsap.set(fusion, { pointerEvents: 'auto' });
@@ -50,7 +50,7 @@ export function attachOriginFusion(
     if (displacement) {
       gsap.to(displacement, { attr: { scale: 0 }, duration: 0.45, ease: 'power2.out' });
     }
-    setDragEnabled(true);
+    setLettersLive(true);
   };
 
   const reset = () => {

@@ -5,7 +5,8 @@ import {
   MAGNET_EXTRUDE_Y,
   MAGNET_GOLD_LAYER_ID,
   MAGNET_LIGHT_ID,
-  MAGNET_RELEASE_HOLD_MS,
+  MAGNET_RADIUS_PX,
+  magnetRadius,
   MAGNET_REST,
   MAGNET_SHEEN_ID,
   MAGNET_SHEEN_LAYER_ID,
@@ -14,6 +15,7 @@ import {
   magnetPose,
   magnetPull,
   sheenBand,
+  touchPose,
 } from '../magnet';
 
 export interface LetterMagnet {
@@ -21,6 +23,21 @@ export interface LetterMagnet {
   readonly resume: () => void;
   readonly destroy: () => void;
 }
+
+/**
+ * The intro is a pointer of our own, rolled along HAUNGO and then .net, in lockup viewBox units.
+ * It keeps to the outside of each line, out of reach of the other one.
+ */
+const INTRO_PASSES = [
+  { from: -60, to: 500, y: 20, duration: 2.1 },
+  { from: 175, to: 500, y: 165, duration: 1.3 },
+] as const;
+/** Reach of that pointer, as a share of the word: one letter and its neighbors. */
+const INTRO_REACH = 0.26;
+/** Where a letter waits, unseen, until the pointer first reaches it. */
+const INTRO_START = { x: 26, y: 18, rotation: 10, scaleX: 0.86, scaleY: 0.86, opacity: 0 } as const;
+/** Seconds for the last letters to ease home. */
+const INTRO_REST = 0.5;
 
 interface LetterDriver {
   readonly node: Element;
@@ -75,7 +92,10 @@ function overlayOpacity(node: Element | null): (value: number) => void {
 
 function syncOverlay(letter: Element, overlay: Element | null, dx = 0, dy = 0): void {
   if (!overlay) return;
+  // Metal that is not showing still costs a phone its lighting, so take it out of the picture.
+  const showing = Number(gsap.getProperty(overlay, 'opacity')) > 0.005;
   gsap.set(overlay, {
+    visibility: showing ? 'visible' : 'hidden',
     x: Number(gsap.getProperty(letter, 'x')) + dx,
     y: Number(gsap.getProperty(letter, 'y')) + dy,
     rotation: gsap.getProperty(letter, 'rotation'),
@@ -124,14 +144,32 @@ function overlayFor(svg: SVGSVGElement, layerId: string, attr: string, letterId:
   );
 }
 
-/** Letters lean and squash toward a nearby mouse or pen. Drag and fusion pause it. */
+/**
+ * Letters lean and squash toward a nearby mouse or pen, and slide clear of a finger. Fusion pauses it. A finger
+ * works anywhere on the stage, and counts as gone once it lifts. With `onArrived`, the letters
+ * first come in one by one under the same lean and gold, and only then answer the real pointer.
+ */
 export function attachLetterMagnet(
   svg: SVGSVGElement,
   letters: readonly Element[],
   isBlocked: () => boolean,
+  onArrived: () => void,
 ): LetterMagnet {
   const sheenGradient = svg.querySelector(`#${MAGNET_SHEEN_ID}`);
   const light = svg.querySelector(`#${MAGNET_LIGHT_ID}`);
+  const stage = svg.closest('[data-stage]');
+
+  // Measured at rest, as shares of the mark, before the letters move to their starting places.
+  const markBox = svg.getBoundingClientRect();
+  const homes = letters.map((node) => {
+    const center = letterCenter(node);
+    return {
+      x: (center.x - markBox.left) / Math.max(1, markBox.width),
+      y: (center.y - markBox.top) / Math.max(1, markBox.height),
+      halfWidth: node.getBoundingClientRect().width / 2 / Math.max(1, markBox.width),
+    };
+  });
+  gsap.set(letters, INTRO_START);
 
   const drivers: LetterDriver[] = letters.map((node) => {
     const letterId = node.getAttribute('data-letter') ?? '';
@@ -155,37 +193,14 @@ export function attachLetterMagnet(
   });
 
   let paused = false;
-  let held: Element | null = null;
-  let releaseTimer = 0;
-  let fadeTimer = 0;
   let pointer: { x: number; y: number } | null = null;
-  let restCenters = drivers.map((driver) => letterCenter(driver.node));
-
-  const clearHoldTimers = () => {
-    window.clearTimeout(releaseTimer);
-    window.clearTimeout(fadeTimer);
-    releaseTimer = 0;
-    fadeTimer = 0;
-  };
-
-  const driverFor = (node: Element) => drivers.find((driver) => driver.node === node);
-
-  const letterFromEvent = (event: PointerEvent): Element | null => {
-    if (!(event.target instanceof Element)) return null;
-    const closest = event.target.closest('.origin-letter');
-    return closest && letters.includes(closest) ? closest : null;
-  };
-
-  const paintHeldGold = () => {
-    if (!held) return;
-    for (const driver of drivers) {
-      driver.rotation(MAGNET_REST.rotation);
-      driver.scaleX(MAGNET_REST.scaleX);
-      driver.scaleY(MAGNET_REST.scaleY);
-      applyGold(driver, driver.node === held ? 1 : 0);
-    }
-    if (pointer) paintSheen(pointer.x, pointer.y);
-  };
+  let radius = MAGNET_RADIUS_PX;
+  let touching = false;
+  /** The gold keeps following its letters until they are back at rest. */
+  let followUntil = 0;
+  let restCenters: { x: number; y: number }[] = [];
+  const arrived = new Set<Element>();
+  let intro: gsap.core.Timeline | null = null;
 
   const captureRestCenters = () => {
     restCenters = drivers.map((driver) => letterCenter(driver.node));
@@ -213,12 +228,21 @@ export function attachLetterMagnet(
 
     const { x: pointerX, y: pointerY } = pointer;
     const unit = svgUnitsPerPixel(svg);
+    const markWidth = touching ? svg.getBoundingClientRect().width : 0;
     drivers.forEach((driver, index) => {
       const center = restCenters[index] ?? letterCenter(driver.node);
       const dx = pointerX - center.x;
       const dy = pointerY - center.y;
-      const pose = magnetPose(dx, dy);
-      const pull = magnetPull(dx, dy);
+      const half = (homes[index]?.halfWidth ?? 0) * markWidth;
+      const pose = touching
+        ? touchPose(dx, dy, radius, center.x - half, window.innerWidth - center.x - half)
+        : magnetPose(dx, dy, radius);
+      const pull = magnetPull(dx, dy, radius);
+      if (!arrived.has(driver.node)) {
+        if (magnetGoldAmount(pull) === 0) return;
+        arrived.add(driver.node);
+        gsap.to(driver.node, { opacity: 1, duration: 0.3, ease: 'power2.out' });
+      }
       driver.x(pose.x * unit);
       driver.y(pose.y * unit);
       driver.rotation(pose.rotation);
@@ -229,73 +253,104 @@ export function attachLetterMagnet(
     paintSheen(pointerX, pointerY);
   };
 
-  const onPointerMove = (event: PointerEvent) => {
-    if (event.pointerType === 'touch') return;
-    pointer = { x: event.clientX, y: event.clientY };
-    if (held) {
-      paintSheen(pointer.x, pointer.y);
-      return;
+  /** Everything eases home and back to ivory. */
+  const letGo = () => {
+    pointer = null;
+    followUntil = performance.now() + 1000;
+    if (!paused && !isBlocked()) applyRest(drivers);
+  };
+
+  /** Hands the letters to the real pointer, from wherever the intro has got to. */
+  const endIntro = () => {
+    if (!intro) return;
+    intro.kill();
+    intro = null;
+    radius = MAGNET_RADIUS_PX;
+    for (const letter of letters) {
+      if (arrived.has(letter)) continue;
+      arrived.add(letter);
+      gsap.set(letter, { opacity: 1 });
     }
+    placeHomes();
+    letGo();
+    onArrived();
+  };
+
+  const placeHomes = () => {
+    const box = svg.getBoundingClientRect();
+    restCenters = homes.map((home) => ({
+      x: box.left + home.x * box.width,
+      y: box.top + home.y * box.height,
+    }));
+    return box;
+  };
+
+  const playIntro = () => {
+    const spot = { x: 0 };
+    intro = gsap.timeline();
+    for (const { from, to, y, duration } of INTRO_PASSES) {
+      intro.fromTo(
+        spot,
+        { x: from },
+        {
+          x: to,
+          duration,
+          ease: 'none',
+          immediateRender: false,
+          onUpdate() {
+            const box = placeHomes();
+            const scale = box.width / svg.viewBox.baseVal.width;
+            radius = Math.min(MAGNET_RADIUS_PX, box.width * INTRO_REACH);
+            pointer = { x: box.left + spot.x * scale, y: box.top + y * scale };
+            paint();
+          },
+        },
+      );
+    }
+    intro.call(letGo);
+    intro.call(endIntro, undefined, `+=${String(INTRO_REST)}`);
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    if (intro) return;
+    // A second finger is a pinch, and a finger that was never put down on the stage is not ours.
+    if (event.pointerType === 'touch' && (!event.isPrimary || !pointer)) return;
+    if (event.pointerType !== 'touch' && touching) {
+      touching = false;
+      radius = MAGNET_RADIUS_PX;
+    }
+    pointer = { x: event.clientX, y: event.clientY };
     paint();
   };
 
   const onPointerDown = (event: PointerEvent) => {
-    if (event.pointerType === 'touch') return;
-    const letter = letterFromEvent(event);
-    if (!letter) return;
-    clearHoldTimers();
-    paused = true;
-    held = letter;
+    if (intro) return;
+    const touch = event.pointerType === 'touch';
+    if (touch && !event.isPrimary) return;
+    touching = touch;
+    radius = magnetRadius(touch, svg.getBoundingClientRect().width);
+    if (!touch || !(event.target instanceof Node) || !stage?.contains(event.target)) return;
     pointer = { x: event.clientX, y: event.clientY };
-    paintHeldGold();
+    paint();
   };
 
-  const onPointerUp = () => {
-    if (!held) {
-      window.setTimeout(() => {
-        if (isBlocked()) return;
-        paused = false;
-        captureRestCenters();
-        paint();
-      }, MAGNET_RELEASE_HOLD_MS);
-      return;
-    }
-
-    const released = held;
-    clearHoldTimers();
-    releaseTimer = window.setTimeout(() => {
-      const driver = driverFor(released);
-      if (driver) applyGold(driver, 0);
-      held = null;
-      fadeTimer = window.setTimeout(() => {
-        if (isBlocked()) return;
-        paused = false;
-        captureRestCenters();
-      }, MAGNET_COLOR_DURATION * 1000);
-    }, MAGNET_RELEASE_HOLD_MS);
+  const onPointerUp = (event: PointerEvent) => {
+    if (!intro && event.pointerType === 'touch' && event.isPrimary) letGo();
   };
 
-  const onPointerLeave = () => {
-    pointer = null;
-    if (held) return;
-    if (!paused && !isBlocked()) applyRest(drivers);
+  const onLeave = () => {
+    if (!intro) letGo();
   };
 
   const onResize = () => {
+    if (intro) return;
     captureRestCenters();
     paint();
   };
 
   const followOverlays = () => {
-    if (held) {
-      for (const driver of drivers) {
-        syncOverlay(driver.node, driver.extrude, MAGNET_EXTRUDE_X, MAGNET_EXTRUDE_Y);
-        syncOverlay(driver.node, driver.gold);
-        syncOverlay(driver.node, driver.sheen);
-      }
-      return;
-    }
-    if (paused || isBlocked() || !pointer) return;
+    if (paused || isBlocked()) return;
+    if (!pointer && performance.now() > followUntil) return;
     for (const driver of drivers) {
       syncOverlay(driver.node, driver.extrude, MAGNET_EXTRUDE_X, MAGNET_EXTRUDE_Y);
       syncOverlay(driver.node, driver.gold);
@@ -304,38 +359,38 @@ export function attachLetterMagnet(
   };
 
   window.addEventListener('pointermove', onPointerMove);
-  window.addEventListener('pointerleave', onPointerLeave);
+  window.addEventListener('pointerleave', onLeave);
   window.addEventListener('pointerdown', onPointerDown);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
   window.addEventListener('resize', onResize);
-  document.addEventListener('mouseleave', onPointerLeave);
+  document.addEventListener('mouseleave', onLeave);
   gsap.ticker.add(followOverlays);
+  playIntro();
 
   return {
     pause() {
+      endIntro();
+      gsap.killTweensOf(letters, 'opacity');
       paused = true;
-      held = null;
-      clearHoldTimers();
       applyRest(drivers);
     },
     resume() {
       paused = false;
-      held = null;
-      clearHoldTimers();
       captureRestCenters();
       paint();
     },
     destroy() {
-      clearHoldTimers();
-      held = null;
+      intro?.kill();
+      intro = null;
+      gsap.killTweensOf(letters, 'opacity');
       window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', onResize);
-      document.removeEventListener('mouseleave', onPointerLeave);
+      document.removeEventListener('mouseleave', onLeave);
       gsap.ticker.remove(followOverlays);
       for (const driver of drivers) {
         if (driver.gold) gsap.killTweensOf(driver.gold);

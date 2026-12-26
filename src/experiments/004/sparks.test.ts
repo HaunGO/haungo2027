@@ -14,7 +14,7 @@ import {
   type PointerState,
   type Stage,
 } from './sparks';
-import { isVideoFile, luminance, pickBundledVideo } from './videoSource';
+import { isVideoFile, luminance, PHONE_CLIP_FILE, pickBundledVideo } from './videoSource';
 import { lockupWidthFor } from './sparkStage';
 
 function raster(width: number, height: number, ink: (x: number, y: number) => boolean) {
@@ -157,6 +157,12 @@ describe('video source selection', () => {
     expect(
       pickBundledVideo({ './assets/a-clip.mp4': '/a.mp4', './assets/spark-source.mp4': '/spark.mp4' }),
     ).toBe('/spark.mp4');
+    expect(
+      pickBundledVideo(
+        { './assets/barrel-phone.mp4': '/phone.mp4', './assets/spark-source.mp4': '/spark.mp4' },
+        PHONE_CLIP_FILE,
+      ),
+    ).toBe('/phone.mp4');
     expect(pickBundledVideo({ './assets/lockup.svg': '/x.svg' })).toBeUndefined();
   });
 

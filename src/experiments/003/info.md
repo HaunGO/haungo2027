@@ -4,7 +4,7 @@
 
 ### Technique
 
-The letter ink is sampled once onto a grid of big, true-square cells. Near the pointer those cells spring up off the canvas in three layers, with hard square shadows, and about a third of them are gold. Underneath, the crisp letters are masked away in quarter-cell squares, so the mark breaks up and heals in pixels rather than a soft fade. Click or tap to send a ring of blocks jumping across the mark. The intro uses the same mask: large blocks split into smaller ones, drop into place, and resolve into sharp letters. Double-click, pinch, or ctrl-wheel still fuses the mark. Replay plays the intro again.
+The letter ink is sampled once onto a grid of big, true-square cells. Near the pointer those cells spring up off the canvas in three layers, with hard square shadows, and about a third of them are gold. Underneath, the crisp letters are masked away in quarter-cell squares, so the mark breaks up and heals in pixels rather than a soft fade. Under a finger the cells also spread into a ring, so a thumb never hides them. Click or tap to send a ring of blocks jumping across the mark. The intro uses the same mask: large blocks split into smaller ones, drop into place, and resolve into sharp letters. Double-click, pinch, or ctrl-wheel still fuses the mark. Replay plays the intro again.
 
 ### Notes
 

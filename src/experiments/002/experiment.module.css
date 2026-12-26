@@ -12,6 +12,8 @@
   background: radial-gradient(120% 90% at 50% 45%, #14161a 0%, #0c0d0f 55%, #08090a 100%);
   color: #e9e5dd;
   -webkit-font-smoothing: antialiased;
+  /* A finger that starts beside the letters should gild them, not scroll the page. */
+  touch-action: none;
 }
 
 /* SVG lockup sized in em so it tracks the same clamp as the Georgia text mark. */
@@ -39,10 +41,6 @@
   isolation: isolate;
 }
 
-.mark :global(.origin-letter) {
-  cursor: grab;
-}
-
 .mark :global(.origin-letter[data-magnet='true']) {
   stroke: none;
   stroke-width: 0;
@@ -67,9 +65,9 @@
   pointer-events: none;
 }
 
-.mark :global(.origin-letter[data-dragging='true']) {
-  cursor: grabbing;
-  z-index: 1;
+/* Only the lit part of the letters is opaque here, so the glow travels with the light. */
+.mark :global([data-sweep]) {
+  filter: drop-shadow(0 0 9px rgb(255 196 64 / 0.6));
 }
 
 @media (max-width: 600px) {

@@ -26,6 +26,11 @@ const THICK = 20;
 
 const MAX_FRAME = 1 / 20;
 const STEP = 1 / 120;
+/**
+ * A late frame takes longer steps, never more of them. Extra steps would make the next frame later
+ * still, until the whole fall runs in slow motion on a phone.
+ */
+const MAX_STEPS = 2;
 
 /**
  * Which dollop a place in the letters belongs to: .net, HAU, then NGO. The two that share a side are
@@ -198,6 +203,8 @@ export function createSplat(home: Float32Array, random: () => number = Math.rand
   const size = new Float32Array(DOLLOPS).fill(1);
   const viscosity = new Float32Array(DOLLOPS);
   const landed = new Uint8Array(DOLLOPS).fill(1);
+  /** A ball in the air moves in one piece, so its particles have nothing to work out. */
+  const rigid = new Uint8Array(DOLLOPS);
 
   /** Move a dollop to a new height in one piece, scaling it on the way. */
   const lift = (dollop: Dollop, height: number, stretch: number, growth = 1) => {
@@ -238,7 +245,10 @@ export function createSplat(home: Float32Array, random: () => number = Math.rand
    * the air passes in front of the goo on the glass without touching it.
    */
   const findPairs = (): number => {
-    const reach = REACH * Math.max(...size);
+    let largest = 0;
+    for (const { id } of dollops) if (!rigid[id]) largest = Math.max(largest, size[id] ?? 1);
+    if (largest === 0) return 0;
+    const reach = REACH * largest;
     measure();
     const [left = 0, top = 0, right = 0, bottom = 0] = bounds;
     const columns = Math.floor((right - left) / reach) + 1;
@@ -247,11 +257,12 @@ export function createSplat(home: Float32Array, random: () => number = Math.rand
     cells.fill(-1);
     let found = 0;
     for (let i = 0; i < count; i++) {
+      const mine = dollopOf[i] ?? 0;
+      if (rigid[mine]) continue;
       const px = x[i] ?? 0;
       const py = y[i] ?? 0;
       const column = Math.floor((px - left) / reach);
       const row = Math.floor((py - top) / reach);
-      const mine = dollopOf[i] ?? 0;
       for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r++) {
         for (let c = Math.max(0, column - 1); c <= Math.min(columns - 1, column + 1); c++) {
           for (let j = cells[r * columns + c] ?? -1; j >= 0; j = next[j] ?? -1) {
@@ -410,6 +421,8 @@ export function createSplat(home: Float32Array, random: () => number = Math.rand
     if (reached(FLIGHT)) burst(dollop);
     if (clock - dt < FORM && clock >= FORM) findLetters(dollop);
     landed[id] = time >= FLIGHT ? 1 : 0;
+    const balled = time >= 0 || (clock >= 0 && size[id] === Math.fround(FAR));
+    rigid[id] = !landed[id] && balled ? 1 : 0;
     const thickened = time < FLIGHT ? 1 : smoothstep(FLIGHT + 0.08, FLIGHT + 0.35, time);
     viscosity[id] = RUNNY + (THICK - RUNNY) * thickened;
 
@@ -446,8 +459,8 @@ export function createSplat(home: Float32Array, random: () => number = Math.rand
         speedX += (finger.vx + dx * 3 - speedX) * grip;
         speedY += (finger.vy + dy * 3 - speedY) * grip;
       }
-      vx[i] = speedX;
-      vy[i] = speedY;
+      vx[i] = rigid[id] ? 0 : speedX;
+      vy[i] = rigid[id] ? 0 : speedY;
       // A ball is thick in the middle; on the glass it flattens to an even film.
       const round =
         time < FLIGHT ? 0.6 + 1.5 * Math.sqrt(Math.max(0, 1 - (away / radius) ** 2)) : 1;
@@ -464,6 +477,8 @@ export function createSplat(home: Float32Array, random: () => number = Math.rand
     const oozed = Math.min(1, Math.max(0, (clock - FORM - 0.2) / (OOZE - 0.2)));
     const loose = (1 - oozed) ** 1.7;
     runny += (loose - runny) * (1 - Math.exp(-dt * 14));
+    // The wax has fully taken over, so nobody sees the particles any more.
+    if (settled === 1) return;
     for (const dollop of dollops) carry(dollop, dt, fingers);
     relax(dt);
   };
@@ -514,7 +529,7 @@ export function createSplat(home: Float32Array, random: () => number = Math.rand
       // Two frames can share a timestamp, and then no time has passed.
       if (seconds <= 0) return true;
       const frame = Math.min(MAX_FRAME, seconds);
-      const steps = Math.max(1, Math.round(frame / STEP));
+      const steps = Math.min(MAX_STEPS, Math.max(1, Math.round(frame / STEP)));
       const touching = [...fingers];
       for (let n = 0; n < steps; n++) advance(frame / steps, touching);
       for (const { id, members } of dollops) {

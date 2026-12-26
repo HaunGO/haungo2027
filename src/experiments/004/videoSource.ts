@@ -29,6 +29,8 @@ export interface SparkSource {
   destroy(): void;
   /** Current playback time in seconds, for video sources. */
   currentTime?(): number;
+  /** Play from the start again, for video sources. */
+  restart?(): void;
   /** Duration in seconds, for video sources. */
   duration?(): number;
 }
@@ -53,15 +55,34 @@ export const DESKTOP_VIDEO_ZOOM = 1.3;
 export const DESKTOP_VIDEO_FOCUS_X = 0.52;
 export const DESKTOP_VIDEO_FOCUS_Y = 0.52;
 
+/** The part of the original 720x1280 frame a clip shows, and the original second it starts on. */
+export interface Clip {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly start: number;
+}
+/** A whole video, such as one dropped onto the page. */
+export const FULL_CLIP: Clip = { x: 0, y: 0, width: 720, height: 1280, start: 0 };
+/** Desktop: the whole frame, compressed to SDR and trimmed to the played part. */
+export const DESKTOP_CLIP: Clip = { ...FULL_CLIP, start: VIDEO_TRIM_START };
+/** Phones: a small SDR clip, already trimmed to the played part and cropped to the barrel. */
+export const PHONE_CLIP: Clip = { x: 230, y: 240, width: 432, height: 864, start: VIDEO_TRIM_START };
+export const PHONE_CLIP_FILE = 'barrel-phone';
+
 const VIDEO_EXTENSIONS = /\.(mp4|webm|mov|m4v)$/i;
 
 /** Pick the bundled video URL, if one was placed in src/assets. */
-export function pickBundledVideo(modules: Record<string, unknown>): string | undefined {
+export function pickBundledVideo(
+  modules: Record<string, unknown>,
+  preferred = 'spark-source',
+): string | undefined {
   const entries = Object.entries(modules)
     .filter(([path, url]) => VIDEO_EXTENSIONS.test(path) && typeof url === 'string')
     .sort(([a], [b]) => {
-      // Prefer the designated spark-source clip when several videos are present.
-      const rank = (path: string) => (path.includes('spark-source') ? 0 : 1);
+      // Prefer the designated clip when several videos are present.
+      const rank = (path: string) => (path.includes(preferred) ? 0 : 1);
       return rank(a) - rank(b) || a.localeCompare(b);
     });
   const first = entries[0]?.[1];
@@ -261,12 +282,16 @@ export function createProceduralSource(): SparkSource {
 
 export interface VideoSourceOptions {
   onError?: () => void;
+  clip?: Clip;
+  /** False skips reading pixels back from every frame, which is slow on phones. */
+  sampled?: boolean;
 }
 
 /** A muted, inline video used as the light source and backdrop. Plays once, never loops. */
 export function createVideoSource(url: string, options: VideoSourceOptions = {}): SparkSource & {
   readonly video: HTMLVideoElement;
 } {
+  const { clip = FULL_CLIP, sampled = true } = options;
   const { canvas, ctx } = makeSourceCanvas();
   const buffer: PixelBuffer = { data: null, previous: null, motion: null };
   const video = document.createElement('video');
@@ -275,7 +300,7 @@ export function createVideoSource(url: string, options: VideoSourceOptions = {})
   video.loop = false;
   const seekToStart = () => {
     try {
-      video.currentTime = VIDEO_TRIM_START;
+      video.currentTime = VIDEO_TRIM_START - clip.start;
     } catch {
       // Ignore if not seekable yet.
     }
@@ -304,16 +329,20 @@ export function createVideoSource(url: string, options: VideoSourceOptions = {})
     kind: 'video',
     canvas,
     video,
-    currentTime: () => video.currentTime,
+    currentTime: () => video.currentTime + clip.start,
+    restart() {
+      seekToStart();
+      play();
+    },
     duration: () => (Number.isFinite(video.duration) ? video.duration : 0),
     update() {
       if (!ctx) return;
       // Never restart once the trimmed clip has reached its end; it fades to black instead.
-      const finished = video.ended || video.currentTime >= VIDEO_TRIM_END - 0.02;
+      const finished = video.ended || video.currentTime + clip.start >= VIDEO_TRIM_END - 0.02;
       if (finished) {
         if (!video.paused) video.pause();
       } else if (video.paused && video.readyState >= 2) play();
-      if (video.readyState < 2 || video.videoWidth === 0) return;
+      if (!sampled || video.readyState < 2 || video.videoWidth === 0) return;
       if (video.currentTime === lastDrawn) return;
       lastDrawn = video.currentTime;
       // Cover-fit into the small source canvas.

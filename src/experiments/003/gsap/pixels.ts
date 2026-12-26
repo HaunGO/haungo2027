@@ -17,6 +17,9 @@ export const PIXEL_RADIUS_CELLS = 4.5;
 /** Touch devices get a wider pixelated disc so it remains visible around a thumb. */
 export const PIXEL_TOUCH_RADIUS_SCALE = 1.85;
 
+/** CSS pixels around the middle of a touch that blocks are pushed clear of, so a thumb hides none. */
+export const PIXEL_THUMB_CLEARANCE = 36;
+
 /** Share of that radius, measured in from the rim, that fades from crisp to fully pixelated. */
 export const PIXEL_FEATHER = 0.55;
 
@@ -77,6 +80,15 @@ export function pixelMix(distancePx: number, radiusPx: number): number {
   const inner = radiusPx * (1 - PIXEL_FEATHER);
   if (distancePx <= inner) return 1;
   return 1 - smoothstep((distancePx - inner) / (radiusPx - inner));
+}
+
+/**
+ * How far a touch pushes a block outward, in CSS pixels, on top of its usual drift.
+ * Blocks under the thumb open into a ring around it; blocks at the rim stay put.
+ */
+export function thumbSpread(distancePx: number, radiusPx: number): number {
+  if (radiusPx <= 0) return 0;
+  return PIXEL_THUMB_CLEARANCE * clamp01(1 - distancePx / radiusPx);
 }
 
 /**
@@ -144,6 +156,8 @@ interface Cell {
   released: boolean;
   lift: number;
   velocity: number;
+  /** Outward push from a touch, in CSS pixels. Always 0 for a mouse. */
+  spread: number;
   dirX: number;
   dirY: number;
 }
@@ -264,6 +278,7 @@ function buildGrid(data: Uint8ClampedArray, width: number, height: number, pad: 
         released: false,
         lift: 0,
         velocity: 0,
+        spread: 0,
         dirX: 0,
         dirY: 0,
       });
@@ -462,6 +477,8 @@ export function attachPixelation(
         const distance = Math.hypot(dx, dy);
         target = pixelMix(distance, radius);
         if (target > 0) {
+          const spread = pointer.touch ? thumbSpread(distance, radius) : 0;
+          cell.spread += (spread - cell.spread) * ease;
           // Held blocks bob a little, each in its own time.
           target *= 1 + 0.16 * Math.sin(time * 0.003 * cell.pace + cell.jitterX * 9);
           cell.dirX += (dx / Math.max(1, distance) - cell.dirX) * ease;
@@ -492,6 +509,7 @@ export function attachPixelation(
         cell.velocity = 0;
       }
       if (cell.lift > 0 || cell.velocity !== 0) moving = true;
+      else cell.spread = 0;
     }
     waves = waves.filter((wave) => wave.front < WAVE_REACH);
     return moving;
@@ -551,13 +569,20 @@ export function attachPixelation(
           const grow = Math.min(1, Math.ceil((cell.lift / 0.4) * 4) / 4);
           const side = Math.max(notch, snap(size * cell.fill * grow * (1 + 0.3 * height)));
           const drift = size * height;
+          const spread = cell.spread * Math.min(1, cell.lift);
           const x =
-            snap(drift * (cell.dirX * 1.1 + cell.jitterX * 0.8) + pointer.vx * cell.lift * 0.4) +
+            snap(
+              cell.dirX * spread +
+                drift * (cell.dirX * 1.1 + cell.jitterX * 0.8) +
+                pointer.vx * cell.lift * 0.4,
+            ) +
             cell.x -
             side / 2;
           const y =
             snap(
-              drift * (cell.dirY * 1.1 + cell.jitterY * 0.8 - 0.45) + pointer.vy * cell.lift * 0.4,
+              cell.dirY * spread +
+                drift * (cell.dirY * 1.1 + cell.jitterY * 0.8 - 0.45) +
+                pointer.vy * cell.lift * 0.4,
             ) +
             cell.y -
             side / 2;

@@ -322,9 +322,15 @@ export function createGooRenderer(
     gl.scissor(x, height - bottom, right - x, bottom - y);
   };
 
-  const drawMesh = (target: Target, width: number, height: number, bounds: Float32Array) => {
+  const drawMesh = (
+    target: Target,
+    width: number,
+    height: number,
+    bounds: Float32Array,
+    visible: boolean,
+  ) => {
     aim(target, width, height, bounds);
-    gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
+    if (visible) gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
   };
 
   const blur = (
@@ -412,8 +418,9 @@ export function createGooRenderer(
       // Folded wax piles up, so the front of a push grows a fat lip.
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
-      drawMesh(sharp, width, height, bounds);
-      drawMesh(rounded, softWidth, softHeight, bounds);
+      // Until the wax starts to take over, its layers only need clearing.
+      drawMesh(sharp, width, height, bounds, settled > 0);
+      drawMesh(rounded, softWidth, softHeight, bounds, settled > 0);
       if (settled < 1) {
         gl.useProgram(dropProgram);
         gl.bindVertexArray(dropArray);

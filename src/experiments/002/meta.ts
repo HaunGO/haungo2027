@@ -5,7 +5,7 @@ export const meta = {
   slug: '002',
   title: 'Golden',
   summary:
-    'The Georgia HAUNGO.net lockup leans toward the pointer and turns metallic gold, then stretches when you drag a letter.',
+    'The Georgia HAUNGO.net lockup leans toward the pointer and turns metallic gold, with a sheen that sweeps across it.',
   status: 'published',
   date: '2026-12-16',
   capabilities: { intro: true, audio: false },

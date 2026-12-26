@@ -13,7 +13,10 @@ export interface ArchiveCardProps {
   forcedState?: 'hover' | 'focus' | undefined;
 }
 
-/** Shared archive thumbnail: logo still, catalogue number on the frame, title underneath. */
+/**
+ * Shared archive thumbnail: logo still, catalogue number on the frame, title underneath.
+ * Phones show only those; the date and summary join from `sm` up.
+ */
 export function ArchiveCard({
   experiment,
   eager = false,
@@ -34,11 +37,7 @@ export function ArchiveCard({
           <img
             src={experiment.preview}
             srcSet={srcSet}
-            sizes={
-              srcSet
-                ? '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw - 3rem)'
-                : undefined
-            }
+            sizes={srcSet ? '(min-width: 64rem) 22rem, 45vw' : undefined}
             alt=""
             width={1200}
             height={630}
@@ -56,10 +55,10 @@ export function ArchiveCard({
           {experiment.id}
         </span>
       </div>
-      <p className="mt-s font-mono text-small text-muted">
+      <p className="mt-s font-mono text-small text-muted max-sm:hidden">
         {experiment.id} · <time dateTime={experiment.date}>{formatDate(experiment.date)}</time>
       </p>
-      <Heading className="mt-2xs font-display text-title text-ink">
+      <Heading className="mt-2xs font-display text-title text-ink max-sm:mt-xs max-sm:text-body max-sm:leading-tight">
         <Link
           to={`/${experiment.slug}`}
           className="hg-card__link"
@@ -69,7 +68,7 @@ export function ArchiveCard({
           {experiment.title}
         </Link>
       </Heading>
-      <p className="mt-2xs max-w-[36rem] text-muted">{experiment.summary}</p>
+      <p className="mt-2xs max-w-[36rem] text-muted max-sm:hidden">{experiment.summary}</p>
     </li>
   );
 }

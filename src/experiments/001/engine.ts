@@ -6,8 +6,11 @@ import { createSplat, inkPoints } from './splat';
 const REACH_PX = 50;
 const REACH_UNITS = { min: 27, max: 36 };
 
-/** The first throw waits for this many smooth frames in a row, or this long at most, in seconds. */
-const CALM = { frames: 6, frame: 0.025, limit: 1 };
+/**
+ * The first throw waits for this many smooth frames in a row, or this long at most, in seconds.
+ * A phone saving power draws 30 frames a second, and that counts as smooth.
+ */
+const CALM = { frames: 6, frame: 0.04, limit: 1 };
 
 export interface Engine {
   /** Take over a stage: draw on it and listen to its pointers. */

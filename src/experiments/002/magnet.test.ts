@@ -8,7 +8,7 @@ import {
   MAGNET_LIGHT_ID,
   MAGNET_METAL_FILTER_ID,
   MAGNET_RADIUS_PX,
-  MAGNET_RELEASE_HOLD_MS,
+  magnetRadius,
   MAGNET_REST,
   MAGNET_SHEEN_ID,
   MAGNET_SHEEN_OPACITY,
@@ -16,6 +16,8 @@ import {
   magnetPose,
   magnetPull,
   sheenBand,
+  TOUCH_PUSH_PX,
+  touchPose,
 } from './magnet';
 
 describe('magnetPose', () => {
@@ -69,7 +71,33 @@ describe('magnet gold rollover', () => {
     expect(MAGNET_GOLD.band).toBe('#8a5a0c');
     expect(MAGNET_SHEEN_OPACITY).toBe(0.9);
     expect(MAGNET_COLOR_DURATION).toBeGreaterThan(0.2);
-    expect(MAGNET_RELEASE_HOLD_MS).toBeGreaterThan(700);
     expect(sheenBand(120)).toEqual({ x1: 68, x2: 172 });
+  });
+});
+
+describe('magnet reach', () => {
+  it('gilds only part of the word for a finger, and never reaches farther than the mouse', () => {
+    expect(magnetRadius(false, 378)).toBe(MAGNET_RADIUS_PX);
+    expect(magnetRadius(true, 378)).toBeLessThan(378 / 3);
+    expect(magnetRadius(true, 2000)).toBe(MAGNET_RADIUS_PX);
+  });
+});
+
+describe('touch push', () => {
+  it('moves letters away from the finger, about three times as far as the mouse lean', () => {
+    const touch = touchPose(20, 0, 110, 200, 200);
+    const mouse = magnetPose(20, 0, 110);
+    expect(touch.x).toBeLessThan(0);
+    expect(Math.abs(touch.x) / mouse.x).toBeCloseTo(3);
+  });
+
+  it('lifts a letter that is dead under the finger', () => {
+    expect(touchPose(0, 0, 110, 200, 200).y).toBe(-TOUCH_PUSH_PX);
+  });
+
+  it('keeps letters on the screen by sending the rest of the push up', () => {
+    const pose = touchPose(20, 0, 110, 4, 200);
+    expect(pose.x).toBe(-4);
+    expect(pose.y).toBeLessThan(-30);
   });
 });

@@ -24,6 +24,9 @@ export const SPARK_STEP_RATIO = 1 / 170;
 
 export const SPARK_STEP_LIMITS = { min: 2, max: 5.5 } as const;
 
+/** Phones: far fewer sparks, spaced wider. The crisp letters cover the gaps once they land. */
+export const SPARK_STEP_PHONE = 4;
+
 /** Alpha (0..255) above which a raster pixel counts as letter ink. */
 export const SPARK_ALPHA_MIN = 96;
 
@@ -45,7 +48,8 @@ export function smoothstep(t: number): number {
   return c * c * (3 - 2 * c);
 }
 
-export function sparkStep(lockupWidth: number): number {
+export function sparkStep(lockupWidth: number, phone = false): number {
+  if (phone) return SPARK_STEP_PHONE;
   return clamp(lockupWidth * SPARK_STEP_RATIO, SPARK_STEP_LIMITS.min, SPARK_STEP_LIMITS.max);
 }
 

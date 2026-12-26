@@ -7,11 +7,13 @@ import {
   PIXEL_COVERAGE_MIN,
   PIXEL_GOLD_SHARE,
   PIXEL_GOLDS,
+  PIXEL_THUMB_CLEARANCE,
   pixelBite,
   pixelCellSize,
   pixelColor,
   pixelFill,
   pixelMix,
+  thumbSpread,
 } from './pixels';
 
 describe('pointer pixelation', () => {
@@ -65,5 +67,13 @@ describe('pointer pixelation', () => {
     expect(introStart(3, 2, 1)).toBeGreaterThanOrEqual(INTRO_SWEEP);
     expect(introStart(3, 2, 1)).toBeLessThanOrEqual(INTRO_SWEEP + INTRO_JITTER);
     expect(introStart(3, 0, 0.5)).not.toBe(introStart(3, 1, 0.5));
+  });
+
+  it('opens a ring around a thumb and leaves the rim alone', () => {
+    for (const distance of [0, 10, 30, 60]) {
+      expect(distance + thumbSpread(distance, 63)).toBeGreaterThanOrEqual(PIXEL_THUMB_CLEARANCE);
+    }
+    expect(thumbSpread(63, 63)).toBe(0);
+    expect(thumbSpread(90, 63)).toBe(0);
   });
 });

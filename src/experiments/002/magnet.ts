@@ -17,6 +17,13 @@ export const MAGNET_REST: MagnetPose = {
 /** How far a letter can feel the pointer, in CSS pixels. */
 export const MAGNET_RADIUS_PX = 220;
 
+/** A finger reaches this share of the word, so a phone gilds a few letters and not all of them. */
+const TOUCH_REACH = 0.3;
+
+export function magnetRadius(touch: boolean, markWidth: number): number {
+  return touch ? Math.min(MAGNET_RADIUS_PX, markWidth * TOUCH_REACH) : MAGNET_RADIUS_PX;
+}
+
 export const MAGNET_GOLD = {
   lip: '#fff6cc',
   crown: '#f6dc7a',
@@ -54,10 +61,9 @@ export const MAGNET_EXTRUDE_Y = 2.05;
 /** Seconds for ivory and gold to ease into each other. */
 export const MAGNET_COLOR_DURATION = 0.36;
 
-/** Milliseconds to keep a released letter gold while it snaps home. */
-export const MAGNET_RELEASE_HOLD_MS = 760;
-
 const MAX_PULL_PX = 16;
+/** Under a finger the letters are pushed clear of the thumb instead: three times the mouse lean. */
+export const TOUCH_PUSH_PX = 48;
 const MAX_ROTATION_DEG = 7;
 const MAX_STRETCH = 0.08;
 
@@ -109,5 +115,34 @@ export function magnetPose(dx: number, dy: number, radius = MAGNET_RADIUS_PX): M
     rotation: nx * pull * MAX_ROTATION_DEG,
     scaleX: 1 + Math.abs(nx) * pull * MAX_STRETCH,
     scaleY: 1 + Math.abs(ny) * pull * MAX_STRETCH - pull * 0.03,
+  };
+}
+
+/**
+ * The touch counterpart of `magnetPose`: letters slide away from the finger, so a thumb does not
+ * cover them. `roomLeft` and `roomRight` are the CSS pixels between the letter and the screen
+ * edges; a push that would run out of room goes up or down instead.
+ */
+export function touchPose(
+  dx: number,
+  dy: number,
+  radius: number,
+  roomLeft: number,
+  roomRight: number,
+): MagnetPose {
+  const pull = magnetPull(dx, dy, radius);
+  if (pull === 0) return MAGNET_REST;
+  const distance = Math.hypot(dx, dy);
+  // Dead center has no direction, so the letter goes up, away from the hand.
+  const nx = distance < 0.001 ? 0 : -dx / distance;
+  const ny = distance < 0.001 ? -1 : -dy / distance;
+  const push = pull * TOUCH_PUSH_PX;
+  const x = Math.max(-Math.max(0, roomLeft), Math.min(Math.max(0, roomRight), nx * push));
+  const spill = Math.abs(nx * push) - Math.abs(x);
+  return {
+    ...magnetPose(dx, dy, radius),
+    x,
+    y: ny * push + (ny > 0 ? spill : -spill),
+    rotation: nx * pull * MAX_ROTATION_DEG,
   };
 }

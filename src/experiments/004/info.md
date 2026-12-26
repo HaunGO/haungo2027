@@ -4,7 +4,7 @@
 
 ### Technique
 
-The footage plays clean for the first five seconds. Sparks then emerge from the fire and fly freely for three seconds as thin orange streaks matching the real geyser, before peeling off one at a time along their own curved paths into the Georgia HAUNGO.net lockup, rendered as a bright golden-orange ember. The video fades to black without restarting, while soft, trail-free embers keep floating around the mark. Afterwards, hovering, dragging, or tapping scatters the sparks, and double-click replays from the start. On desktop the video is zoomed to 1.3× and cropped slightly.
+The footage plays clean for the first five seconds. Sparks then emerge from the fire and fly freely for three seconds as thin orange streaks matching the real geyser, before peeling off one at a time along their own curved paths into the Georgia HAUNGO.net lockup, rendered as a bright golden-orange ember. The video fades to black without restarting, while soft, trail-free embers keep floating around the mark. Afterwards, hovering, dragging, or tapping scatters the sparks, and double-click replays from the start. On desktop the video is zoomed to 1.3× and cropped slightly. Phones load a much smaller clip cropped to the barrel, with about a quarter of the sparks.
 
 ### Notes
 

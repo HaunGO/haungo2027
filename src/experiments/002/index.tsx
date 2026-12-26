@@ -2,10 +2,10 @@ import type { ExperimentProps } from '../types';
 import { Lockup } from './Lockup';
 import styles from './experiment.module.css';
 
-/** Drag-and-fuse Georgia lockup for 002 Golden. */
+/** Magnetic gold Georgia lockup for 002 Golden. */
 export default function Experiment({ reducedMotion }: ExperimentProps) {
   return (
-    <div className={styles.world}>
+    <div className={styles.world} data-stage>
       <Lockup reducedMotion={reducedMotion} />
     </div>
   );

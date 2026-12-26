@@ -72,12 +72,14 @@ describe('the splat', () => {
       }
       expect(Math.hypot(x - left - 40, y - top - 30)).toBeLessThan(30);
     });
-    run(splat, 1.3);
+    // The letters have to be full by the time the wax has all but taken over.
+    run(splat, 2.3);
+    expect(splat.settled()).toBeGreaterThan(0.9);
     for (let i = 0; i < home.length; i += 2) {
       const nearest = distances(splat, home[i] ?? 0, home[i + 1] ?? 0)[0] ?? Infinity;
       expect(nearest).toBeLessThan(SPACING * 1.5);
     }
-    run(splat, 3);
+    run(splat, 4.5);
     expect(splat.settled()).toBe(1);
     expect(splat.step(FRAME, [])).toBe(false);
   });

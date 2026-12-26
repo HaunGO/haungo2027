@@ -11,17 +11,17 @@ export function ArchivePage() {
   const { experiments } = useLoaderData<ArchiveData>();
 
   return (
-    <PageFrame title="Archive" intro="Every published world, in catalogue order.">
+    <PageFrame title="Archive" intro="Every published world, in catalogue order." compact>
       {experiments.length === 0 ? (
         <p className="mt-l text-muted">Nothing is published yet. The first world is on its way.</p>
       ) : (
-        <ul className="mt-l grid gap-x-m gap-y-l sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-s grid grid-cols-2 gap-x-s gap-y-s sm:mt-l sm:gap-x-m sm:gap-y-l lg:grid-cols-3">
           {experiments.map((experiment, index) => (
             <ArchiveCard key={experiment.slug} experiment={experiment} eager={index === 0} />
           ))}
         </ul>
       )}
-      <p className="mt-xl text-small text-muted">
+      <p className="mt-m text-small text-muted sm:mt-xl">
         More about the project on the{' '}
         <Link to="/about" className="hg-inline-link">
           About
