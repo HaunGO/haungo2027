@@ -9,7 +9,7 @@ React, strict TypeScript, Vite; Tailwind CSS, CSS/SCSS, CSS Modules, custom prop
 src/
   app/           # router and routes, shell layout, stage, preferences, preloader, fullscreen, chunk recovery
   components/    # real shared UI: control rail, icon buttons, info dialog, page frame, error state
-  experiments/   # typed registry, selection, _template and one directory per experiment
+  experiments/   # typed registry, selection, _template lockup kit and one directory per experiment
   pages/         # archive, about/contact, styleguide, not found
   styles/        # minimal shared tokens, base and component styles
   utils/         # small shared utilities only

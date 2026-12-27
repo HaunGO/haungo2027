@@ -14,4 +14,4 @@ Georgia Bold outlines as independent SVG paths, grouped as HAUNGO, the dot, and 
 
 ### Credits
 
-Design and code by Brandon Haun. Set in Georgia, designed by Matthew Carter.
+Design and code by Brandon Haun.

@@ -1,6 +1,6 @@
 # HaunGo.net — An Experiment in Identity
 **Living PRD · v1.1 · December 2026**  
-**Status:** Foundation and first vertical slice (000 Origin) built; the live catalogue is 001 Goo through 006 Gilded Wordmark while Origin is held off the registry (ADR-030, ADR-034). See DECISIONS.md.
+**Status:** Foundation built; the live catalogue is 000 Start through 006 Gilded Wordmark, with 007 in the laboratory. Origin stays in the tree and off the registry (ADR-030, ADR-034, ADR-046). New experiments start from the `_template` lockup kit (ADR-047). Start’s intro speaks the name in words, gathers the letters into the lockup, then lets the pointer spread and close them (ADR-048). See DECISIONS.md.
 
 ## 1. Vision
 HaunGo.net is an evolving exhibition of personal identity through typography, art, interaction, parody and creative coding. The website itself is the portfolio piece.

@@ -1,6 +1,6 @@
 ### Inspiration
 
-001 Goo is the liquid reading of the Georgia HAUNGO.net lockup: hot wax, or very thick cream, that happens to know how to spell. It is a toy first. Poke it, pull it, smear it, and it oozes back into letters.
+001 Goo is the liquid reading of the HAUNGO.net lockup: hot wax, or very thick cream, that happens to know how to spell. It is a toy first. Poke it, pull it, smear it, and it oozes back into letters.
 
 ### Technique
 
@@ -22,4 +22,4 @@ It opens with three drops falling in from above and splatting in quick successio
 
 ### Credits
 
-Design and code by Brandon Haun. Set in Georgia, designed by Matthew Carter.
+Design and code by Brandon Haun.

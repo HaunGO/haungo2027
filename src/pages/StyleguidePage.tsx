@@ -289,12 +289,12 @@ function RailSpecimen({
         <ControlRail
           label={`${label} specimen`}
           number="000"
-          title="Origin"
+          title="Start"
           infoTo={SPECIMEN_LINK}
           archiveTo={SPECIMEN_LINK}
           previousTo={previousTo}
           nextTo={nextTo}
-          previousLabel={at === 'start' ? 'Previous' : 'Previous: 000 Origin'}
+          previousLabel={at === 'start' ? 'Previous' : 'Previous: 000 Start'}
           nextLabel={at === 'end' ? 'Next' : 'Next: 001 Goo'}
           onShuffle={noop}
           onReplay={noop}
@@ -405,9 +405,9 @@ export function StyleguidePage() {
         <p className="max-w-[40rem] text-muted">
           One identity, many interpretations. Every capitalization is valid and the .net is
           optional. Each world sets its own type; the shell itself uses Georgia for display and the
-          system sans for text. The original lockup lives on in the numbered worlds, starting with{' '}
-          <Link to="/001" className="hg-inline-link">
-            001 Goo
+          system sans for text. The numbered worlds share the same Georgia lockup, opening with{' '}
+          <Link to="/000" className="hg-inline-link">
+            000 Start
           </Link>
           .
         </p>

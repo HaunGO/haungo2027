@@ -22,7 +22,7 @@ npm run dev
 
 ## Add an experiment
 
-1. Copy `src/experiments/_template` to `src/experiments/<slug>`. The slug is lowercase and hyphenated, becomes the URL (`/<slug>`), and must not be a reserved route such as `archive`, `about` or `styleguide`.
+1. Copy `src/experiments/_template` to `src/experiments/<slug>`. The folder already holds the Georgia wordmark, the individual letter paths, and a basic GSAP intro. The slug is lowercase and hyphenated, becomes the URL (`/<slug>`), and must not be a reserved route such as `archive`, `about` or `styleguide`.
 2. Fill in `meta.ts`: a new three-digit `id` (never reuse one), a `slug` matching the folder name, `title`, a one-line `summary`, `status: 'lab'`, `date`, `capabilities`, and `controls` colors with at least 4.5:1 contrast against each other.
 3. Build the piece in `index.tsx`. It receives `soundOn` and `reducedMotion`. Style it with a CSS Module only: no `:root`, `html`, `body` or bare element selectors, and prefix any `@font-face` family names.
 4. Release every animation loop, timer, listener, observer, media element and WebGL context in effect cleanup, and honor `reducedMotion`. Continuous motion longer than five seconds needs a way to pause.

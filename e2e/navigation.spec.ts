@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const publishedWorld = /\/00[1-6]$/;
+const publishedWorld = /\/00[0-6]$/;
 
 test.describe('entry and history', () => {
   test('replaces / with a published world, so Back skips it', async ({ page }) => {
@@ -29,7 +29,8 @@ test.describe('entry and history', () => {
     await expect(page.getByRole('heading', { level: 1, name: '001 Goo' })).toBeAttached();
     await page.reload();
     await expect(page).not.toHaveURL(/\/001$/);
-    await expect(page).toHaveURL(/\/00[2-6]$/);
+    await expect(page).toHaveURL(/\/00[0-6]$/);
+    await expect(page).not.toHaveURL(/\/001$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
   });
 });

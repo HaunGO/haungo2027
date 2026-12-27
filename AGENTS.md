@@ -16,6 +16,7 @@ Read `docs/PRD.md` first, then `docs/ARCHITECTURE.md`, `docs/CREATIVE_DIRECTION.
 ## Guardrails
 
 - No pushes, merges, previews, award submissions, public repository changes or paid services without explicit authorization.
+- Always use the HaunGO GitHub account for every commit, push, merge and deploy here. Never use any other signed-in account, even if it is the active one in `gh`. For `gh` commands, set `GH_TOKEN="$(gh auth token --user HaunGO)"` on that command rather than switching the active account.
 - `main` deploys to haungo.net through Vercel. Work happens on `rebirth`.
 
 ## Commands

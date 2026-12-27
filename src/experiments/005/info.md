@@ -1,10 +1,10 @@
 ### Inspiration
 
-005 Rocking Red is a study of motion and scroll geometry drawn from a distressed red bentwood rocking chair rocking on a slatted wooden table at night.
+005 Rocking Red is an experiment and study of motion pulled from a short random video. The prompt was to create a piece from the motion here. A quick experiment, no setup, no planning, very little refinement. I was NOT sitting at the desk for this one.
 
 ### Technique
 
-The footage's real rocking cadence (dominant period ~1.48 s in close-up, shortening to ~1.36 s as the swing damps down) drives seven calligraphic swoops synced to playback time. Each one follows a scroll of the chair and is a single closed shape that tapers to a point at both ends, in the chair's own crimson, honey, and cream. Just after the last swoop is drawn, they lift away one by one and the Georgia HAUNGO.net lockup arrives in their place. Once the video fades to dark, the mark can be grabbed and rocked from side to side. It follows the hand, and letting go keeps the hand's speed, so a harder throw swings wider before it settles at the chair's own pace.
+The footage's real rocking cadence drives seven calligraphic swoops synced to playback time. Each one follows a scroll of the chair and is a single closed shape that tapers to a point at both ends, in the chair's own crimson, honey, and cream. Just after the last swoop is drawn, they lift away one by one and the Georgia HAUNGO.net lockup arrives in their place. Once the video fades to dark, the mark can be grabbed and rocked from side to side. It follows the hand, and letting go keeps the hand's speed, so a harder throw swings wider before it settles at the chair's own pace.
 
 ### Notes
 
@@ -15,4 +15,4 @@ The footage's real rocking cadence (dominant period ~1.48 s in close-up, shorten
 
 ### Credits
 
-Design, video, and code by Brandon Haun. Set in Georgia, designed by Matthew Carter.
+Design, video, and code by Brandon Haun.

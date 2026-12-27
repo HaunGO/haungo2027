@@ -38,6 +38,7 @@ describe('experiment folders', () => {
     expect(
       registry.all.map((experiment) => [experiment.id, experiment.slug, experiment.title]),
     ).toEqual([
+      ['000', '000', 'Start'],
       ['001', '001', 'Goo'],
       ['002', '002', 'Golden'],
       ['003', '003', 'Pixel'],
@@ -52,6 +53,7 @@ describe('experiment folders', () => {
     expect(registry.get('origin')).toBeUndefined();
     expect(registry.all.map((experiment) => experiment.slug)).not.toContain('origin');
     expect(registry.published.map((experiment) => experiment.slug)).toEqual([
+      '000',
       '001',
       '002',
       '003',

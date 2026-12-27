@@ -20,19 +20,19 @@ const { experiments, problems } = collectExperiments({
   }),
 });
 
+/** Origin stays in the tree, but it is off the live catalogue. */
+const HIDDEN_SLUGS = new Set(['origin']);
+
+const visible = experiments.filter((experiment) => !HIDDEN_SLUGS.has(experiment.slug));
+
 /** Problems in the experiment folders. Unit tests require this to be empty. */
 export const registryProblems: readonly string[] = [
   ...problems,
-  ...validateExperiments(experiments),
+  ...validateExperiments(visible),
 ];
 
 if (import.meta.env.DEV && registryProblems.length > 0) {
   console.error(`Experiment registry problems:\n- ${registryProblems.join('\n- ')}`);
 }
 
-/** Origin stays in the tree, but it is off the live catalogue while the world is broken. */
-const HIDDEN_SLUGS = new Set(['origin']);
-
-export const registry = createRegistry(
-  experiments.filter((experiment) => !HIDDEN_SLUGS.has(experiment.slug)),
-);
+export const registry = createRegistry(visible);

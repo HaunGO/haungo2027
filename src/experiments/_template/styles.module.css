@@ -8,11 +8,40 @@
   padding-bottom: var(--hg-rail-clearance);
   background: #0c0d0f;
   color: #e9e5dd;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* SVG lockup sized in em so it tracks the same clamp as the Georgia text mark. */
 .mark {
+  position: relative;
   margin: 0;
-  font:
-    700 clamp(3rem, 12vw, 9rem) / 1 Georgia,
-    serif;
+  padding: 0 4vw;
+  max-width: 100%;
+  overflow: visible;
+  user-select: none;
+  font-size: clamp(3.25rem, 17.5vw, 13rem);
+  line-height: 1;
+}
+
+.markSvg {
+  display: block;
+  /* viewBox 435×183 — same aspect as the exported lockup paths */
+  width: 4.04098em;
+  height: 1.7em;
+  overflow: visible;
+}
+
+@media (max-width: 600px) {
+  .mark {
+    position: relative;
+    left: -0.14em;
+    padding: 0 3vw;
+    font-size: 24vw;
+  }
+}
+
+@media (max-height: 420px) {
+  .mark {
+    font-size: clamp(2.5rem, 14vw, 8rem);
+  }
 }

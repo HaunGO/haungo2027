@@ -7,6 +7,6 @@ export const meta = {
   summary: 'One sentence about this world.',
   status: 'lab',
   date: '2026-01-01',
-  capabilities: { intro: false, audio: false },
+  capabilities: { intro: true, audio: false },
   controls: { fg: '#e9e5dd', bg: '#0c0d0f' },
 } satisfies ExperimentMeta;

@@ -67,6 +67,7 @@ test('moves through a page in order with a visible ring on every stop', async ({
     'Gallery',
     'About',
     'Random',
+    '000 Start',
     '001 Goo',
     '002 Golden',
     '003 Pixel',
