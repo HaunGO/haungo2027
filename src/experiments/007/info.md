@@ -1,20 +1,19 @@
 ### Inspiration
 
-007 The Legend of HaunGo.net is an original adventure opening: a valley at golden hour, a gold title, and three broken crystals that belong under the word. It borrows the feeling of a classic quest, not its artwork.
+007 The Legend of HaunGo.net is an original adventure opening: a valley at golden hour, a gold title, and three gold tiles that belong under the word. It borrows the feeling of a classic quest, not its artwork.
 
 ### Technique
 
-The landscape is five painted planes, from sky to foreground grass, each sliding a little further with the pointer. The title, the three crystals, the sword and the reward chest are separate layers. Each crystal is its own shard from the approved emblem, turned on its own axis with CSS perspective. The shards keep their full outlines, including the soft edges.
-
-After the opening, the visitor can pick up the sword. A swing leaves a short gold trail, and the blade tip is tested along its path so a fast swing still meets a crystal. Touching a crystal does the same thing, including from the keyboard. A crystal stopped close to face-forward snaps flat. When all three are flat after a round has begun, a chest appears.
+The landscape is a silent looping video. A depth map lets the near grass and trees follow the pointer farther than the sky, so the single clip still has parallax. The title and the three gold tiles are separate layers. Each tile keeps the original triangle and bevel, with its gold brought to the same champagne color and softer surface as the lettering. For now the tiles stay still.
 
 ### Notes
 
-- This piece is silent.
-- With reduced motion the valley is still, the crystals do not spin, and each activation turns a crystal one step.
-- The opening pose is aligned, but it does not count as a solved puzzle.
-- Replay restores the opening, the crystals, the sword and the chest.
-- Implementation: `src/experiments/007/`. The crystal shards are cut from `assets/crystal-source.png` with padding around every tip.
+- This piece is silent. The valley video has no sound, and it loops and plays on its own.
+- The opening holds in darkness, lets the valley arrive, then reveals the title and the three tiles.
+- With reduced motion the title appears at once.
+- Replay restores the opening.
+- The sword, the tile puzzle and the chest are set aside for now.
+- Implementation: `src/experiments/007/`. The live landscape is `assets/landscape-mood-loop.mp4`.
 
 ### Credits
 

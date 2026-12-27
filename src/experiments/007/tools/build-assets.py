@@ -84,8 +84,67 @@ title = Image.open(handoff / "assets/title-lettering.png")
 print("lettering bounds", title.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox())
 save(title.crop((196, 150, 1528, 722)), "title", 90)
 
+def match_tile_to_lettering(tile):
+    """Keep the triangle and bevel, and grade the face to the lettering champagne."""
+    tile = tile.convert("RGBA")
+    alpha = tile.getchannel("A")
+    width, height = tile.size
+    pixels = alpha.load()
+    seen = set()
+    best = []
+    for y in range(height):
+        for x in range(width):
+            if (x, y) in seen or pixels[x, y] < 24:
+                continue
+            stack = [(x, y)]
+            seen.add((x, y))
+            component = []
+            while stack:
+                cx, cy = stack.pop()
+                component.append((cx, cy))
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < width and 0 <= ny < height and (nx, ny) not in seen and pixels[nx, ny] >= 24:
+                        seen.add((nx, ny))
+                        stack.append((nx, ny))
+            if len(component) > len(best):
+                best = component
+    keep = set(best)
+    lum = tile.convert("L")
+    soft = lum.filter(ImageFilter.GaussianBlur(4.0))
+    wide = lum.filter(ImageFilter.GaussianBlur(12))
+    soft_px, wide_px = soft.load(), wide.load()
+    values = sorted(soft_px[x, y] for x, y in best)
+    low, high = values[int(len(values) * 0.05)], values[int(len(values) * 0.95)]
+    shadow, mid, light, hilite = (214, 170, 92), (242, 206, 122), (250, 226, 154), (255, 238, 188)
+
+    def mix(a, b, t):
+        return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+    def grade(t):
+        t = 0 if t < 0 else 1 if t > 1 else t
+        if t < 0.38:
+            return mix(shadow, mid, t / 0.38)
+        if t < 0.76:
+            return mix(mid, light, (t - 0.38) / 0.38)
+        return mix(light, hilite, (t - 0.76) / 0.24)
+
+    out = Image.new("RGBA", tile.size, (0, 0, 0, 0))
+    out_px = out.load()
+    for y in range(height):
+        lift = 0.045 * (1 - y / height)
+        for x in range(width):
+            if (x, y) not in keep:
+                continue
+            t = (soft_px[x, y] - low) / max(1, high - low) + lift
+            bevel = (soft_px[x, y] - wide_px[x, y]) / 64
+            out_px[x, y] = (*grade(t + bevel * 0.2), pixels[x, y])
+    return out
+
+
+tile = match_tile_to_lettering(Image.open(handoff / "assets/emblem/gold-tile.png"))
+save(tile.resize((440, round(tile.height * 440 / tile.width)), Image.LANCZOS), "tile", 92)
+
 for source, name, width in (
-    ("emblem/gold-tile.png", "tile", 440),
     ("sword-prop.png", "sword", 900),
     ("treasure-chest-prototype.png", "chest", 640),
 ):

@@ -11,41 +11,23 @@
 
 .scene {
   position: absolute;
-  inset: -8%;
+  inset: -6%;
   will-change: transform;
 }
 
-.plane {
+.mood,
+.moodCanvas {
   position: absolute;
   inset: 0;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  will-change: transform;
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.sky {
-  background-image: var(--legend-sky);
-}
-.mountains {
-  background-image: var(--legend-mountains);
-}
-.ridges {
-  background-image: var(--legend-ridges);
-}
-.valley {
-  background-image: var(--legend-valley);
-}
-.foreground {
-  background-image: var(--legend-foreground);
-}
-
-.veil {
-  position: absolute;
-  inset: 0;
-  background: #05080a;
-  pointer-events: none;
+.mood {
+  object-fit: cover;
+  object-position: center;
 }
 
 .titleWrap {
@@ -56,6 +38,18 @@
   transform: translate(-50%, -50%);
   will-change: transform;
   pointer-events: none;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #05080a;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mark {
+  position: relative;
 }
 
 .title {
@@ -79,141 +73,40 @@
   -webkit-mask-size: 100% 100%;
 }
 
-/* Placed each frame against the title, or lower down when the stage is small. */
+/* Placed each frame against the title so the gold tiles stay in the approved gap. */
 .emblem {
   position: absolute;
   width: 12rem;
-  aspect-ratio: 263 / 193;
+  aspect-ratio: 978 / 840;
   overflow: visible;
-  perspective: 700px;
+  pointer-events: none;
 }
 
 .tile {
   position: absolute;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  overflow: visible;
-  transform-style: preserve-3d;
-}
-
-.tile img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 49.08%;
+  height: 49.4%;
   object-fit: contain;
-  pointer-events: none;
   filter: drop-shadow(0 6px 8px rgb(4 10 12 / 35%));
 }
 
-.tile[data-phase='aligned'] img {
-  filter: drop-shadow(0 0 10px rgb(255 214 140 / 80%));
-}
-
-.tile:focus-visible {
-  outline: 2px solid #f6e7c1;
-  outline-offset: 4px;
-}
-
 .top {
-  left: 25.48%;
+  left: 25.46%;
   top: 0;
-  z-index: 3;
-  width: 38.02%;
-  height: 77.72%;
 }
 .left {
   left: 0;
-  top: 57.51%;
-  z-index: 2;
-  width: 38.4%;
-  height: 40.41%;
+  top: 50.6%;
 }
 .right {
-  left: 34.6%;
-  top: 45.6%;
-  z-index: 1;
-  width: 65.4%;
-  height: 54.4%;
-}
-
-.sword {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: clamp(9rem, 22vw, 19rem);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  transform-origin: 15% 50%;
-  cursor: pointer;
-  filter: drop-shadow(0 8px 10px rgb(4 8 10 / 45%));
-  will-change: transform;
-  z-index: 3;
-}
-
-.sword img {
-  display: block;
-  width: 100%;
-  height: auto;
-  pointer-events: none;
-}
-
-.sword:focus-visible {
-  outline: 2px solid #f6e7c1;
-  outline-offset: 6px;
-}
-
-.trails {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.chest {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--hg-rail-clearance) + 1.25rem);
-  width: min(28vw, 11rem);
-  height: auto;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 12px 24px rgb(255 196 110 / 35%));
-  pointer-events: none;
-  z-index: 2;
-}
-
-.hint {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--hg-rail-clearance) + 0.35rem);
-  width: min(90vw, 34rem);
-  margin: 0;
-  transform: translateX(-50%);
-  text-align: center;
-  font:
-    500 0.82rem/1.35 ui-serif,
-    Georgia,
-    serif;
-  letter-spacing: 0.02em;
-  color: #f6e7c1;
-  text-shadow: 0 1px 8px rgb(4 8 10 / 80%);
-  pointer-events: none;
-}
-
-.world[data-solved='true'] .hint {
-  bottom: calc(var(--hg-rail-clearance) + min(22vw, 8.6rem));
+  left: 50.92%;
+  top: 50.6%;
 }
 
 @media (max-width: 40rem), (max-height: 32rem) {
   .titleWrap {
     top: 32%;
     width: min(94vw, 40rem);
-  }
-
-  .sword {
-    width: min(46vw, 12rem);
   }
 }
