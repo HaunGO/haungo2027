@@ -5,7 +5,7 @@ export const meta = {
   slug: '007',
   title: 'The Legend of HaunGo.net',
   summary:
-    'A golden-hour valley opens behind the legend title, and three gold tiles can be stopped face-forward to reveal a chest.',
+    'A golden-hour valley opens behind the legend title, and three broken crystals can be stopped face-forward to reveal a chest.',
   status: 'lab',
   date: '2026-12-26',
   capabilities: { intro: true, audio: false },

@@ -119,7 +119,7 @@ export function strike(round: Round, id: TileId, reducedMotion: boolean): Round 
 }
 
 export function tileLabel(id: TileId, tile: Tile): string {
-  const name = id === 'top' ? 'Top tile' : id === 'left' ? 'Left tile' : 'Right tile';
+  const name = id === 'top' ? 'Top crystal' : id === 'left' ? 'Left crystal' : 'Right crystal';
   switch (tile.phase) {
     case 'ready':
       return `${name}, still. Activate to start the puzzle.`;

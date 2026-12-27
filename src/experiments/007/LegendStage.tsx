@@ -6,7 +6,9 @@ import mountainsUrl from './assets/mountains.webp';
 import ridgesUrl from './assets/ridges.webp';
 import skyUrl from './assets/sky.webp';
 import swordUrl from './assets/sword.webp';
-import tileUrl from './assets/tile.webp';
+import crystalLeftUrl from './assets/crystal-left.webp';
+import crystalRightUrl from './assets/crystal-right.webp';
+import crystalTopUrl from './assets/crystal-top.webp';
 import titleUrl from './assets/title.webp';
 import valleyUrl from './assets/valley.webp';
 import { DEPTH, TUNE, type PlaneName } from './config';
@@ -24,6 +26,9 @@ import {
 import { bladeTip, segmentHitsBox, type Point } from './sword';
 
 const PLANES = ['sky', 'mountains', 'ridges', 'valley', 'foreground'] as const;
+const CRYSTALS = { top: crystalTopUrl, left: crystalLeftUrl, right: crystalRightUrl } as const;
+/** Crystal group relative to the cropped title, measured from the approved wordmark. */
+const EMBLEM = { left: 0.4039, top: 0.6416, width: 0.1974, aspect: 193 / 263 };
 
 interface Sample extends Point {
   readonly at: number;
@@ -33,7 +38,7 @@ function samePhases(a: Round, b: Round): boolean {
   return a.phase === b.phase && TILE_IDS.every((id) => a.tiles[id].phase === b.tiles[id].phase);
 }
 
-/** 007: a cinematic valley, a sword, and three gold tiles to bring back into line. */
+/** 007: a cinematic valley, a sword, and three broken crystals to bring back into line. */
 export function LegendStage({ reducedMotion }: { reducedMotion: boolean }) {
   const worldRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -65,12 +70,12 @@ export function LegendStage({ reducedMotion }: { reducedMotion: boolean }) {
     roundRef.current = next;
     if (!samePhases(before, next)) setRound(next);
     if (next.phase === 'solved' && before.phase !== 'solved') {
-      setStatus('The three tiles are aligned. A treasure chest appears.');
+      setStatus('The three crystals are aligned. A treasure chest appears.');
     } else if (next.phase === 'active' && before.phase === 'idle') {
       setStatus(
         reducedMotion
-          ? 'The puzzle has begun. Turn each tile until it faces you.'
-          : 'The tiles are spinning. Stop each one facing you.',
+          ? 'The puzzle has begun. Turn each crystal until it faces you.'
+          : 'The crystals are spinning. Stop each one facing you.',
       );
     }
   };
@@ -119,16 +124,16 @@ export function LegendStage({ reducedMotion }: { reducedMotion: boolean }) {
       const narrow = stage.width <= 640 || stage.height <= 512;
       if (narrow) {
         const width = Math.min(stage.width * 0.62, 230);
-        const height = width * (840 / 978);
+        const height = width * EMBLEM.aspect;
         emblem.style.width = `${String(width)}px`;
         emblem.style.left = `${String((stage.width - width) / 2)}px`;
         emblem.style.top = `${String(stage.height - 248 - height)}px`;
         return;
       }
       const mark = title.getBoundingClientRect();
-      emblem.style.width = `${String(mark.width * 0.2)}px`;
-      emblem.style.left = `${String(mark.left - stage.left + mark.width * 0.404)}px`;
-      emblem.style.top = `${String(mark.top - stage.top + mark.height * 0.6)}px`;
+      emblem.style.width = `${String(mark.width * EMBLEM.width)}px`;
+      emblem.style.left = `${String(mark.left - stage.left + mark.width * EMBLEM.left)}px`;
+      emblem.style.top = `${String(mark.top - stage.top + mark.height * EMBLEM.top)}px`;
     };
 
     const placeSword = () => {
@@ -464,7 +469,7 @@ export function LegendStage({ reducedMotion }: { reducedMotion: boolean }) {
               activateTile(id);
             }}
           >
-            <img src={tileUrl} alt="" draggable={false} />
+            <img src={CRYSTALS[id]} alt="" draggable={false} />
           </button>
         ))}
       </div>
@@ -501,8 +506,8 @@ export function LegendStage({ reducedMotion }: { reducedMotion: boolean }) {
         {round.phase === 'solved'
           ? 'The emblem is whole.'
           : equipped
-            ? 'Swing through a tile to stop it. Escape puts the sword down.'
-            : 'Pick up the sword, or touch a gold tile to begin.'}
+            ? 'Swing through a crystal to stop it. Escape puts the sword down.'
+            : 'Pick up the sword, or touch a crystal to begin.'}
       </p>
       <p className="sr-only" role="status" data-legend-status="">
         {status}
