@@ -30,13 +30,20 @@ test('reaches the rail, the info view and the archive by keyboard, with visible 
   await expect(caption).toBeFocused();
 
   await expect(rail.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  const random = rail.getByRole('button', { name: 'Random' });
+  await pressTab(page, browserName);
+  await expect(random).toBeFocused();
+  await expectFocusRing(random);
+
+  await pressTab(page, browserName);
+  await expect(rail.getByRole('button', { name: 'Replay' })).toBeFocused();
+
   const next = rail.getByRole('link', { name: 'Next: 002 Golden' });
   await pressTab(page, browserName);
   await expect(next).toBeFocused();
   await expectFocusRing(next);
 
-  // Fullscreen sits between the caption and Archive where the browser supports it.
-  const archive = rail.getByRole('link', { name: 'Archive' });
+  const archive = rail.getByRole('link', { name: 'Gallery' });
   for (let step = 0; step < 8; step += 1) {
     if (await archive.evaluate((element) => element === document.activeElement)) break;
     await pressTab(page, browserName);
@@ -45,7 +52,7 @@ test('reaches the rail, the info view and the archive by keyboard, with visible 
   await expectFocusRing(archive);
 
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: 'Archive' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'Gallery' })).toBeFocused();
 });
 
 test('moves through a page in order with a visible ring on every stop', async ({
@@ -53,12 +60,13 @@ test('moves through a page in order with a visible ring on every stop', async ({
   browserName,
 }) => {
   await page.goto('/archive');
-  await expect(page.getByRole('heading', { level: 1, name: 'Archive' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Gallery' })).toBeVisible();
   const expected = [
     'Skip to content',
     'HaunGo.net',
-    'Archive',
+    'Gallery',
     'About',
+    'Random',
     '001 Goo',
     '002 Golden',
     '003 Pixel',

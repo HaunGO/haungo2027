@@ -223,10 +223,10 @@ describe('control rail', () => {
     const controls = within(rail());
     expect(controls.getByRole('button', { name: 'Previous' })).toBeDisabled();
     expect(controls.getByRole('button', { name: 'Next' })).toBeDisabled();
-    expect(controls.queryByRole('button', { name: 'Shuffle' })).not.toBeInTheDocument();
+    expect(controls.queryByRole('button', { name: 'Random' })).not.toBeInTheDocument();
     expect(controls.queryByRole('button', { name: 'Sound' })).not.toBeInTheDocument();
     expect(controls.getByRole('button', { name: 'Replay' })).toBeVisible();
-    expect(controls.getByRole('link', { name: 'Archive' })).toHaveAttribute('href', '/archive');
+    expect(controls.getByRole('link', { name: 'Gallery' })).toHaveAttribute('href', '/archive');
     expect(controls.getByRole('link', { name: '001 Alpha, info' })).toHaveAttribute(
       'href',
       '/alpha/info',
@@ -241,7 +241,7 @@ describe('control rail', () => {
       'href',
       '/alpha',
     );
-    expect(within(rail()).getByRole('button', { name: 'Shuffle' })).toBeVisible();
+    expect(within(rail()).getByRole('button', { name: 'Random' })).toBeVisible();
   });
 
   it('keeps Next visible and disabled on the last world', async () => {
@@ -258,7 +258,7 @@ describe('control rail', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { router, user } = renderApp('/alpha');
     await screen.findByText('Looping world');
-    await user.click(within(rail()).getByRole('button', { name: 'Shuffle' }));
+    await user.click(within(rail()).getByRole('button', { name: 'Random' }));
     await screen.findByRole('heading', { level: 1, name: '002 Beta' });
     expect(router.state.location.pathname).toBe('/beta');
   });
@@ -386,7 +386,7 @@ describe('experiment lifecycle', () => {
     const { user } = renderApp('/fragile');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('This world stopped unexpectedly');
-    expect(within(rail()).getByRole('link', { name: 'Archive' })).toBeVisible();
+    expect(within(rail()).getByRole('link', { name: 'Gallery' })).toBeVisible();
 
     fragileBroken = false;
     await user.click(screen.getByRole('button', { name: 'Restart' }));
@@ -460,8 +460,8 @@ describe('info dialog', () => {
 describe('site pages', () => {
   it('lists published experiments in the archive, each linking to its world', async () => {
     const { router, user } = renderApp('/archive');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Archive' })).toBeInTheDocument();
-    expect(document.title).toBe('Archive · HaunGo.net');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Gallery' })).toBeInTheDocument();
+    expect(document.title).toBe('Gallery · HaunGo.net');
     const titles = screen
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent);

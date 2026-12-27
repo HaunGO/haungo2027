@@ -1,5 +1,6 @@
 import { Link, useLoaderData } from 'react-router';
 import { ArchiveCard } from '../components/ArchiveCard';
+import { Icon } from '../components/Icon';
 import { PageFrame } from '../components/PageFrame';
 import type { Experiment } from '../experiments/types';
 
@@ -11,7 +12,18 @@ export function ArchivePage() {
   const { experiments } = useLoaderData<ArchiveData>();
 
   return (
-    <PageFrame title="Archive" compact>
+    <PageFrame
+      title="Gallery"
+      compact
+      action={
+        experiments.length > 0 && (
+          <Link to="/" className="hg-button gap-2xs">
+            <Icon name="shuffle" className="size-5" />
+            Random
+          </Link>
+        )
+      }
+    >
       {experiments.length === 0 ? (
         <p className="mt-s text-muted">Nothing is published yet. The first world is on its way.</p>
       ) : (

@@ -40,7 +40,7 @@ test('a slow first load shows the preloader, then fades it out over the world', 
 
 test('a slow navigation keeps the current page until the next world is ready', async ({ page }) => {
   await page.goto('/archive');
-  await expect(page.getByRole('heading', { level: 1, name: 'Archive' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Gallery' })).toBeVisible();
   await page.route(MELT_CHUNK, async (route) => {
     await delay(SLOW_MS);
     await route.continue();
@@ -49,7 +49,7 @@ test('a slow navigation keeps the current page until the next world is ready', a
   await page.getByRole('link', { name: '001 Goo' }).click();
   await expect(page.locator('#hg-preloader')).toHaveAttribute('data-state', 'visible');
   await expect(page).toHaveURL(/\/archive$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Archive' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Gallery' })).toBeVisible();
 
   await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeVisible();
   await expect(page).toHaveURL(/\/001$/);

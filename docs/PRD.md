@@ -12,7 +12,7 @@ Present Brandon Haun as a creative developer, technologist, frontend engineer an
 ## 2. Experience
 - Open the home page with a randomly selected published experiment on each visit or refresh. Direct experiment links open their intended work.
 - Every experiment is its own visual world. HaunGo must appear somewhere, including abstract interpretations, capitalization variants and optional `.net`. No fixed palette, typography or required animation technique.
-- Persistent, minimal, accessible navigation: previous/next, shuffle, replay, fullscreen, archive, information and sound toggle where applicable. Experiments may restyle the controls without changing their semantics or discoverability.
+- Persistent, minimal, accessible navigation: a labelled player dock (random, previous, replay, next, gallery), plus information, fullscreen and sound toggle where applicable. Design for touch first. Experiments may restyle the controls without changing their semantics or discoverability.
 - Manual navigation by default; optional exhibition/autoplay mode. Custom entrance/exit transitions with a simple crossfade fallback.
 - Replay restarts the introductory animation, where one exists. Static work is equally valid; hide or disable inapplicable controls.
 - Silent by default; optional experiment-specific sound effects or audio experiences.

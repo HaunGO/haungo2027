@@ -21,7 +21,7 @@ test.describe('entry and history', () => {
 
     await page.goBack();
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Archive' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gallery' })).toBeVisible();
   });
 
   test('opens a different published world on refresh', async ({ page }) => {
@@ -36,7 +36,7 @@ test.describe('entry and history', () => {
 
 test.describe('deep links', () => {
   for (const [path, heading, title] of [
-    ['/archive', 'Archive', 'Archive · HaunGo.net'],
+    ['/archive', 'Gallery', 'Gallery · HaunGo.net'],
     ['/about', 'About', 'About · HaunGo.net'],
     ['/styleguide', 'Styleguide', 'Styleguide · HaunGo.net'],
   ] as const) {

@@ -1,7 +1,7 @@
 @layer components {
   /* A full-viewport world. Experiments fill it and keep key content above --hg-rail-clearance. */
   .hg-stage {
-    --hg-rail-clearance: calc(2.75rem + 2 * var(--spacing-xs) + env(safe-area-inset-bottom, 0px));
+    --hg-rail-clearance: calc(3.75rem + 2 * var(--spacing-xs) + env(safe-area-inset-bottom, 0px));
     position: fixed;
     inset: 0;
     z-index: var(--z-stage);
@@ -10,21 +10,32 @@
     contain: layout paint;
   }
 
+  /*
+   * Phones: the title and utilities sit at the top, and the dock spans the bottom under the thumb.
+   * Wider screens: one row along the bottom, with the dock in the center.
+   */
   .hg-rail {
     position: fixed;
-    inset-inline: 0;
-    bottom: 0;
+    inset: 0;
     z-index: var(--z-rail);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
+    display: grid;
+    grid-template: 'caption utilities' auto 'dock dock' 1fr / 1fr auto;
+    align-items: start;
     gap: var(--spacing-xs);
-    padding: var(--spacing-xs) max(var(--spacing-xs), env(safe-area-inset-right))
+    padding: max(var(--spacing-xs), env(safe-area-inset-top))
+      max(var(--spacing-xs), env(safe-area-inset-right))
       max(var(--spacing-xs), env(safe-area-inset-bottom))
       max(var(--spacing-xs), env(safe-area-inset-left));
     font-size: var(--text-small);
     line-height: var(--text-small--line-height);
     pointer-events: none;
+  }
+
+  @media (min-width: 40rem) {
+    .hg-rail {
+      grid-template: 'caption dock utilities' 1fr / 1fr auto 1fr;
+      align-items: end;
+    }
   }
 
   .hg-rail-group {
@@ -37,14 +48,35 @@
     pointer-events: auto;
   }
 
-  /* Wraps rather than run off a narrow screen, where a fixed rail could not be scrolled to. */
-  .hg-controls {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    margin-inline-start: auto;
+  .hg-dock {
+    grid-area: dock;
+    align-self: end;
+    justify-self: center;
+    inline-size: 100%;
+    max-inline-size: 26rem;
+    padding: 0.125rem;
+    border-radius: 1.25rem;
+  }
+
+  .hg-dock > li {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .hg-dock {
+      inline-size: 23rem;
+    }
+  }
+
+  .hg-utilities {
+    grid-area: utilities;
+    justify-self: end;
   }
 
   .hg-caption {
+    grid-area: caption;
+    justify-self: start;
     gap: 0.5rem;
     min-block-size: 2.75rem;
     padding-inline: 1rem 0.875rem;
@@ -62,12 +94,50 @@
     transition: background-color var(--duration-fast) var(--ease-out);
   }
 
+  .hg-dock-button {
+    align-content: center;
+    gap: 0.125rem;
+    inline-size: 100%;
+    block-size: 3.5rem;
+    border-radius: 1.125rem;
+    touch-action: manipulation;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  .hg-dock-button__caption {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+  }
+
+  .hg-dock-button svg {
+    transition: rotate var(--duration-slow) var(--ease-out);
+  }
+
+  .hg-dock-button:not(:disabled):active {
+    scale: 0.92;
+  }
+
+  .hg-dock-button[data-primary]:active svg {
+    rotate: -180deg;
+  }
+
   :is(.hg-icon-button, .hg-caption):not(:disabled):is(:hover, [data-force-state='hover']) {
     background: color-mix(in srgb, currentColor 14%, var(--rail-bg, transparent));
   }
 
   :is(.hg-icon-button, .hg-caption):not(:disabled):is(:active, [data-force-state='active']) {
     background: color-mix(in srgb, currentColor 26%, var(--rail-bg, transparent));
+  }
+
+  .hg-dock-button[data-primary]:not(:disabled) {
+    background: var(--rail-fg);
+    color: var(--rail-bg);
+  }
+
+  .hg-dock-button[data-primary]:not(:disabled):is(:hover, [data-force-state='hover']) {
+    background: color-mix(in srgb, var(--rail-fg) 88%, var(--rail-bg));
   }
 
   /* Inactive controls are exempt from contrast minimums (WCAG 1.4.3, 1.4.11). */
@@ -147,10 +217,10 @@
     transform: none;
   }
 
-  /* As many small cards per row as fit: three on a phone, six or more on a desktop. */
+  /* As many small cards per row as fit: two on a phone, six or more on a desktop. */
   .hg-archive {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
     gap: var(--spacing-s) 0.625rem;
     margin-top: 0.75rem;
   }
@@ -229,6 +299,7 @@
   /* Specimen rails sit in the page flow, below the preloader. */
   .hg-specimen-frame .hg-rail {
     position: relative;
+    inset: auto;
     z-index: auto;
   }
 
@@ -368,8 +439,16 @@
     }
 
     .hg-card__image,
-    .hg-motion-dot {
+    .hg-motion-dot,
+    .hg-dock-button,
+    .hg-dock-button svg {
       transition: none;
+    }
+
+    .hg-dock-button:not(:disabled):active,
+    .hg-dock-button[data-primary]:active svg {
+      scale: none;
+      rotate: none;
     }
   }
 }

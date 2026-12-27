@@ -57,6 +57,30 @@ test('a rail with every control fits a 320px screen', async ({ page }) => {
   for (const pixels of overflow) expect(pixels).toBeLessThanOrEqual(0);
 });
 
+test('the dock keeps its five controls on one row, each big enough for a thumb', async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 390, height: 760 },
+    { width: 760, height: 360 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto('/002');
+    const buttons = page.locator('[data-rail] .hg-dock-button');
+    await expect(buttons).toHaveCount(5);
+    const boxes = await buttons.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON() as Box),
+    );
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
+    for (const box of boxes) {
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+    }
+  }
+});
+
 test('Origin lockup uses the exported SVG viewBox and ten draggable glyphs', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/origin');

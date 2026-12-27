@@ -550,7 +550,7 @@ export function StyleguidePage() {
           </li>
         </ul>
 
-        <h3 className="mt-l font-display text-[1.125rem] text-ink">Archive cards</h3>
+        <h3 className="mt-l font-display text-[1.125rem] text-ink">Gallery cards</h3>
         <p className="mt-s max-w-[40rem] text-muted">
           Each published world is one card: the logo, with the catalogue number and title on one
           line below. The whole card is a single link named with the number and the title.

@@ -22,7 +22,7 @@ export interface ControlRailProps {
   nextLabel?: string | undefined;
   onShuffle?: (() => void) | undefined;
   onReplay?: (() => void) | undefined;
-  /** Shuffle, Replay, Sound and Fullscreen are hidden when they do not apply. */
+  /** Random, Replay, Sound and Fullscreen are hidden when they do not apply. */
   sound?: Toggle | undefined;
   fullscreen?: Toggle | undefined;
   /** The current world's rail colors. */
@@ -66,79 +66,107 @@ export function ControlRail({
         <span className="font-mono">{number}</span> <span>{title}</span>
         <Icon name="info" className="size-4" />
       </Link>
-      <ul className="hg-rail-group hg-controls">
+      {/* Ordered like a music player, with Replay in the middle. */}
+      <ul className="hg-rail-group hg-dock">
+        {onShuffle && (
+          <li>
+            <IconButton
+              onClick={onShuffle}
+              icon="shuffle"
+              label="Random"
+              caption="Random"
+              forcedState={forcedState}
+            />
+          </li>
+        )}
         <li>
           {previousTo !== undefined ? (
             <IconButton
               to={previousTo}
               icon="previous"
               label={previousLabel}
+              caption="Previous"
               forcedState={forcedState}
             />
           ) : (
             <IconButton
               icon="previous"
               label={previousLabel}
+              caption="Previous"
               onClick={noop}
               disabled
               forcedState={forcedState}
             />
           )}
         </li>
+        {onReplay && (
+          <li>
+            <IconButton
+              onClick={onReplay}
+              icon="replay"
+              label="Replay"
+              caption="Replay"
+              primary
+              forcedState={forcedState}
+            />
+          </li>
+        )}
         <li>
           {nextTo !== undefined ? (
-            <IconButton to={nextTo} icon="next" label={nextLabel} forcedState={forcedState} />
+            <IconButton
+              to={nextTo}
+              icon="next"
+              label={nextLabel}
+              caption="Next"
+              forcedState={forcedState}
+            />
           ) : (
             <IconButton
               icon="next"
               label={nextLabel}
+              caption="Next"
               onClick={noop}
               disabled
               forcedState={forcedState}
             />
           )}
         </li>
-        {onShuffle && (
-          <li>
-            <IconButton
-              onClick={onShuffle}
-              icon="shuffle"
-              label="Shuffle"
-              forcedState={forcedState}
-            />
-          </li>
-        )}
-        {onReplay && (
-          <li>
-            <IconButton onClick={onReplay} icon="replay" label="Replay" forcedState={forcedState} />
-          </li>
-        )}
-        {sound && (
-          <li>
-            <IconButton
-              onClick={sound.onToggle}
-              pressed={sound.on}
-              icon={sound.on ? 'sound-on' : 'sound-off'}
-              label="Sound"
-              forcedState={forcedState}
-            />
-          </li>
-        )}
-        {fullscreen && (
-          <li>
-            <IconButton
-              onClick={fullscreen.onToggle}
-              pressed={fullscreen.on}
-              icon={fullscreen.on ? 'fullscreen-exit' : 'fullscreen'}
-              label="Fullscreen"
-              forcedState={forcedState}
-            />
-          </li>
-        )}
         <li>
-          <IconButton to={archiveTo} icon="archive" label="Archive" forcedState={forcedState} />
+          <IconButton
+            to={archiveTo}
+            icon="archive"
+            label="Gallery"
+            caption="Gallery"
+            forcedState={forcedState}
+          />
         </li>
       </ul>
+      {(sound ?? fullscreen) && (
+        <ul className="hg-rail-group hg-utilities">
+          {sound && (
+            <li>
+              <IconButton
+                onClick={sound.onToggle}
+                pressed={sound.on}
+                icon={sound.on ? 'sound-on' : 'sound-off'}
+                label="Sound"
+                forcedState={forcedState}
+              />
+            </li>
+          )}
+          {fullscreen && (
+            <li>
+              <IconButton
+                onClick={fullscreen.onToggle}
+                pressed={fullscreen.on}
+                icon={fullscreen.on ? 'fullscreen-exit' : 'fullscreen'}
+                label="Fullscreen"
+                forcedState={forcedState}
+              />
+            </li>
+          )}
+        </ul>
+      )}
     </nav>
   );
 }

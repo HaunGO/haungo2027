@@ -173,7 +173,7 @@
   }
 
   .rr-hint {
-    bottom: calc(var(--hg-rail-clearance, 56px) + 56px);
+    bottom: calc(var(--hg-rail-clearance, 56px) + 16px);
   }
 }
 
@@ -182,10 +182,9 @@
     font-size: clamp(2.5rem, 14vw, 8rem);
   }
 
-  /* Short screens: sit between the two halves of the rail, clear of the swing. */
+  /* Short screens: sit just above the dock. */
   .rr-hint {
-    left: calc(50% - 50px);
-    bottom: 4px;
+    bottom: var(--hg-rail-clearance, 56px);
     width: 300px;
   }
 }

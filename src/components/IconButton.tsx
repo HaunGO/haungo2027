@@ -8,6 +8,10 @@ interface CommonProps {
   icon: IconName;
   /** Accessible name; also shown as the native tooltip. */
   label: string;
+  /** Visible word under the icon. The accessible name must contain it. */
+  caption?: string | undefined;
+  /** The one filled button in a group. */
+  primary?: boolean | undefined;
   forcedState?: ForcedState | undefined;
 }
 
@@ -32,10 +36,16 @@ export function IconButton(props: IconButtonProps) {
   const shared = {
     'aria-label': props.label,
     title: props.label,
-    className: 'hg-icon-button',
+    className: `hg-icon-button ${props.caption ? 'hg-dock-button' : ''}`,
+    'data-primary': props.primary ? '' : undefined,
     'data-force-state': props.forcedState,
   };
-  const icon = <Icon name={props.icon} />;
+  const icon = (
+    <>
+      <Icon name={props.icon} />
+      {props.caption && <span className="hg-dock-button__caption">{props.caption}</span>}
+    </>
+  );
 
   if (props.to !== undefined) {
     return (
