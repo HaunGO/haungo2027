@@ -31,12 +31,15 @@ export function createIntroTimeline(
   });
   const slide = { amount: 1 };
 
+  const startY = new Map(poses.map((pose) => [pose.letter, pose.openY]));
+  const yOf = (_: number, letter: Element) => startY.get(letter) ?? 0;
+
   timeline.addLabel(INTRO_LABEL);
   words.forEach((word, index) => {
     timeline.fromTo(
       word.letters,
-      { opacity: 0, y: INTRO.fadeRise },
-      { opacity: 1, y: 0, duration: INTRO.fadeDuration },
+      { opacity: 0, y: (i: number, letter: Element) => yOf(i, letter) + INTRO.fadeRise },
+      { opacity: 1, y: yOf, duration: INTRO.fadeDuration },
       index * INTRO.fadeStagger,
     );
   });

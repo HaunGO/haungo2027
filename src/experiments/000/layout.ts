@@ -6,21 +6,24 @@ export const TLD = ['dot', 'n', 'e', 't'] as const;
 /** Gap between ink boxes in the open, normally tracked pose, in SVG user units. */
 export const OPEN_GAP = 12;
 
+export type CapitalId = (typeof CAPITALS)[number];
+
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
 /**
- * Per-letter open x, in SVG user units, added after the automatic spacing.
- * Positive moves that letter right. Slide still interpolates from this pose to the lockup.
+ * Where each capital starts the intro: the top-left of its ink box, in the 435×183 lockup grid.
+ * The letter slides from here into its unchanged lockup position.
  */
-export const OPEN_X: Record<LetterId, number> = {
-  H: 0,
-  A: 0,
-  U: -8,
-  N: -8,
-  G: -8,
-  O: -8,
-  dot: -8,
-  n: -8,
-  e: -8,
-  t: -8,
+export const START_POSITION: Record<CapitalId, Point> = {
+  H: { x: -100.86, y: 2.44 },
+  A: { x:2, y: 1.19 },
+  U: { x: 87, y: 2.44 },
+  N: { x: 192, y: 2.44 },
+  G: { x: 345, y: 0.06 },
+  O: { x: 440, y: 0 },
 };
 
 export interface LetterBox {
@@ -34,53 +37,30 @@ function rowWidth(boxes: readonly LetterBox[], gap: number): number {
   return boxes.reduce((sum, box) => sum + box.width, 0) + gap * Math.max(0, boxes.length - 1);
 }
 
-function rowLeft(boxes: readonly LetterBox[]): number {
-  return Math.min(...boxes.map((box) => box.x));
-}
-
-function rowRight(boxes: readonly LetterBox[]): number {
-  return Math.max(...boxes.map((box) => box.x + box.width));
-}
-
-function placeRow(
-  ids: readonly LetterId[],
-  boxes: Record<LetterId, LetterBox>,
-  startX: number,
-  gap: number,
-): Partial<Record<LetterId, number>> {
-  const offsets: Partial<Record<LetterId, number>> = {};
-  let cursor = startX;
-  for (const id of ids) {
-    const box = boxes[id];
-    offsets[id] = cursor - box.x;
-    cursor += box.width + gap;
-  }
-  return offsets;
-}
-
 /**
- * Horizontal offsets that open the overlapped lockup into normally spaced type.
- * HAUNGO stays centered on its rest pose; `.net` stays right-aligned under it.
- * Every glyph, including n, e and t, takes its own place in that open row.
+ * Offsets that move each glyph from the overlapped lockup to its start position.
+ * Capitals use `START_POSITION`; `.net` stays right-aligned under O.
  */
 export function openOffsets(
   boxes: Record<LetterId, LetterBox>,
   gap: number = OPEN_GAP,
-): Record<LetterId, number> {
-  const capitals = CAPITALS.map((id) => boxes[id]);
-  const tld = TLD.map((id) => boxes[id]);
-  const restCenter = (rowLeft(capitals) + rowRight(capitals)) / 2;
-  const openCapWidth = rowWidth(capitals, gap);
-  const capitalStart = restCenter - openCapWidth / 2;
-  const capitalOffsets = placeRow(CAPITALS, boxes, capitalStart, gap);
+  starts: Record<CapitalId, Point> = START_POSITION,
+): Record<LetterId, Point> {
+  const offsets: Partial<Record<LetterId, Point>> = {};
+  for (const id of CAPITALS) {
+    offsets[id] = { x: starts[id].x - boxes[id].x, y: starts[id].y - boxes[id].y };
+  }
 
-  const openTldWidth = rowWidth(tld, gap);
-  const tldStart = capitalStart + openCapWidth - openTldWidth;
-  const tldOffsets = placeRow(TLD, boxes, tldStart, gap);
+  const tld = TLD.map((id) => boxes[id]);
+  let cursor = starts.O.x + boxes.O.width - rowWidth(tld, gap);
+  for (const id of TLD) {
+    offsets[id] = { x: cursor - boxes[id].x, y: 0 };
+    cursor += boxes[id].width + gap;
+  }
 
   return Object.fromEntries(
-    LETTER_ORDER.map((id) => [id, (capitalOffsets[id] ?? tldOffsets[id] ?? 0) + OPEN_X[id]]),
-  ) as Record<LetterId, number>;
+    LETTER_ORDER.map((id) => [id, offsets[id] ?? { x: 0, y: 0 }]),
+  ) as Record<LetterId, Point>;
 }
 
 function fittedGap(ink: number, slots: number, maxWidth: number, preferred: number): number {

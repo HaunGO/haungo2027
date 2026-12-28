@@ -1,8 +1,6 @@
 import gsap from 'gsap';
 import { applySlide, type SlidePose } from './slide';
 
-/** Share of the screen at each edge that holds the pose fully open or fully closed. */
-const REST = 0.1;
 /** Seconds for the letters to catch the pointer when control begins. */
 const HANDOFF_TAU = 0.16;
 const CAUGHT = 0.002;
@@ -15,13 +13,21 @@ export interface LetterScrub {
   readonly destroy: () => void;
 }
 
-/** Left of the screen spreads the letters. Right of the screen brings them into the lockup. */
-export function slideAmountFromX(clientX: number, width: number): number {
-  if (width <= 0) return 0;
-  const across = Math.min(1, Math.max(0, clientX / width));
-  if (across <= REST) return 1;
-  if (across >= 1 - REST) return 0;
-  return 1 - (across - REST) / (1 - REST * 2);
+/**
+ * Timeline progress for a pointer position: 1 at the center of the screen, falling to 0
+ * at the distance of the farthest edge, equally in every direction.
+ */
+export function progressFromPointer(
+  clientX: number,
+  clientY: number,
+  width: number,
+  height: number,
+): number {
+  if (width <= 0 || height <= 0) return 1;
+  const distance = Math.hypot(clientX - width / 2, clientY - height / 2);
+  const farthestEdge = Math.max(width, height) / 2;
+  const normalizedDistance = Math.min(1, distance / farthestEdge);
+  return 1 - normalizedDistance;
 }
 
 /** Ease part of the way from the current pose toward the pointer. */
@@ -33,7 +39,7 @@ export function approach(current: number, target: number, dt: number, tau = HAND
 
 /**
  * Separate from the intro so the gather can later take an elastic ease.
- * Progress 0 is the overlapped lockup. Progress 1 is the open pose.
+ * Like the intro, progress 0 is the open pose and progress 1 is the overlapped lockup.
  */
 export function createLetterScrub(
   poses: readonly SlidePose[],
@@ -55,12 +61,17 @@ export function createLetterScrub(
     });
   };
   const timeline = gsap.timeline({ paused: true, onUpdate: paint });
-  timeline.fromTo(state, { amount: 0 }, { amount: 1, duration: 1, ease: 'none' });
+  timeline.fromTo(
+    state,
+    { amount: 1 },
+    { amount: 0, duration: 1, ease: 'none', immediateRender: false },
+  );
+  timeline.progress(1, true);
 
   const write = (amount: number) => {
     const next = Math.min(1, Math.max(0, amount));
+    timeline.progress(1 - next);
     state.amount = next;
-    timeline.progress(next);
     paint();
   };
 

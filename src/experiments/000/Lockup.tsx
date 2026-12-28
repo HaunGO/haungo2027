@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import markSvg from './assets/lockup-letters.svg?raw';
 import { createIntroTimeline, INTRO } from './gsap/intro';
 import { createSheenSweep, type SheenSweep } from './gsap/sheen';
-import { createLetterScrub, slideAmountFromX, type LetterScrub } from './gsap/scrub';
+import { createLetterScrub, progressFromPointer, type LetterScrub } from './gsap/scrub';
 import { applySlide } from './gsap/slide';
 import { fitOpenGap, openOffsets, type LetterBox } from './layout';
 import { LETTER_ORDER, WORD_ORDER, type LetterId } from './letterOrder';
@@ -122,9 +122,9 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
       const offsets = openOffsets(boxes, gap);
       const poses = letters.map((letter, index) => {
         const id = LETTER_ORDER[index];
-        const openX = id ? offsets[id] : 0;
+        const start = id ? offsets[id] : { x: 0, y: 0 };
         gsap.set(letter, { y: INTRO.fadeRise, opacity: 0 });
-        return { letter, openX };
+        return { letter, openX: start.x, openY: start.y };
       });
       applySlide(poses, 1);
       const openBounds = letters.map((letter) => letter.getBoundingClientRect());
@@ -144,7 +144,8 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
       let scrub: LetterScrub | null = null;
       let interactive = false;
       let shaped = false;
-      let pointerX = window.innerWidth;
+      let pointerX = window.innerWidth / 2;
+      let pointerY = window.innerHeight / 2;
       let settleCall: gsap.core.Tween | null = null;
 
       const finishShape = () => {
@@ -157,33 +158,37 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
         settleCall = gsap.delayedCall(sheen.timeline.duration(), markSettled);
       };
 
-      const scrubTo = (clientX: number) => {
+      const pointerAmount = () =>
+        1 - progressFromPointer(pointerX, pointerY, window.innerWidth, window.innerHeight);
+
+      const scrubTo = (event: PointerEvent) => {
+        pointerX = event.clientX;
+        pointerY = event.clientY;
         if (!interactive || !scrub) return;
-        const amount = slideAmountFromX(clientX, window.innerWidth);
+        const amount = pointerAmount();
         if (amount <= 0 && scrub.amount() <= 0) {
           finishShape();
           return;
         }
+        world.dataset.touched = 'true';
         shaped = false;
         settleCall?.kill();
         sheen.timeline.pause(0);
         showLetters(svg, shape);
         delete host.dataset.settled;
         scrub.follow(amount, () => {
-          if (slideAmountFromX(pointerX, window.innerWidth) <= 0) finishShape();
+          if (pointerAmount() <= 0) finishShape();
         });
       };
 
       const onPointerMove = (event: PointerEvent) => {
         if (event.pointerType !== 'mouse' && event.buttons === 0) return;
-        pointerX = event.clientX;
-        scrubTo(pointerX);
+        scrubTo(event);
       };
 
       const onPointerDown = (event: PointerEvent) => {
         if (event.pointerType === 'mouse') return;
-        pointerX = event.clientX;
-        scrubTo(pointerX);
+        scrubTo(event);
       };
 
       const timeline = createIntroTimeline(words, poses, svg, openScale, () => {
@@ -198,6 +203,7 @@ export function Lockup({ reducedMotion }: { reducedMotion: boolean }) {
       return () => {
         interactive = false;
         delete world.dataset.live;
+        delete world.dataset.touched;
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerdown', onPointerDown);
         settleCall?.kill();

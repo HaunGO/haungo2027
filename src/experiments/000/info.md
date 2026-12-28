@@ -4,7 +4,7 @@
 
 ### Technique
 
-The mark is the Georgia Bold letter paths. The name arrives as spoken words: Haun, Go, the dot, then net. Each word fades in already spaced like ordinary type, with n, e and t separated. Once every word is on screen, the letters slide together into the tight overlapped lockup, the mark becomes a single shape that matches those letters, and a highlight crosses the settled name. After that gather, a pair of small arrows prompts a move to the left or the right. The first move eases into that control, then the letters follow the pointer. Replay runs the intro again.
+The mark is the Georgia Bold letter paths. The name arrives as spoken words: Haun, Go, the dot, then net. Each word fades in already spaced like ordinary type, with n, e and t separated. Once every word is on screen, the letters slide together into the tight overlapped lockup, the mark becomes a single shape that matches those letters, and a highlight crosses the settled name. After that gather, a faint ripple spreads from the center of the screen and a small ring there pulses outward. The center of the screen holds the lockup, and the farther the pointer moves from it in any direction, the wider the letters spread. The first move eases into that control, then the letters follow the pointer. Replay runs the intro again.
 
 ### Notes
 

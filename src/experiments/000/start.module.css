@@ -39,34 +39,131 @@
 
 .hint {
   position: absolute;
+  top: 50%;
   left: 50%;
-  bottom: calc(var(--hg-rail-clearance) + 1rem);
-  display: flex;
-  gap: 2.75rem;
   margin: 0;
   pointer-events: none;
   opacity: 0;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   transition: opacity 0.6s ease;
 }
 
-.hintArrow {
+.hintMap {
   display: block;
-  width: 1.75rem;
-  height: 0.75rem;
+  width: 3rem;
+  height: 3rem;
   overflow: visible;
   fill: none;
   stroke: #c4bfb6;
-  stroke-width: 1.25;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100vmax;
+  height: 100vmax;
+  translate: -50% -50%;
+  border: 1px solid #e9e5dd;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.world[data-live] .ripple {
+  animation: ripple 2.4s ease-out 0.4s 2;
+}
+
+.world[data-live][data-touched] .ripple {
+  display: none;
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+
+  25% {
+    opacity: 0.2;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.hintRing {
+  opacity: 0.4;
+}
+
+.hintRim {
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+}
+
+.hintCore {
+  fill: #e9e5dd;
+  stroke: none;
+}
+
+.hintPulse {
+  stroke: #e9e5dd;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
 }
 
 .world[data-live] .hint {
   opacity: 1;
 }
 
-.world[data-motion='reduce'] .hint {
+.world[data-live] .hintPulse {
+  animation: hint-pulse 2.4s ease-out 0.4s 2;
+}
+
+.world[data-live] .hintTick {
+  animation: hint-tick 2.4s ease-in-out 0.4s 2;
+}
+
+.world[data-live][data-touched] .hint {
+  opacity: 0.45;
+}
+
+@keyframes hint-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.16);
+  }
+
+  20% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes hint-tick {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -2px;
+  }
+}
+
+.world[data-motion='reduce'] .hint,
+.world[data-motion='reduce'] .ripple {
   display: none;
 }
 
