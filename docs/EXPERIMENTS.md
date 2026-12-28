@@ -12,7 +12,7 @@ Target five exceptional launch experiments across distinct creative territories.
 | 004 | Liquid Identity | Reflective dimensional letterforms and tactile materials | Three.js / shaders | Candidate |
 | 005 | Go Play | Playful, draggable letters and surreal physics | Native physics or Matter.js if warranted | Candidate |
 | 006 | Gilded Wordmark | The approved antique-gold HAUNGO.net sculpture materializes from darkness and settles as a still | WebGL arrival map over the approved raster, GSAP | Published |
-| 007 | The Legend of HaunGo.net | A looping golden-hour valley behind the legend title and three gold tiles | Video, CSS, GSAP | Laboratory |
+| 007 | The Legend of HaunGo.net | A looping golden-hour valley behind the gold HAUNGO.net lockup and three crystals | Video, SVG, CSS, GSAP | Laboratory |
 | 008 | NASA | A planet insignia with HAUNGO.NET, a red vector, a white orbit, stars that glimmer, and springy layers that swing and pop | SVG, CSS, GSAP | Laboratory |
 | — | Overgrowth | The wordmark grows itself twig by twig from a seed, so every visit is a new specimen; evolves the original twig-letter mark | Canvas 2D, seeded randomness | Candidate |
 
