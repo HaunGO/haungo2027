@@ -8,7 +8,7 @@ test('007 shows the legend title, looping valley and still crystals', async ({ p
   await expect(video).toHaveJSProperty('muted', true);
   await expect(video).toHaveJSProperty('loop', true);
   await expect(video).toHaveJSProperty('autoplay', true);
-  await expect(page.locator('img[data-crystal]')).toHaveCount(3);
+  await expect(page.locator('[data-crystal]')).toHaveCount(3);
   await expect(page.getByRole('button', { name: /tile|crystal/i })).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'A closed treasure chest' })).toHaveCount(0);
 });

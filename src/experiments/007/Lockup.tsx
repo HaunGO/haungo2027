@@ -9,7 +9,7 @@ const LOCKUP_PATH = Array.from(
 ).join(' ');
 
 /** Champagne gold, matched to the tiles. */
-const GOLD = '#e6b95c';
+export const GOLD = '#e6b95c';
 const LIGHT = '#fff4d6';
 const SHADE = '#9a6418';
 
@@ -24,6 +24,8 @@ export function sheenTransform(x: number) {
 export function Lockup({ sheenRef }: { sheenRef: Ref<SVGLinearGradientElement> }) {
   const id = `legend-${useId().replace(/[^\w-]/g, '')}`;
   const shapeId = `${id}-shape`;
+  const legendId = `${id}-legend`;
+  const legendGoldId = `${id}-legend-gold`;
   const glossId = `${id}-gloss`;
   const sheenId = `${id}-sheen`;
 
@@ -36,6 +38,18 @@ export function Lockup({ sheenRef }: { sheenRef: Ref<SVGLinearGradientElement> }
     >
       <defs>
         <path id={shapeId} d={LOCKUP_PATH} />
+        <text
+          id={legendId}
+          x="0"
+          y="-10"
+          textAnchor="start"
+          fontFamily="Georgia, 'Times New Roman', Times, serif"
+          fontWeight="700"
+          fontSize="28"
+          letterSpacing="1.2"
+        >
+          THE LEGEND OF
+        </text>
         <linearGradient
           id={glossId}
           gradientUnits="userSpaceOnUse"
@@ -52,6 +66,18 @@ export function Lockup({ sheenRef }: { sheenRef: Ref<SVGLinearGradientElement> }
           <stop offset="0.78" stopColor={LIGHT} stopOpacity="0" />
           <stop offset="0.88" stopColor="#fff8e2" stopOpacity="0.55" />
           <stop offset="1" stopColor={LIGHT} stopOpacity="0" />
+        </linearGradient>
+        <linearGradient
+          id={legendGoldId}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="-30"
+          x2="0"
+          y2="-10"
+        >
+          <stop offset="0" stopColor="#fbe3a0" />
+          <stop offset="0.55" stopColor="#f0c86e" />
+          <stop offset="1" stopColor="#e2b055" />
         </linearGradient>
         <linearGradient
           ref={sheenRef}
@@ -71,6 +97,8 @@ export function Lockup({ sheenRef }: { sheenRef: Ref<SVGLinearGradientElement> }
       <use href={`#${shapeId}`} fill={GOLD} />
       <use href={`#${shapeId}`} fill={`url(#${glossId})`} />
       <use href={`#${shapeId}`} fill={`url(#${sheenId})`} />
+      <use href={`#${legendId}`} fill={`url(#${legendGoldId})`} />
+      <use href={`#${legendId}`} fill={`url(#${sheenId})`} />
     </svg>
   );
 }

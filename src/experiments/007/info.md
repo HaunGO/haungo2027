@@ -4,7 +4,7 @@
 
 ### Technique
 
-The landscape is a silent looping video. A depth map lets the near grass and trees follow the pointer farther than the sky, so the single clip still has parallax. The title is the HAUNGO.net lockup drawn as one SVG shape in solid gold, with a sheen that sweeps across it. The title and the three crystals are separate layers. Each crystal is its own shard from the approved emblem and keeps its full outline, including the soft edges. For now the crystals stay still.
+The landscape is a silent looping video. A depth map lets the near grass and trees follow the pointer farther than the sky, so the single clip still has parallax. The title is the HAUNGO.net lockup drawn as one SVG shape in solid gold, with a sheen that sweeps across it. The title and the three crystals are separate layers. The crystals are vector shards traced from the approved emblem, drawn in the same gold and sheen as the lockup. For now the crystals stay still.
 
 ### Notes
 

@@ -1,17 +1,13 @@
 import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
-import crystalLeftUrl from './assets/crystal-left.webp';
-import crystalRightUrl from './assets/crystal-right.webp';
-import crystalTopUrl from './assets/crystal-top.webp';
 import depthUrl from './assets/landscape-depth.webp';
 import moodUrl from './assets/landscape-mood-loop.mp4';
 import { DEPTH, TUNE } from './config';
+import { Crystals } from './Crystals';
 import styles from './experiment.module.css';
 import { Lockup, SHEEN, sheenTransform } from './Lockup';
 import { createMoodParallax } from './moodParallax';
 
-const TILES = ['top', 'left', 'right'] as const;
-const CRYSTALS = { top: crystalTopUrl, left: crystalLeftUrl, right: crystalRightUrl } as const;
 /** Crystal group, in the open space under HAUNGO and left of .net. */
 const LOCKUP = { width: 435, height: 183 };
 const OPEN = { left: 0, right: 258, top: 106, bottom: 181 };
@@ -55,7 +51,7 @@ export function LegendStage({ reducedMotion }: { reducedMotion: boolean }) {
     if (!world || !scene || !title || !mark || !sheen || !emblem || !veil || !video || !canvas) {
       return;
     }
-    const tiles = [...emblem.querySelectorAll('img')];
+    const tiles = [...emblem.querySelectorAll('[data-crystal]')];
     const lockup = mark.querySelector('svg');
     if (!lockup) return;
 
@@ -192,16 +188,7 @@ export function LegendStage({ reducedMotion }: { reducedMotion: boolean }) {
       </div>
 
       <div ref={emblemRef} className={styles.emblem} aria-hidden="true">
-        {TILES.map((id) => (
-          <img
-            key={id}
-            className={`${styles.crystal ?? ''} ${styles[id] ?? ''}`}
-            src={CRYSTALS[id]}
-            data-crystal={id}
-            alt=""
-            draggable={false}
-          />
-        ))}
+        <Crystals />
       </div>
     </div>
   );
