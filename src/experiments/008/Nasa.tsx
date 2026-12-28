@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { DISC, orbitPath, VIEWBOX } from './geometry';
-import { setWord } from './lettering';
+import { createIntroTimeline } from './gsap/intro';
+import { LOCKUP_PATH, LOCKUP_SCALE, LOCKUP_TRANSFORM } from './lettering';
 import { DISC_STARS, SKY, SKY_STARS, sparkPath, starsNear, type Star } from './stars';
-import { tonguePath } from './tongue';
+import { vectorPath } from './vector';
 import styles from './experiment.module.css';
 
 const BLUE = '#0166B3';
 const RED = '#ED1D26';
 const ORBIT = orbitPath();
-const WORD = setWord('HAUNGO.NET');
-const WORD_WIDTH = 640;
-const WORD_SCALE = WORD_WIDTH / WORD.width;
-const WORD_X = DISC.cx - WORD_WIDTH / 2;
-const WORD_Y = DISC.cy - 50 * WORD_SCALE;
+const VECTOR = vectorPath();
 const REACH = 26;
 
 function toSvg(svg: SVGSVGElement, clientX: number, clientY: number) {
@@ -22,35 +21,42 @@ function toSvg(svg: SVGSVGElement, clientX: number, clientY: number) {
   return { x: point.x, y: point.y, scale: matrix.a };
 }
 
-/** Classic planet-and-vector insignia, redrawn with HAUNGO.NET and glimmering stars. */
+/** Classic planet-and-vector insignia, redrawn with the HAUNGO.net lockup and glimmering stars. */
 export function Nasa({ reducedMotion }: { reducedMotion: boolean }) {
   const worldRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const skyRef = useRef<SVGSVGElement>(null);
-  const tongueRef = useRef<SVGPathElement>(null);
   const lastLit = useRef(new Map<string, number>());
   const [focusIndex, setFocusIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const motionOff = reducedMotion || paused;
 
-  useEffect(() => {
-    const tongue = tongueRef.current;
-    if (!tongue) return;
-    if (motionOff) {
-      tongue.setAttribute('d', tonguePath(0));
-      return;
-    }
-    let frame = 0;
-    const started = performance.now();
-    const tick = (now: number) => {
-      tongue.setAttribute('d', tonguePath((now - started) / 1000));
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [motionOff]);
+  useGSAP(
+    () => {
+      const world = worldRef.current;
+      if (!world) return;
+      const sky = world.querySelector(`.${styles.sky}`);
+      const scene = world.querySelector(`.${styles.scene}`);
+      if (!sky || !scene) return;
+
+      const settled = () => {
+        gsap.set(sky, { opacity: 0.85 });
+        gsap.set(scene, { opacity: 1 });
+        world.dataset.settled = 'true';
+      };
+
+      delete world.dataset.settled;
+      if (reducedMotion) {
+        settled();
+        return;
+      }
+
+      const timeline = createIntroTimeline(sky, scene, settled);
+      return () => {
+        timeline.kill();
+      };
+    },
+    { scope: worldRef, dependencies: [reducedMotion] },
+  );
 
   const glimmer = (star: Star) => {
     const now = performance.now();
@@ -168,13 +174,20 @@ export function Nasa({ reducedMotion }: { reducedMotion: boolean }) {
             {DISC_STARS.map((star, index) => (
               <StarMark key={star.id} star={star} index={index + 3} />
             ))}
-            <path ref={tongueRef} fill={RED} d={tonguePath(0)} />
-            <path fill="#fff" d={ORBIT} />
-            <g transform={`translate(${WORD_X} ${WORD_Y}) scale(${WORD_SCALE})`} fill="#fff">
-              {WORD.glyphs.map((glyph) => (
-                <path key={glyph.key} transform={`translate(${glyph.x} 0)`} d={glyph.d} />
-              ))}
-            </g>
+            <mask id="nasa-orbit-gap" maskUnits="userSpaceOnUse" {...VIEWBOX}>
+              <rect {...VIEWBOX} fill="#fff" />
+              <path
+                transform={LOCKUP_TRANSFORM}
+                d={LOCKUP_PATH}
+                fill="#000"
+                stroke="#000"
+                strokeWidth={8 / LOCKUP_SCALE}
+                strokeLinejoin="round"
+              />
+            </mask>
+            <path fill={RED} d={VECTOR} />
+            <path fill="#fff" d={ORBIT} mask="url(#nasa-orbit-gap)" />
+            <path transform={LOCKUP_TRANSFORM} fill="#fff" d={LOCKUP_PATH} />
           </svg>
         </div>
         {focused ? (

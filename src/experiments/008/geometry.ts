@@ -6,22 +6,6 @@ export interface Point {
 export const DISC = { cx: 400, cy: 400, r: 300 } as const;
 export const VIEWBOX = { x: 0, y: 0, width: 800, height: 800 } as const;
 
-export function cubic(a: Point, b: Point, c: Point, d: Point, t: number): Point {
-  const u = 1 - t;
-  const w0 = u * u * u;
-  const w1 = 3 * u * u * t;
-  const w2 = 3 * u * t * t;
-  const w3 = t * t * t;
-  return {
-    x: w0 * a.x + w1 * b.x + w2 * c.x + w3 * d.x,
-    y: w0 * a.y + w1 * b.y + w2 * c.y + w3 * d.y,
-  };
-}
-
-export function sample(a: Point, b: Point, c: Point, d: Point, steps: number): Point[] {
-  return Array.from({ length: steps + 1 }, (_, index) => cubic(a, b, c, d, index / steps));
-}
-
 export function normalAt(points: readonly Point[], index: number): Point {
   const prev = points[Math.max(0, index - 1)];
   const next = points[Math.min(points.length - 1, index + 1)];

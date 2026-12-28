@@ -21,9 +21,14 @@
   opacity: 0.85;
 }
 
+.world[data-motion='full']:not([data-settled='true']) .sky,
+.world[data-motion='full']:not([data-settled='true']) .scene {
+  opacity: 0;
+}
+
 .scene {
   position: relative;
-  width: min(100%, calc(100dvh - var(--hg-rail-clearance) - 3vh), 60rem);
+  width: min(94%, calc(100dvh - var(--hg-rail-clearance) - 3vh), 60rem);
   aspect-ratio: 1;
 }
 
