@@ -46,6 +46,7 @@ describe('experiment folders', () => {
       ['005', '005', 'Rocking Red'],
       ['006', '006', 'Gilded Wordmark'],
       ['007', '007', 'The Legend of HaunGo.net'],
+      ['008', '008', 'NASA'],
     ]);
   });
 
