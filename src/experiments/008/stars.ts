@@ -1,4 +1,4 @@
-import { DISC } from './geometry';
+import { DISC, ORBIT_SHAPE } from './geometry';
 
 export type StarKind = 'dot' | 'spark';
 
@@ -111,6 +111,21 @@ export const SKY_STARS: readonly Star[] = (() => {
 export function insideDisc(star: Star): boolean {
   return Math.hypot(star.x - DISC.cx, star.y - DISC.cy) + star.r < DISC.r;
 }
+
+/** True when a disc star sits on the orbit and belongs in front of the ring. */
+export function nearOrbit(star: Star): boolean {
+  const dx = star.x - ORBIT_SHAPE.cx;
+  const dy = star.y - ORBIT_SHAPE.cy;
+  const cos = Math.cos(ORBIT_SHAPE.tilt);
+  const sin = Math.sin(ORBIT_SHAPE.tilt);
+  const lx = dx * cos + dy * sin;
+  const ly = -dx * sin + dy * cos;
+  const n = Math.hypot(lx / ORBIT_SHAPE.long, ly / ORBIT_SHAPE.short);
+  return Math.abs(n - 1) <= (star.r + 12) / ORBIT_SHAPE.short;
+}
+
+export const BACK_DISC_STARS: readonly Star[] = DISC_STARS.filter((star) => !nearOrbit(star));
+export const FRONT_DISC_STARS: readonly Star[] = DISC_STARS.filter((star) => nearOrbit(star));
 
 /** A four-point glint with concave sides. */
 export function sparkPath(r: number): string {

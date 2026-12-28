@@ -11,6 +11,27 @@ interface Edge {
 const TIP: XY = [790.9, 127.8];
 const NOTCH: XY = [645.5, 287.1];
 
+/** Bigger tongue, stretched a little farther along its swoop. */
+export const TONGUE_SCALE = 1.08;
+export const TONGUE_LENGTH = 1.1;
+const TONGUE_ORIGIN = { x: 400, y: 400 };
+const TONGUE_AXIS = Math.atan2(TIP[1] - 560, TIP[0] - 110);
+
+function shape([x, y]: XY): XY {
+  const dx = x - TONGUE_ORIGIN.x;
+  const dy = y - TONGUE_ORIGIN.y;
+  const cos = Math.cos(TONGUE_AXIS);
+  const sin = Math.sin(TONGUE_AXIS);
+  const along = dx * cos + dy * sin;
+  const across = -dx * sin + dy * cos;
+  const stretched = along * TONGUE_SCALE * TONGUE_LENGTH;
+  const widened = across * TONGUE_SCALE;
+  return [
+    TONGUE_ORIGIN.x + stretched * cos - widened * sin,
+    TONGUE_ORIGIN.y + stretched * sin + widened * cos,
+  ];
+}
+
 /** The four edges of the red vector, each running from its tail toward the tip. */
 const EDGES = {
   upperOuter: {
@@ -94,8 +115,11 @@ const EDGES = {
   },
 } satisfies Record<string, Edge>;
 
-export const VECTOR_TIP: Point = { x: TIP[0], y: TIP[1] };
-export const VECTOR_NOTCH: Point = { x: NOTCH[0], y: NOTCH[1] };
+const SHAPED_TIP = shape(TIP);
+const SHAPED_NOTCH = shape(NOTCH);
+
+export const VECTOR_TIP: Point = { x: SHAPED_TIP[0], y: SHAPED_TIP[1] };
+export const VECTOR_NOTCH: Point = { x: SHAPED_NOTCH[0], y: SHAPED_NOTCH[1] };
 
 /** Moves one control point of the vector. The same input must give the same output. */
 export type Warp = (point: Point) => Point;
@@ -103,7 +127,8 @@ export type Warp = (point: Point) => Point;
 const still: Warp = (point) => point;
 
 function at([x, y]: XY, warp: Warp): string {
-  const p = warp({ x, y });
+  const [sx, sy] = shape([x, y]);
+  const p = warp({ x: sx, y: sy });
   return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
 }
 
@@ -135,4 +160,24 @@ export function vectorPath(warp: Warp = still): string {
     backward(upperInner, warp),
     'Z',
   ].join('');
+}
+
+/** The thin lower prong, from its tail to the notch and on to the shared tip. */
+function lowerProng(warp: Warp): string {
+  const { lowerOuter, lowerInner } = EDGES;
+  return [
+    `M${at(lowerInner.from, warp)}`,
+    forward(lowerInner, warp),
+    `L${at(TIP, warp)}`,
+    backward(lowerOuter, warp),
+    'Z',
+  ].join('');
+}
+
+/**
+ * The tongue split at its fork, so the words sit between the prongs. The back is the whole
+ * tongue; the front redraws the lower prong. They join past the lettering, so no cut shows.
+ */
+export function vectorForks(warp: Warp = still): { back: string; front: string } {
+  return { back: vectorPath(warp), front: lowerProng(warp) };
 }

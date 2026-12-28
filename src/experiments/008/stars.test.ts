@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { DISC } from './geometry';
-import { DISC_STARS, insideDisc, SKY_STARS, starsNear } from './stars';
+import {
+  BACK_DISC_STARS,
+  DISC_STARS,
+  FRONT_DISC_STARS,
+  insideDisc,
+  SKY_STARS,
+  starsNear,
+} from './stars';
 
 describe('stars', () => {
   it('finds the star under the pointer', () => {
@@ -20,5 +27,12 @@ describe('stars', () => {
   it('gives every star its own id', () => {
     const ids = [...DISC_STARS, ...SKY_STARS].map((star) => star.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('splits disc stars into back and front layers', () => {
+    expect([...BACK_DISC_STARS, ...FRONT_DISC_STARS].map((star) => star.id).sort()).toEqual(
+      DISC_STARS.map((star) => star.id).sort(),
+    );
+    expect(FRONT_DISC_STARS.length).toBeGreaterThan(0);
   });
 });

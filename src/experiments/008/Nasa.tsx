@@ -1,18 +1,29 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { DISC, orbitPath, VIEWBOX } from './geometry';
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { DISC, orbitArcs, VIEWBOX } from './geometry';
 import { createIntroTimeline } from './gsap/intro';
-import { LOCKUP_PATH, LOCKUP_SCALE, LOCKUP_TRANSFORM } from './lettering';
-import { DISC_STARS, SKY, SKY_STARS, sparkPath, starsNear, type Star } from './stars';
-import { vectorPath } from './vector';
+import { createParallax, type Depth, type Parallax } from './gsap/parallax';
+import { LOCKUP_PATH, LOCKUP_TRANSFORM } from './lettering';
+import {
+  BACK_DISC_STARS,
+  DISC_STARS,
+  FRONT_DISC_STARS,
+  SKY,
+  SKY_STARS,
+  sparkPath,
+  starsNear,
+  type Star,
+} from './stars';
+import { vectorForks } from './vector';
 import styles from './experiment.module.css';
 
 const BLUE = '#0166B3';
 const RED = '#ED1D26';
-const ORBIT = orbitPath();
-const VECTOR = vectorPath();
+const ORBIT = orbitArcs();
+const TONGUE = vectorForks();
 const REACH = 26;
+const VIEW = `${VIEWBOX.x} ${VIEWBOX.y} ${VIEWBOX.width} ${VIEWBOX.height}`;
 
 function toSvg(svg: SVGSVGElement, clientX: number, clientY: number) {
   const matrix = svg.getScreenCTM();
@@ -26,6 +37,8 @@ export function Nasa({ reducedMotion }: { reducedMotion: boolean }) {
   const worldRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const skyRef = useRef<SVGSVGElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const parallax = useRef<Parallax | null>(null);
   const lastLit = useRef(new Map<string, number>());
   const [focusIndex, setFocusIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -35,12 +48,12 @@ export function Nasa({ reducedMotion }: { reducedMotion: boolean }) {
       const world = worldRef.current;
       if (!world) return;
       const sky = world.querySelector(`.${styles.sky}`);
-      const scene = world.querySelector(`.${styles.scene}`);
-      if (!sky || !scene) return;
+      const stage = world.querySelector(`.${styles.stage}`);
+      if (!sky || !stage) return;
 
       const settled = () => {
         gsap.set(sky, { opacity: 0.85 });
-        gsap.set(scene, { opacity: 1 });
+        gsap.set(stage, { opacity: 1 });
         world.dataset.settled = 'true';
       };
 
@@ -50,13 +63,32 @@ export function Nasa({ reducedMotion }: { reducedMotion: boolean }) {
         return;
       }
 
-      const timeline = createIntroTimeline(sky, scene, settled);
+      const timeline = createIntroTimeline(sky, stage, settled);
       return () => {
         timeline.kill();
       };
     },
     { scope: worldRef, dependencies: [reducedMotion] },
   );
+
+  useGSAP(
+    () => {
+      const world = worldRef.current;
+      const scene = sceneRef.current;
+      if (!world || !scene || reducedMotion) return;
+      const toy = createParallax(world, scene);
+      parallax.current = toy;
+      return () => {
+        toy.stop();
+        parallax.current = null;
+      };
+    },
+    { scope: worldRef, dependencies: [reducedMotion], revertOnUpdate: true },
+  );
+
+  const settleParallax = () => {
+    parallax.current?.rest();
+  };
 
   const glimmer = (star: Star) => {
     const now = performance.now();
@@ -93,6 +125,7 @@ export function Nasa({ reducedMotion }: { reducedMotion: boolean }) {
     if (event.pointerType === 'touch' && event.buttons === 0 && event.type === 'pointermove') {
       return;
     }
+    if (!paused) parallax.current?.move(event.clientX, event.clientY);
     const svg = svgRef.current;
     const sky = skyRef.current;
     if (!svg || !sky) return;
@@ -142,71 +175,89 @@ export function Nasa({ reducedMotion }: { reducedMotion: boolean }) {
       data-motion={reducedMotion ? 'reduce' : 'full'}
       data-paused={paused ? 'true' : 'false'}
       onPointerMove={onPointer}
-      onPointerDown={onPointer}
+      onPointerDown={(event) => {
+        onPointer(event);
+        if (paused || (event.target as Element).closest('button')) return;
+        parallax.current?.poke(event.clientX, event.clientY);
+      }}
+      onPointerLeave={settleParallax}
+      onPointerCancel={settleParallax}
     >
+      <div className={styles.backSpace} data-layer="back-space" />
       <svg
         ref={skyRef}
         className={styles.sky}
+        data-layer="stars"
+        data-depth="sky"
         viewBox={`0 0 ${SKY.width} ${SKY.height}`}
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <defs>
-          <radialGradient id="nasa-glow">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
-            <stop offset="0.25" stopColor="#d6ecff" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#8cc8ff" stopOpacity="0" />
-          </radialGradient>
-        </defs>
+        <GlowDefs id="nasa-glow" />
         {SKY_STARS.map((star, index) => (
-          <StarMark key={star.id} star={star} index={index} />
+          <StarMark key={star.id} star={star} index={index} glowId="nasa-glow" />
         ))}
       </svg>
-      <div className={styles.scene}>
+      <div ref={sceneRef} className={styles.scene}>
         <div className={styles.mark} role="img" aria-label="HaunGo.net">
-          <svg
-            ref={svgRef}
-            className={styles.svg}
-            viewBox={`${VIEWBOX.x} ${VIEWBOX.y} ${VIEWBOX.width} ${VIEWBOX.height}`}
-            aria-hidden="true"
-          >
-            <circle cx={DISC.cx} cy={DISC.cy} r={DISC.r} fill={BLUE} />
-            {DISC_STARS.map((star, index) => (
-              <StarMark key={star.id} star={star} index={index + 3} />
-            ))}
-            <mask id="nasa-orbit-gap" maskUnits="userSpaceOnUse" {...VIEWBOX}>
-              <rect {...VIEWBOX} fill="#fff" />
-              <path
-                transform={LOCKUP_TRANSFORM}
-                d={LOCKUP_PATH}
-                fill="#000"
-                stroke="#000"
-                strokeWidth={8 / LOCKUP_SCALE}
-                strokeLinejoin="round"
-              />
-            </mask>
-            <path fill={RED} d={VECTOR} />
-            <path fill="#fff" d={ORBIT} mask="url(#nasa-orbit-gap)" />
-            <path transform={LOCKUP_TRANSFORM} fill="#fff" d={LOCKUP_PATH} />
-          </svg>
+          <div className={styles.stage} data-layer="stage">
+            <Layer name="disc" depth="disc">
+              <circle cx={DISC.cx} cy={DISC.cy} r={DISC.r} fill={BLUE} />
+            </Layer>
+            <Layer name="stars" depth="stars" svgRef={svgRef}>
+              <GlowDefs id="nasa-glow-disc" />
+              {BACK_DISC_STARS.map((star, index) => (
+                <StarMark key={star.id} star={star} index={index + 3} glowId="nasa-glow-disc" />
+              ))}
+            </Layer>
+            <Layer name="back-ring" depth="ring">
+              <path fill="#fff" d={ORBIT.lead} />
+            </Layer>
+            <Layer name="back-tongue-fork" depth="tongue">
+              <path fill={RED} d={TONGUE.back} />
+            </Layer>
+            <Layer name="haungo-net" depth="words">
+              <path transform={LOCKUP_TRANSFORM} fill="#fff" d={LOCKUP_PATH} />
+            </Layer>
+            <Layer name="front-tongue-fork" depth="tongue">
+              <path fill={RED} d={TONGUE.front} />
+            </Layer>
+            <Layer name="front-ring" depth="ring">
+              <path fill="#fff" d={ORBIT.rest} />
+            </Layer>
+            <Layer name="ring-joint" depth="ring">
+              <path fill="#fff" d={ORBIT.joint} />
+            </Layer>
+            <Layer name="front-stars" depth="stars">
+              <GlowDefs id="nasa-glow-front" />
+              {FRONT_DISC_STARS.map((star, index) => (
+                <StarMark key={star.id} star={star} index={index + 40} glowId="nasa-glow-front" />
+              ))}
+            </Layer>
+          </div>
         </div>
         {focused ? (
-          <button
-            type="button"
-            className={styles.starFocus}
-            style={{
-              left: `${(focused.x / VIEWBOX.width) * 100}%`,
-              top: `${(focused.y / VIEWBOX.height) * 100}%`,
-            }}
-            aria-label="Stars. Use the arrow keys to move between them."
-            onFocus={() => {
-              focusStar(focusIndex);
-            }}
-            onClick={() => {
-              focusStar(focusIndex);
-            }}
-            onKeyDown={onStarKey}
-          />
+          <div className={styles.focusLayer} data-depth="stars">
+            <button
+              type="button"
+              className={styles.starFocus}
+              style={{
+                left: `${(focused.x / VIEWBOX.width) * 100}%`,
+                top: `${(focused.y / VIEWBOX.height) * 100}%`,
+              }}
+              aria-label="Stars. Use the arrow keys to move between them."
+              onFocus={() => {
+                focusStar(focusIndex);
+              }}
+              onClick={(event) => {
+                focusStar(focusIndex);
+                if (paused) return;
+                const box = event.currentTarget.getBoundingClientRect();
+                parallax.current?.poke(box.x + box.width / 2, box.y + box.height / 2);
+              }}
+              onKeyDown={onStarKey}
+            />
+          </div>
         ) : null}
       </div>
       {reducedMotion ? null : (
@@ -214,22 +265,56 @@ export function Nasa({ reducedMotion }: { reducedMotion: boolean }) {
           type="button"
           className={styles.pause}
           onClick={() => {
-            setPaused((current) => !current);
+            if (!paused) settleParallax();
+            setPaused(!paused);
           }}
         >
           {paused ? 'Play' : 'Pause'}
         </button>
       )}
+      <div className={styles.frontSpace} data-layer="front-space" />
     </div>
   );
 }
 
-function StarMark({ star, index }: { star: Star; index: number }) {
+function Layer({
+  name,
+  depth,
+  svgRef,
+  children,
+}: {
+  name: string;
+  depth: Depth;
+  svgRef?: { current: SVGSVGElement | null };
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.layer} data-layer={name} data-depth={depth}>
+      <svg ref={svgRef} className={styles.svg} viewBox={VIEW} aria-hidden="true">
+        {children}
+      </svg>
+    </div>
+  );
+}
+
+function GlowDefs({ id }: { id: string }) {
+  return (
+    <defs>
+      <radialGradient id={id}>
+        <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+        <stop offset="0.25" stopColor="#d6ecff" stopOpacity="0.55" />
+        <stop offset="1" stopColor="#8cc8ff" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+  );
+}
+
+function StarMark({ star, index, glowId }: { star: Star; index: number; glowId: string }) {
   const spark = star.kind === 'spark';
   const glint = spark ? star.r * 1.8 : star.r * 4.2;
   return (
     <g transform={`translate(${star.x} ${star.y})`} data-star={star.id}>
-      <circle data-glow className={styles.glow} r={glint * 1.6} fill="url(#nasa-glow)" />
+      <circle data-glow className={styles.glow} r={glint * 1.6} fill={`url(#${glowId})`} />
       <g
         className={spark ? styles.spark : styles.dot}
         style={{
@@ -239,7 +324,7 @@ function StarMark({ star, index }: { star: Star; index: number }) {
       >
         {spark ? (
           <>
-            <circle className={styles.halo} r={glint * 1.6} fill="url(#nasa-glow)" />
+            <circle className={styles.halo} r={glint * 1.6} fill={`url(#${glowId})`} />
             <path d={sparkPath(star.r)} fill="#fff" />
           </>
         ) : (

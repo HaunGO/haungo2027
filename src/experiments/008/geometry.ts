@@ -44,30 +44,40 @@ export function smooth(t: number): number {
   return c * c * (3 - 2 * c);
 }
 
-/** An open, tapered orbit: a rounded head at the lower left and a hairline tail below. */
-export function orbitPath(): string {
-  const center = { x: 408, y: 394 };
-  const long = 232;
-  const short = 98;
-  const tilt = (50 * Math.PI) / 180;
-  const cos = Math.cos(tilt);
-  const sin = Math.sin(tilt);
+export const ORBIT_SHAPE = {
+  cx: 408,
+  cy: 394,
+  long: 232,
+  short: 98,
+  tilt: (50 * Math.PI) / 180,
+} as const;
+
+const ORBIT_STEPS = 120;
+const ORBIT_LEFT = 33;
+
+function orbitCenterline(): Point[] {
+  const center = { x: ORBIT_SHAPE.cx, y: ORBIT_SHAPE.cy };
+  const cos = Math.cos(ORBIT_SHAPE.tilt);
+  const sin = Math.sin(ORBIT_SHAPE.tilt);
   const start = (64 * Math.PI) / 180;
   const sweep = (326 * Math.PI) / 180;
-  const steps = 120;
   const points: Point[] = [];
-  for (let i = 0; i <= steps; i += 1) {
-    const a = start + (sweep * i) / steps;
-    const lx = Math.cos(a) * long;
-    const ly = Math.sin(a) * short;
+  for (let i = 0; i <= ORBIT_STEPS; i += 1) {
+    const a = start + (sweep * i) / ORBIT_STEPS;
+    const lx = Math.cos(a) * ORBIT_SHAPE.long;
+    const ly = Math.sin(a) * ORBIT_SHAPE.short;
     points.push({ x: center.x + lx * cos - ly * sin, y: center.y + lx * sin + ly * cos });
   }
-  const width = (t: number) => {
-    if (t < 0.14) return 18 - 10.5 * smooth(t / 0.14);
-    if (t > 0.8) return 7.5 - 7 * smooth((t - 0.8) / 0.2);
-    return 7.5;
-  };
-  const { left, right } = edges(points, width);
+  return points;
+}
+
+function orbitWidth(t: number): number {
+  if (t < 0.14) return 18 - 10.5 * smooth(t / 0.14);
+  if (t > 0.8) return 7.5 - 7 * smooth((t - 0.8) / 0.2);
+  return 7.5;
+}
+
+function orbitHead(points: readonly Point[]): Point[] {
   const head = points[0];
   const after = points[1];
   if (!head || !after) throw new Error('Orbit is empty');
@@ -76,7 +86,7 @@ export function orbitPath(): string {
   const length = Math.hypot(dx, dy) || 1;
   const dir = { x: dx / length, y: dy / length };
   const normal = normalAt(points, 0);
-  const radius = width(0) / 2;
+  const radius = orbitWidth(0) / 2;
   const cap: Point[] = [];
   for (let i = 1; i < 12; i += 1) {
     const a = (Math.PI * i) / 12;
@@ -84,5 +94,31 @@ export function orbitPath(): string {
     const across = -Math.cos(a) * radius;
     cap.push(offset(offset(head, dir, along), normal, across));
   }
+  return cap;
+}
+
+function orbitRibbon(points: readonly Point[], from: number, to: number, capHead: boolean): string {
+  const slice = points.slice(from, to + 1);
+  const { left, right } = edges(slice, (t) => {
+    const index = from + t * (to - from);
+    return orbitWidth(index / ORBIT_STEPS);
+  });
+  const cap = capHead ? orbitHead(points) : [];
   return outline([...left, ...[...right].reverse(), ...cap]);
+}
+
+/** An open, tapered orbit: a rounded head at the lower left and a hairline tail below. */
+export function orbitPath(): string {
+  const points = orbitCenterline();
+  return orbitRibbon(points, 0, ORBIT_STEPS, true);
+}
+
+/** The ring split into back and front. The joint covers the front ring's shadow where they meet. */
+export function orbitArcs(): { lead: string; rest: string; joint: string } {
+  const points = orbitCenterline();
+  return {
+    lead: orbitRibbon(points, 0, ORBIT_LEFT, true),
+    rest: orbitRibbon(points, ORBIT_LEFT, ORBIT_STEPS, false),
+    joint: orbitRibbon(points, ORBIT_LEFT - 3, ORBIT_LEFT + 3, false),
+  };
 }

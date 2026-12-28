@@ -12,7 +12,7 @@ export const LOCKUP_LETTERS = Array.from(
 /** One path for the whole lockup, so the overlapping letters render without seams. */
 export const LOCKUP_PATH = LOCKUP_LETTERS.map((letter) => letter.d).join(' ');
 
-const WIDTH = 540;
+const WIDTH = 500;
 export const LOCKUP_SCALE = WIDTH / GRID.width;
 const X = DISC.cx - WIDTH / 2;
 const Y = DISC.cy - (GRID.height * LOCKUP_SCALE) / 2;
