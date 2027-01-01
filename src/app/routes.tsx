@@ -104,11 +104,17 @@ export function createRoutes(registry: Registry): RouteObject[] {
           loader: async ({ params, request }): Promise<PieceData | Response> => {
             const reroll = takeReloadReroll();
             const piece = find(registry, params.slug);
-            // Refreshing a piece opens a different published one. Direct links and the
+            // Refreshing a piece returns to the entry piece while one is marked.
+            // Otherwise it opens a different published piece. Direct links and the
             // info view still open the piece they name.
             if (reroll && !isInfoPath(request, piece.slug)) {
-              const target = pickRandom(registry.published, piece.slug);
-              if (target && target.slug !== piece.slug) return replace(`/${target.slug}`);
+              const entry = registry.entry;
+              if (entry) {
+                if (piece.slug !== entry.slug) return replace(`/${entry.slug}`);
+              } else {
+                const target = pickRandom(registry.published, piece.slug);
+                if (target && target.slug !== piece.slug) return replace(`/${target.slug}`);
+              }
             }
             const module = await loaded(piece.load(), `Piece "${piece.slug}"`);
             return {

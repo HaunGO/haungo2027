@@ -39,9 +39,10 @@ export function keepPieceOnNextReload(): void {
 }
 
 /**
- * A refresh should open a different published piece, once per document. Later
- * in-app navigations keep the URL they asked for, even though the navigation
- * timing entry stays `reload` for the rest of the session.
+ * A refresh is handled once per document: it returns to the entry piece when
+ * one is marked, otherwise it opens a different published piece. Later in-app
+ * navigations keep the URL they asked for, even though the navigation timing
+ * entry stays `reload` for the rest of the session.
  */
 export function takeReloadReroll(): boolean {
   if (handled) return false;

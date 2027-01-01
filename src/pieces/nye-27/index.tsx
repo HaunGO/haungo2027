@@ -25,7 +25,13 @@ export default function Piece({ reducedMotion }: PieceProps) {
   }, [reducedMotion]);
 
   return (
-    <div ref={root} className={styles.scene} data-role="stage" data-reduced-motion={reducedMotion}>
+    <div
+      ref={root}
+      className={styles.scene}
+      data-role="stage"
+      data-reduced-motion={reducedMotion}
+      data-awaiting-start="true"
+    >
       <div className={styles['glory-wash']} aria-hidden="true"></div>
       <canvas
         data-role="fireworks"
@@ -44,7 +50,7 @@ export default function Piece({ reducedMotion }: PieceProps) {
             // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- keyboard widget
             tabIndex={0}
             role="group"
-            aria-label="2O27 sky clock. Drag the Moon, Sun or dial to move through time."
+            aria-label="2O27 sky clock. Click to start the year. Drag the Moon, Sun or dial to move through time."
           >
             <svg viewBox="0 0 240 240" role="group" aria-label="Celestial clock in the O of 2O27">
               <desc>
@@ -72,6 +78,7 @@ export default function Piece({ reducedMotion }: PieceProps) {
               </g>
               <g data-role="fixed-stars">
                 <circle className={styles.inner} cx="120" cy="120" r="105" />
+                <circle className={styles.zodiacBand} cx="120" cy="120" r="97" />
                 <circle className={styles.inner} cx="120" cy="120" r="89" />
               </g>
               <g data-role="seasons" aria-label="Four solar seasons"></g>
@@ -165,13 +172,20 @@ export default function Piece({ reducedMotion }: PieceProps) {
               </g>
             </svg>
           </div>
-          <span className={styles.digit} data-role="yearTens" aria-hidden="true">
+          <span
+            className={`${styles.digit} ${styles.tens}`}
+            data-role="yearTens"
+            aria-hidden="true"
+          >
             2
           </span>
           <span
             className={`${styles.digit} ${styles.last}`}
             data-role="yearOnes"
-            aria-hidden="true"
+            role="button"
+            tabIndex={0}
+            aria-pressed="false"
+            aria-label="7, start the year"
           >
             7
           </span>

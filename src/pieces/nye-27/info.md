@@ -9,8 +9,11 @@ React hosts an SVG instrument and a Canvas particle layer. One shared UTC clock 
 ### Notes
 
 - **Reduced motion:** honors the shell preference and OS setting; date changes are immediate, play steps one day, Christmas uses a static gold accent, and fireworks render as a static display. Live mode updates the present-time reading without accelerated motion.
-- **Keyboard / SR:** Tab to the clock, luminaries, zodiac, seasonal markers, planets and stars. Clock arrows step one day (Shift: 30 days); Enter/Space plays or pauses. Moon Enter/Space advances to the next principal phase. The dial and bodies have accessible labels.
-- **Pause:** Enter/Space on the clock stops accelerated time; dragging the Moon, Sun or dial freezes the selected date. Celebrations end automatically in under five seconds.
+- **Start:** the year opens still. Tap or click the piece, or press Enter/Space on the clock, to start the timeline. The O gives a brief gold wake, quieter than the Christmas glory. Fireworks then repeat. Replay returns to that waiting state.
+- **Touch:** phone and tablet taps start the year, pause or restart fireworks on the 7, pulse Christmas on the cross, advance the Moon, and seek signs, seasons, planets and stars. A finger near a mark selects that mark. Drag the Moon, Sun or the outer Zodiac ring to move through time. A chosen sign lights and swells.
+- **Zodiac:** the twelve tropical signs sit on a larger gold ring in the O. Hover, focus, tap, or drag the ring to light the sign under the pointer.
+- **Keyboard / SR:** Tab to the clock, the 7, luminaries, zodiac, seasonal markers, planets and stars. Clock arrows step one day (Shift: 30 days); Enter/Space starts or pauses. The 7 starts the year, then pauses or restarts the fireworks. Moon Enter/Space advances to the next principal phase. The dial, 7 and bodies have accessible labels.
+- **Pause:** Enter/Space on the clock stops accelerated time; dragging the Moon, Sun or dial freezes the selected date. Tap or click the 7, or press Enter/Space on it, to pause or restart the repeating fireworks. Christmas glory still ends automatically in under five seconds.
 - **Date range:** December 25, 2026 00:00 UTC through December 31, 2027 23:59:59.999 UTC. Fireworks follow the viewer's local civil midnight; ordinary clock coordinates remain UTC.
 - No eclipse effect or audio. Christmas is the primary symbolic celebration.
 

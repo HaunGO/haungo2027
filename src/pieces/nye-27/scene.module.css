@@ -174,9 +174,10 @@
   stroke-width: 0.75;
 }
 .dial .zodiacBand {
-  fill: var(--paper);
-  fill-opacity: 0.025;
-  stroke: none;
+  fill: none;
+  stroke: #d7bd75;
+  stroke-opacity: 0.28;
+  stroke-width: 16;
 }
 .dial .inner {
   fill: none;
@@ -196,15 +197,33 @@
 .sign path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 2.15;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.22s ease,
+    stroke-width 0.22s ease,
+    filter 0.22s ease;
 }
-.sign.active {
+.sign.active,
+.sign.sign-lit,
+.sign:hover,
+.sign:focus-visible {
   color: var(--accent);
 }
-.sign.active path {
-  stroke-width: 2.3;
+.sign.active path,
+.sign.sign-lit path,
+.sign:hover path,
+.sign:focus-visible path {
+  stroke-width: 2.7;
+  filter: drop-shadow(0 0 3px #d7bd7588);
+}
+.sign.sign-lit path,
+.sign:hover path,
+.sign:focus-visible path {
+  transform: scale(1.18);
 }
 .sacred-cross {
   fill: var(--paper);
@@ -221,6 +240,10 @@
   fill: transparent;
   pointer-events: all;
 }
+.sign-hit {
+  fill: transparent;
+  pointer-events: all;
+}
 .planet:hover .moonHalo,
 .moon-dragging .moonHalo {
   stroke-width: 1.7;
@@ -229,6 +252,29 @@
 @media (max-width: 480px) {
   .planet .moonHit {
     r: 26;
+  }
+}
+@media (pointer: coarse), (max-width: 834px) {
+  .season-hit {
+    r: 12;
+  }
+  .sign-hit {
+    x: 104;
+    y: 7;
+    width: 32;
+    height: 32;
+  }
+  .wandering-planet .planet-hit {
+    r: 12;
+  }
+  .fixed-star .planet-hit {
+    r: 11;
+  }
+  [data-role='sun'] .moonHit {
+    r: 18;
+  }
+  [data-role='christian-cross'] circle {
+    r: 24;
   }
 }
 .planet:focus-visible {
@@ -717,6 +763,7 @@
   pointer-events: auto;
   cursor: pointer;
   outline: none;
+  touch-action: manipulation;
 }
 .digit.last:focus-visible {
   outline: 1px dashed var(--accent);
@@ -742,26 +789,38 @@
   white-space: nowrap;
 }
 .year .digit {
+  position: relative;
+  z-index: 1;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: var(--year-size);
   font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 0.79;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.08em;
   flex: none;
   transform: translateY(-0.012em);
 }
 .year .digit.first {
-  margin-right: 0.015em;
+  margin-right: calc(var(--year-size) * -0.16);
+}
+.year .digit.tens {
+  margin-left: calc(var(--year-size) * -0.16);
 }
 .year .digit.last {
-  margin-left: -0.025em;
+  margin-left: calc(var(--year-size) * -0.14);
+  z-index: 3;
 }
 .year .dial {
-  width: calc(var(--year-size) * 0.74);
+  z-index: 2;
+  width: calc(var(--year-size) * 1.06);
   max-width: none;
   flex: none;
   filter: none;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow:
+    0 0 0 1px #d7bd7540,
+    0 0 28px #d7bd7524;
 }
 .year .dial:focus-visible {
   outline-offset: 6px;
@@ -796,10 +855,17 @@
     --year-size: clamp(82px, 39vw, 240px);
   }
   .year .dial {
-    width: calc(var(--year-size) * 0.79);
+    width: calc(var(--year-size) * 1.02);
   }
   .year .digit {
-    letter-spacing: -0.075em;
+    letter-spacing: -0.09em;
+  }
+  .year .digit.first,
+  .year .digit.tens {
+    margin-inline: calc(var(--year-size) * -0.15);
+  }
+  .year .digit.last {
+    margin-left: calc(var(--year-size) * -0.12);
   }
   .month {
     margin-top: 24px;
@@ -856,11 +922,27 @@
   animation: none !important;
   transition: none !important;
 }
+.scene[data-reduced-motion='true'] .sign.sign-lit path,
+.scene[data-reduced-motion='true'] .sign:hover path,
+.scene[data-reduced-motion='true'] .sign:focus-visible path {
+  transform: none;
+}
 .scene[data-reduced-motion='true'].stage-glory .digit {
   color: var(--accent);
 }
 .scene[data-reduced-motion='true'].stage-glory .sacred-cross {
   fill: var(--accent);
+}
+@media (max-height: 520px) {
+  .piece {
+    --year-size: clamp(68px, 34svh, 168px);
+  }
+  .wordmarkSlot {
+    margin-top: 0.55rem;
+  }
+  .wordmarkSlot img {
+    width: min(8.25rem, 30vw);
+  }
 }
 @container (max-width:600px) {
   .piece {
@@ -875,4 +957,87 @@
   padding-bottom: calc(var(--hg-rail-clearance) + 0.75rem);
   overflow-x: hidden;
   overflow-y: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (max-height: 520px) {
+  .scene {
+    padding-top: max(3.5rem, calc(3rem + env(safe-area-inset-top)));
+    padding-bottom: calc(var(--hg-rail-clearance) + 0.35rem);
+  }
+}
+.scene[data-awaiting-start='true'] .year,
+.scene[data-awaiting-start='true'] .wordmarkSlot {
+  cursor: pointer;
+}
+.scene[data-awaiting-start='true'] .dial .rim {
+  stroke: var(--accent);
+  animation: awaitRim 2.2s ease-in-out 3;
+}
+.scene[data-awaiting-start='true'] .wordmarkSlot img {
+  animation: awaitWordmark 2.2s ease-in-out 3;
+}
+@keyframes awaitRim {
+  0%,
+  100% {
+    stroke-opacity: 1;
+    filter: drop-shadow(0 0 6px #d7bd7588);
+  }
+  50% {
+    stroke-opacity: 0.45;
+    filter: none;
+  }
+}
+@keyframes awaitWordmark {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+.scene[data-reduced-motion='true'][data-awaiting-start='true'] .dial .rim {
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  animation: none;
+}
+.scene[data-reduced-motion='true'][data-awaiting-start='true'] .wordmarkSlot img {
+  opacity: 1;
+  animation: none;
+}
+.stage-wake .rim,
+.stage-wake .waters {
+  animation: startWakeRim 0.9s ease-out both;
+}
+.stage-wake .sacred-cross {
+  animation: startWakeCross 0.9s ease-out both;
+}
+@keyframes startWakeRim {
+  0%,
+  100% {
+    stroke: var(--paper);
+    filter: none;
+  }
+  35% {
+    stroke: #e8d7a4;
+    filter: drop-shadow(0 0 2px #d7bd7566);
+  }
+}
+@keyframes startWakeCross {
+  0%,
+  100% {
+    fill: var(--paper);
+    filter: none;
+  }
+  35% {
+    fill: #f3e2b0;
+    filter: drop-shadow(0 0 3px #d7bd7566);
+  }
+}
+.scene[data-reduced-motion='true'].stage-wake .rim,
+.scene[data-reduced-motion='true'].stage-wake .waters,
+.scene[data-reduced-motion='true'].stage-wake .sacred-cross {
+  animation: none;
 }

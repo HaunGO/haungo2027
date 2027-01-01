@@ -8,6 +8,6 @@ export const meta = {
   status: 'published',
   date: '2026-12-31',
   entry: true,
-  capabilities: { intro: false, audio: false },
+  capabilities: { intro: true, audio: false },
   controls: { fg: '#e9e7d9', bg: '#171717' },
 } satisfies PieceMeta;

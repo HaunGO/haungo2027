@@ -170,6 +170,23 @@ describe('refreshing a piece', () => {
     expect(await screen.findByRole('heading', { level: 1, name: '003 Gamma' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/gamma');
   });
+
+  it('returns to the entry piece on refresh when one is marked', async () => {
+    stubNavigation('reload');
+    const featured = makePiece({ id: '009', slug: 'nye-27', title: 'Sky', entry: true }, Calm);
+    const { router } = renderApp('/alpha', createRegistry([alpha, beta, featured]));
+    expect(await screen.findByRole('heading', { level: 1, name: '009 Sky' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/nye-27');
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  it('keeps the entry piece when that piece itself is refreshed', async () => {
+    stubNavigation('reload');
+    const featured = makePiece({ id: '009', slug: 'nye-27', title: 'Sky', entry: true }, Calm);
+    const { router } = renderApp('/nye-27', createRegistry([alpha, beta, featured]));
+    expect(await screen.findByRole('heading', { level: 1, name: '009 Sky' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/nye-27');
+  });
 });
 
 describe('piece routes', () => {

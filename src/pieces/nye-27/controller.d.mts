@@ -1,6 +1,7 @@
 export interface ClockState {
   time: number;
   mode: 'paused' | 'play' | 'live';
+  started: boolean;
 }
 
 export declare function mountSkyClock(

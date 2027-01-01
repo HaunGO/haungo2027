@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-const publishedPiece = /\/(?:00[0-8]|nye-27)$/;
-
 test.describe('entry and history', () => {
   test('replaces / with the entry piece, so Back skips it', async ({ page }) => {
     await page.goto('/gallery');
@@ -24,13 +22,19 @@ test.describe('entry and history', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Gallery' })).toBeVisible();
   });
 
-  test('opens a different published piece on refresh', async ({ page }) => {
+  test('returns to the entry piece on refresh', async ({ page }) => {
     await page.goto('/001');
     await expect(page.getByRole('heading', { level: 1, name: '001 Goo' })).toBeAttached();
     await page.reload();
-    await expect(page).not.toHaveURL(/\/001$/);
-    await expect(page).toHaveURL(publishedPiece);
-    await expect(page).not.toHaveURL(/\/001$/);
+    await expect(page).toHaveURL(/\/nye-27$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+  });
+
+  test('keeps the entry piece when that piece itself is refreshed', async ({ page }) => {
+    await page.goto('/nye-27');
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+    await page.reload();
+    await expect(page).toHaveURL(/\/nye-27$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
   });
 });

@@ -214,7 +214,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
         tabindex: '0',
         'aria-label': 'Seek ' + data[i][1],
         'data-sign': i,
-        transform: 'rotate(' + -deg + ' 120 24)',
+        transform: 'rotate(' + -deg + ' 120 23)',
       });
     on(t, 'keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -224,8 +224,10 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       }
     });
     titleFor(t, data[i][1] + ' · tropical sign');
-    t.append(svg('rect', { x: 110, y: 14, width: 20, height: 20, fill: 'transparent' }));
-    t.append(svg('path', { d: zodiacPaths[i], transform: 'translate(112 16) scale(.67)' }));
+    t.append(
+      svg('rect', { class: 'sign-hit', x: 108, y: 11, width: 24, height: 24, fill: 'transparent' }),
+    );
+    t.append(svg('path', { d: zodiacPaths[i], transform: 'translate(110.4 13.2) scale(.8)' }));
     g.append(t);
     wheel.append(g);
     marks.push(t);
@@ -286,6 +288,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     MAX = Date.UTC(2028, 0, 1) - 1,
     TIMELINE_DAYS = (MAX + 1 - START) / DAY;
   let clockMs = START,
+    started = Boolean(initialState?.started),
     mode = 'paused',
     frame = 0,
     lastTime = null,
@@ -301,11 +304,14 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
   const NEW_YEAR = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
   let previousClockMs = null,
     wallMidnightFired = false,
+    pendingMidnight = false,
     gloryTimer = 0,
     lastPulseAt = -Infinity,
     fireworkFrame = 0,
     fireworkTimer = 0,
-    lastFireworkAt = -Infinity;
+    lastFireworkAt = -Infinity,
+    fireworkLoop = false,
+    signTimer = 0;
   const rays = [];
   for (let i = 0; i < 24; i++) {
     const a = i * 15,
@@ -336,10 +342,20 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       gloryTimer = 0;
     }, 4200);
   }
+  function startWake() {
+    if (gloryTimer) cancelLater(gloryTimer);
+    stage.classList.remove(classes['stage-glory'], classes['stage-wake']);
+    void stage.offsetWidth;
+    stage.classList.add(classes['stage-wake']);
+    gloryTimer = later(() => {
+      stage.classList.remove(classes['stage-wake']);
+      gloryTimer = 0;
+    }, 900);
+  }
   // The civil New Year gets a distinct, lightweight particle celebration.
-  function fireworks() {
+  function fireworks(force = false) {
     const now = performance.now();
-    if (now - lastFireworkAt < 300) return;
+    if (!force && now - lastFireworkAt < 300) return;
     lastFireworkAt = now;
     if (fireworkFrame) caf(fireworkFrame);
     if (fireworkTimer) cancelLater(fireworkTimer);
@@ -418,7 +434,16 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     function finish() {
       fireworkFrame = 0;
       ctx.clearRect(0, 0, w, h);
+      if (fireworkLoop && !disposed && !reduce) {
+        fireworkTimer = later(() => fireworks(true), 450);
+        return;
+      }
       stage.classList.remove(classes['stage-fireworks']);
+      const ones = $('yearOnes');
+      if (ones) {
+        ones.setAttribute('aria-pressed', 'false');
+        ones.setAttribute('aria-label', '7, start fireworks');
+      }
     }
     if (reduce) {
       render(0, true);
@@ -436,6 +461,37 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     }
     fireworkFrame = raf(step);
   }
+  function stopFireworks() {
+    fireworkLoop = false;
+    if (fireworkFrame) caf(fireworkFrame);
+    if (fireworkTimer) cancelLater(fireworkTimer);
+    fireworkFrame = 0;
+    fireworkTimer = 0;
+    const canvas = $('fireworks'),
+      ctx = canvas.getContext?.('2d');
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.width = 0;
+    canvas.height = 0;
+    stage.classList.remove(classes['stage-fireworks']);
+    const ones = $('yearOnes');
+    if (ones) {
+      ones.setAttribute('aria-pressed', 'false');
+      ones.setAttribute('aria-label', '7, start fireworks');
+    }
+  }
+  function startFireworks() {
+    fireworkLoop = !reduce;
+    const ones = $('yearOnes');
+    if (ones) {
+      ones.setAttribute('aria-pressed', 'true');
+      ones.setAttribute('aria-label', '7, pause fireworks');
+    }
+    fireworks(true);
+  }
+  function toggleFireworks() {
+    if (fireworkLoop || stage.classList.contains(classes['stage-fireworks'])) stopFireworks();
+    else startFireworks();
+  }
   function checkMidnight() {
     const christmas = clockMs >= START && clockMs < START + DAY;
     const wasChristmas =
@@ -446,7 +502,8 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       previousClockMs === null && clockMs >= NEW_YEAR && clockMs - NEW_YEAR < 5000;
     if (crossing || justArrived) {
       if (mode === 'live') wallMidnightFired = true;
-      fireworks();
+      if (started) startFireworks();
+      else pendingMidnight = true;
     }
     previousClockMs = clockMs;
   }
@@ -456,30 +513,52 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       later(() => {
         if (!wallMidnightFired) {
           wallMidnightFired = true;
-          fireworks();
+          if (started) startFireworks();
+          else pendingMidnight = true;
         }
       }, delay);
     else if (delay < 0 && delay > -5000 && !wallMidnightFired) {
       wallMidnightFired = true;
-      fireworks();
+      if (started) startFireworks();
+      else pendingMidnight = true;
     }
   }
   on($('christian-cross'), 'click', (e) => {
     e.stopPropagation();
+    if (!started) {
+      startYear();
+      return;
+    }
     gloryPulse();
   });
   on($('christian-cross'), 'keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       e.stopPropagation();
+      if (!started) {
+        startYear();
+        return;
+      }
       gloryPulse();
     }
   });
-  on($('yearOnes'), 'click', fireworks);
+  on($('yearOnes'), 'click', (e) => {
+    e.stopPropagation();
+    if (!started) {
+      startYear();
+      return;
+    }
+    toggleFireworks();
+  });
   on($('yearOnes'), 'keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      fireworks();
+      e.stopPropagation();
+      if (!started) {
+        startYear();
+        return;
+      }
+      toggleFireworks();
     }
   });
   function moonShape(progress, r = 8.3) {
@@ -749,7 +828,51 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     updateControl();
     schedule();
   }
+  function setAwaiting(waiting) {
+    if (waiting) stage.dataset.awaitingStart = 'true';
+    else delete stage.dataset.awaitingStart;
+    dial.setAttribute(
+      'aria-label',
+      waiting
+        ? '2O27 sky clock. Click to start the year. Drag the Moon, Sun or dial to move through time.'
+        : '2O27 sky clock. Drag the Moon, Sun or dial to move through time.',
+    );
+    const ones = $('yearOnes');
+    if (ones && waiting) {
+      ones.setAttribute('aria-pressed', 'false');
+      ones.setAttribute('aria-label', '7, start the year');
+    }
+  }
+  function startYear() {
+    if (started) return;
+    started = true;
+    setAwaiting(false);
+    startWake();
+    pendingMidnight = false;
+    startFireworks();
+    if (reduce) {
+      if (Date.now() >= MIN && Date.now() <= MAX) goLive();
+      else {
+        draw();
+        updateControl();
+      }
+      return;
+    }
+    pause();
+    if (clockMs >= MAX) {
+      clockMs = START;
+      draw();
+    }
+    mode = 'play';
+    lastTime = null;
+    updateControl();
+    schedule();
+  }
   function toggleClock() {
+    if (!started) {
+      startYear();
+      return;
+    }
     if (reduce) {
       seekTo(clockMs >= MAX ? START : clockMs + DAY, false);
       return;
@@ -783,7 +906,19 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
   function seekSeason(i) {
     seekSolar(seasons[i].start);
   }
+  function pulseSign(i) {
+    marks.forEach((g, n) => g.classList.toggle(classes['sign-lit'], n === i));
+    if (signTimer) cancelLater(signTimer);
+    signTimer = later(
+      () => {
+        marks.forEach((g) => g.classList.remove(classes['sign-lit']));
+        signTimer = 0;
+      },
+      reduce ? 0 : 820,
+    );
+  }
   function seekZodiac(i) {
+    pulseSign(i);
     seekSolar(wrap(270 + i * 30 + 15));
   }
   function nextPrincipalPhase() {
@@ -798,13 +933,41 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       y = e.clientY - rect.top - rect.height / 2;
     return { angle: atan(y, x), radius: Math.hypot(x, y), size: rect.width };
   }
+  function coarsePointer(e) {
+    return e.pointerType === 'touch' || e.pointerType === 'pen';
+  }
+  function nearestDialControl(e, radius) {
+    let best = null,
+      bestD = radius;
+    for (const node of dial.querySelectorAll('[role="button"]')) {
+      const box = node.getBoundingClientRect();
+      if (!box.width && !box.height) continue;
+      const d = Math.hypot(
+        e.clientX - (box.left + box.width / 2),
+        e.clientY - (box.top + box.height / 2),
+      );
+      if (d <= bestD) {
+        bestD = d;
+        best = node;
+      }
+    }
+    return best;
+  }
+  function resolveDialHit(e) {
+    const direct = e.target.closest?.('[role="button"]') ?? null;
+    if (!coarsePointer(e)) return direct;
+    return nearestDialControl(e, 24) ?? direct;
+  }
   on(dial, 'pointerdown', (e) => {
-    if (e.target.closest('[data-role="christian-cross"]')) return;
-    const moonHandle = Boolean(e.target.closest('[data-role="moon"]')),
-      sunHandle = Boolean(e.target.closest('[data-role="sun"]')),
-      selectedNode = e.target.closest('[data-body]');
+    if (!started) return;
+    const hit = resolveDialHit(e);
+    const crossHandle = Boolean(hit?.closest('[data-role="christian-cross"]'));
+    if (crossHandle && !coarsePointer(e)) return;
+    const moonHandle = Boolean(hit?.closest('[data-role="moon"]')),
+      sunHandle = Boolean(hit?.closest('[data-role="sun"]')),
+      selectedNode = hit?.closest('[data-body]') ?? null;
     const pt = pointerAngle(e);
-    if (!moonHandle && !sunHandle && pt.radius < pt.size * 0.09) return;
+    if (!crossHandle && !moonHandle && !sunHandle && pt.radius < pt.size * 0.09) return;
     e.preventDefault();
     pause();
     if (moonHandle) selected = 'Moon';
@@ -817,11 +980,13 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       y: e.clientY,
       moved: false,
       pending: 0,
+      slop: coarsePointer(e) ? 14 : 3,
       body: moonHandle ? 'Moon' : 'Sun',
       moonHandle,
+      crossHandle,
       object: selectedNode?.getAttribute('data-body'),
-      sign: e.target.closest('[data-sign]')?.getAttribute('data-sign'),
-      season: e.target.closest('[data-season]')?.getAttribute('data-season'),
+      sign: hit?.closest('[data-sign]')?.getAttribute('data-sign'),
+      season: hit?.closest('[data-season]')?.getAttribute('data-season'),
     };
     stage.classList.toggle(classes['moon-dragging'], moonHandle);
     dial.setPointerCapture(e.pointerId);
@@ -833,7 +998,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     if (pt.radius < pt.size * 0.07) return;
     drag.pending += signed(pt.angle - drag.angle);
     drag.angle = pt.angle;
-    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 3) drag.moved = true;
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > drag.slop) drag.moved = true;
     if (drag.moved) {
       const delta = drag.pending,
         body = drag.body,
@@ -841,18 +1006,27 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
         target = wrap(sky[body].lon + delta);
       clockMs = clamp(solveAngle(clockMs, body, target, clockMs + (delta / rate) * DAY), MIN, MAX);
       drag.pending = 0;
+      if (pt.radius > pt.size * 0.36) {
+        const lit = signIndex(wrap(pt.angle + 360));
+        marks.forEach((g, i) => g.classList.toggle(classes['sign-lit'], i === lit));
+      }
       draw();
     }
   });
   function endDrag() {
     drag = null;
     stage.classList.remove(classes['moon-dragging']);
+    marks.forEach((g, i) => g.classList.toggle(classes['sign-lit'], i === activeSign));
   }
   on(dial, 'pointerup', (e) => {
     if (!drag || drag.id !== e.pointerId) return;
     const finished = drag;
     endDrag();
     if (finished.moved) return;
+    if (finished.crossHandle) {
+      gloryPulse();
+      return;
+    }
     if (finished.moonHandle) {
       nextPrincipalPhase();
       return;
@@ -915,21 +1089,42 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
   on(details, 'toggle', () => {
     if (details.open) draw();
   });
+  on(stage, 'click', () => {
+    if (!started) startYear();
+  });
 
-  if (initialState?.mode === 'live' || (!initialState && Date.now() >= MIN && Date.now() <= MAX))
-    goLive();
-  else {
-    clockMs = clamp(initialState?.time ?? START, MIN, MAX);
+  if (started) {
+    setAwaiting(false);
+    startFireworks();
+    if (initialState?.mode === 'live') goLive();
+    else if (initialState?.mode === 'play') {
+      clockMs = clamp(initialState.time ?? START, MIN, MAX);
+      mode = 'play';
+      lastTime = null;
+      draw();
+      updateControl();
+      schedule();
+    } else {
+      clockMs = clamp(initialState?.time ?? START, MIN, MAX);
+      draw();
+      updateControl();
+    }
+  } else {
+    const now = Date.now();
+    clockMs = clamp(initialState?.time ?? (now >= MIN && now <= MAX ? now : START), MIN, MAX);
+    setAwaiting(true);
     draw();
     updateControl();
   }
   scheduleMidnight();
 
   return {
-    getState: () => ({ time: clockMs, mode }),
+    getState: () => ({ time: clockMs, mode, started }),
     dispose() {
       if (disposed) return;
       disposed = true;
+      fireworkLoop = false;
+      if (signTimer) cancelLater(signTimer);
       abort.abort();
       if (drag && dial.hasPointerCapture(drag.id)) dial.releasePointerCapture(drag.id);
       frames.forEach((id) => window.cancelAnimationFrame(id));
@@ -945,7 +1140,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
         'measurementRows',
       ])
         $(id)?.replaceChildren();
-      for (const name of ['stage-glory', 'stage-fireworks', 'moon-dragging'])
+      for (const name of ['stage-glory', 'stage-wake', 'stage-fireworks', 'moon-dragging'])
         stage.classList.remove(classes[name]);
       $('fireworks').width = 0;
       $('fireworks').height = 0;

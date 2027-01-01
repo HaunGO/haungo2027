@@ -15,8 +15,9 @@ export function AboutPage() {
             site itself is the portfolio.
           </p>
           <p className="mt-xs text-muted">
-            Each visit or refresh opens a random piece. The controls along the bottom move between
-            pieces, replay an intro, turn sound on or open the{' '}
+            The home page and a refresh open 009 2O27 — The Sky Clock. Random still moves among
+            published pieces. The controls along the bottom move between pieces, replay an intro,
+            turn sound on or open the{' '}
             <Link to="/gallery" className="hg-inline-link">
               Gallery
             </Link>
