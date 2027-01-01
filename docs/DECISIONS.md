@@ -17,6 +17,8 @@ Record future decisions with date, context, choice, alternatives and consequence
 
 ## Vocabulary · 2026-12-31
 
+**ADR-071 · 009 is NYE 27 in the lab.** *Context:* a New Year sky-clock arrived as a staged handoff for catalogue slot 009. *Choice:* register it as lab piece `nye-27`, titled 2O27 — The Sky Clock. Keep the standalone HTML out of the site. Leave it off the Gallery and random entry until it is published. *Alternatives:* publishing it immediately; using the numeric slug `/009`. *Consequences:* Previous and Next can open `/nye-27`. Random, the Gallery and refresh do not.
+
 **ADR-070 · Site nav is the wordmark and Wut?.** *Context:* Gallery already lives in the dock, so a second Gallery in the header duplicated it, and About sat in the left cluster. *Choice:* drop Gallery from the site nav. The header is the wordmark at top-left and **Wut?** at top-right, linking `/about`. Dock Gallery remains. Sound sits to the left of Wut? when a piece has it. *Alternatives:* keep Gallery in both places; keep the About label. *Consequences:* ADR-067’s three-item left bar is superseded.
 
 **ADR-069 · Catalogue pager is withdrawn.** *Context:* ADR-068 put square pixels between the title and the dock; they cluttered the hub. *Choice:* keep the single hub of title then dock, without a pager. Previous and Next remain the catalogue walk. *Alternatives:* keep the dots; a quieter indicator. *Consequences:* ADR-068 is superseded. Keyboard order is title, Previous, Replay, Random, Next, Gallery.

@@ -112,6 +112,7 @@ test.describe('site pages', () => {
   test('the Archive lists every piece and opens the selected card', async ({ page }) => {
     await page.goto('/archive');
     await expect(page.getByRole('link', { name: '007 The Legend of HaunGo.net' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '009 lab 2O27 — The Sky Clock' })).toBeVisible();
     await page.getByRole('link', { name: '008 NASA' }).click();
     await expect(page.getByRole('heading', { level: 1, name: '008 NASA' })).toBeAttached();
     await expect(page).toHaveURL(/\/008$/);
@@ -120,8 +121,9 @@ test.describe('site pages', () => {
   test('the Lab page lists unfinished pieces', async ({ page }) => {
     await page.goto('/lab');
     await expect(page.getByRole('heading', { level: 1, name: 'Lab' })).toBeVisible();
-    await expect(page.getByText('Nothing is in the lab yet.')).toBeVisible();
+    await expect(page.getByRole('link', { name: '009 lab 2O27 — The Sky Clock' })).toBeVisible();
     await expect(page.getByRole('link', { name: '007 The Legend of HaunGo.net' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: '008 NASA' })).toHaveCount(0);
   });
 
   test('clicking a Gallery still opens that card’s piece', async ({ page }) => {

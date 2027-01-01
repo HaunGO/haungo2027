@@ -1,7 +1,7 @@
 # Roadmap — HaunGo.net
 **v1.2 · Proposed sequence, no fixed calendar**
 
-**Status (December 2026):** steps 1–3 are done. `main` is the source of truth (ADR-050). The live published catalogue is 000 Start through 008 NASA. Preview deployment waits for authorization to push. Step 4 is next.
+**Status (December 2026):** steps 1–3 are done. `main` is the source of truth (ADR-050). The live published catalogue is 000 Start through 008 NASA. 009 2O27 — The Sky Clock is in the lab. Preview deployment waits for authorization to push. Step 4 is next.
 
 1. **Plan and art direction.** Review the PRD; settle the minimal shell, visual direction, route conventions, registry contract and first piece. Sketch the styleguide and signature preloader. Agree on a small implementation slice before building.
 2. **Foundation.** Set up React/TS/Vite, linting, formatting and tests. Establish shared tokens/UI, accessible shell, routes, Gallery, About/Contact, styleguide, lazy piece loading, error handling and reusable scaffold. Verify preview deployment when repository and hosting details are provided.

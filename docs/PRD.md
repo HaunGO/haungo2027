@@ -1,6 +1,6 @@
 # HaunGo.net — One name, many pieces
 **Living PRD · v1.2 · December 2026**  
-**Status:** Foundation built; the live catalogue is 000 Start through 008 NASA. Origin stays in the tree and off the registry (ADR-030, ADR-034, ADR-046). New pieces start from the `_template` wordmark kit (ADR-047). Start’s intro speaks the name in words, gathers the letters into the wordmark, then lets the pointer spread and close them by its distance from the center (ADR-048, ADR-051). Vocabulary is locked in ADR-056, ADR-058 and ADR-059. See DECISIONS.md.
+**Status:** Foundation built; the live catalogue is 000 Start through 008 NASA. 009 2O27 — The Sky Clock is in the lab (ADR-071). Origin stays in the tree and off the registry (ADR-030, ADR-034, ADR-046). New pieces start from the `_template` wordmark kit (ADR-047). Start’s intro speaks the name in words, gathers the letters into the wordmark, then lets the pointer spread and close them by its distance from the center (ADR-048, ADR-051). Vocabulary is locked in ADR-056, ADR-058 and ADR-059. See DECISIONS.md.
 
 ## 1. Vision
 HaunGo.net is a site of personal identity through typography, art, interaction, parody and creative coding. The site itself is the portfolio.
