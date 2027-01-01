@@ -1,24 +1,24 @@
 import { data, redirect, replace, type RouteObject } from 'react-router';
-import type { Registry } from '../experiments/registry';
-import { getControlState, pickRandom } from '../experiments/selection';
-import type { Experiment } from '../experiments/types';
-import type { ArchiveData } from '../pages/ArchivePage';
+import type { Registry } from '../pieces/registry';
+import { getControlState, pickRandom } from '../pieces/selection';
+import type { Piece } from '../pieces/types';
+import type { GalleryData } from '../pages/GalleryPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { ExperimentRoute, InfoRoute, type ExperimentData, type InfoData } from './ExperimentRoute';
+import { PieceRoute, InfoRoute, type PieceData, type InfoData } from './PieceRoute';
 import { readLastSeen } from './preferences';
 import { isReloading } from './recovery';
 import { isInfoPath, takeReloadReroll } from './reload';
 import { RootLayout } from './RootLayout';
-import { ExperimentError, RootError } from './RouteErrors';
+import { PieceError, RootError } from './RouteErrors';
 
 function notFound() {
   return data(null, { status: 404, statusText: 'Not Found' });
 }
 
-function find(registry: Registry, slug: string | undefined): Experiment {
-  const experiment = slug === undefined ? undefined : registry.get(slug);
-  if (!experiment) throw notFound();
-  return experiment;
+function find(registry: Registry, slug: string | undefined): Piece {
+  const piece = slug === undefined ? undefined : registry.get(slug);
+  if (!piece) throw notFound();
+  return piece;
 }
 
 async function loaded<T>(load: Promise<T>, what: string): Promise<T> {
@@ -51,9 +51,9 @@ export function createRoutes(registry: Registry): RouteObject[] {
       children: [
         {
           path: 'archive',
-          loader: (): ArchiveData => ({ experiments: registry.published }),
+          loader: (): GalleryData => ({ pieces: registry.published }),
           lazy: async () => ({
-            Component: (await loaded(import('../pages/ArchivePage'), 'The archive')).ArchivePage,
+            Component: (await loaded(import('../pages/GalleryPage'), 'The Gallery')).GalleryPage,
           }),
         },
         {
@@ -72,7 +72,7 @@ export function createRoutes(registry: Registry): RouteObject[] {
         {
           index: true,
           loader: () => {
-            // Consume a refresh here so the world `/` chooses is not re-rolled again.
+            // Consume a refresh here so the piece `/` chooses is not re-rolled again.
             takeReloadReroll();
             const target = pickRandom(registry.published, readLastSeen());
             const to = target ? `/${target.slug}` : '/archive';
@@ -80,32 +80,32 @@ export function createRoutes(registry: Registry): RouteObject[] {
           },
         },
         {
-          id: 'experiment',
+          id: 'piece',
           path: ':slug',
-          loader: async ({ params, request }): Promise<ExperimentData | Response> => {
+          loader: async ({ params, request }): Promise<PieceData | Response> => {
             const reroll = takeReloadReroll();
-            const experiment = find(registry, params.slug);
-            // Refreshing a world opens a different published one. Direct links and the
-            // info view still open the experiment they name.
-            if (reroll && !isInfoPath(request, experiment.slug)) {
-              const target = pickRandom(registry.published, experiment.slug);
-              if (target && target.slug !== experiment.slug) return replace(`/${target.slug}`);
+            const piece = find(registry, params.slug);
+            // Refreshing a piece opens a different published one. Direct links and the
+            // info view still open the piece they name.
+            if (reroll && !isInfoPath(request, piece.slug)) {
+              const target = pickRandom(registry.published, piece.slug);
+              if (target && target.slug !== piece.slug) return replace(`/${target.slug}`);
             }
-            const module = await loaded(experiment.load(), `Experiment "${experiment.slug}"`);
+            const module = await loaded(piece.load(), `Piece "${piece.slug}"`);
             return {
-              experiment,
+              piece,
               Component: module.default,
-              controls: getControlState(registry.published, experiment, registry.all),
+              controls: getControlState(registry.published, piece, registry.all),
             };
           },
-          element: <ExperimentRoute />,
-          errorElement: <ExperimentError />,
+          element: <PieceRoute />,
+          errorElement: <PieceError />,
           children: [
             {
               path: 'info',
               loader: async ({ params }): Promise<InfoData> => {
-                const experiment = find(registry, params.slug);
-                return { experiment, html: await experiment.loadInfo() };
+                const piece = find(registry, params.slug);
+                return { piece, html: await piece.loadInfo() };
               },
               element: <InfoRoute />,
             },

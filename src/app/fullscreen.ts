@@ -18,7 +18,7 @@ export interface Fullscreen {
   readonly toggle: () => void;
 }
 
-/** Fullscreen for the whole document, so the control rail stays available inside it. */
+/** Fullscreen for the whole document, so the dock stays available inside it. */
 export function useFullscreen(): Fullscreen {
   const active = useSyncExternalStore(subscribe, isActive, () => false);
   return {

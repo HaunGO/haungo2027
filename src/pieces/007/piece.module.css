@@ -1,0 +1,102 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b1416;
+  color: #f6e7c1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.landscape {
+  position: absolute;
+  inset: -6%;
+  will-change: transform;
+}
+
+.mood,
+.moodCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mood {
+  object-fit: cover;
+  object-position: center;
+}
+
+.titleWrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: var(--hg-rail-clearance);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #05080a;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Same size and placement as the shared wordmark in the other scenes. */
+.mark {
+  position: relative;
+  margin: 0;
+  padding: 0 4vw;
+  max-width: 100%;
+  overflow: visible;
+  font-size: clamp(3.25rem, 17.5vw, 13rem);
+  line-height: 1;
+}
+
+.title {
+  display: block;
+  /* viewBox 435×183 — same aspect as the exported wordmark paths */
+  width: 4.04098em;
+  height: 1.7em;
+  overflow: visible;
+  filter: drop-shadow(0 10px 18px rgb(4 10 12 / 45%));
+}
+
+/* Placed each frame against the wordmark so the crystals stay in the open space. */
+.emblem {
+  position: absolute;
+  width: 12rem;
+  aspect-ratio: 263 / 193;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.crystal {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 18px rgb(4 10 12 / 45%));
+}
+
+@media (max-width: 600px) {
+  .mark {
+    left: -0.14em;
+    padding: 0 3vw;
+    font-size: 24vw;
+  }
+}
+
+@media (max-height: 420px) {
+  .mark {
+    font-size: clamp(2.5rem, 14vw, 8rem);
+  }
+}

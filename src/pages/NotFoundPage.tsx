@@ -11,7 +11,7 @@ export function NotFoundPage() {
           Show me something
         </Link>
         <Link to="/archive" className="hg-button">
-          Browse the archive
+          Browse the Gallery
         </Link>
       </div>
     </PageFrame>

@@ -1,0 +1,13 @@
+import type { PieceMeta } from '../types';
+
+export const meta = {
+  id: '002',
+  slug: '002',
+  title: 'Golden',
+  summary:
+    'The Georgia HAUNGO.net wordmark leans toward the pointer and turns metallic gold, with a sheen that sweeps across it.',
+  status: 'published',
+  date: '2026-12-16',
+  capabilities: { intro: true, audio: false },
+  controls: { fg: '#e9e5dd', bg: '#0c0d0f' },
+} satisfies PieceMeta;

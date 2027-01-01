@@ -4,7 +4,7 @@ import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { installChunkRecovery } from './app/recovery';
 import { createRoutes } from './app/routes';
-import { registry } from './experiments';
+import { registry } from './pieces';
 import './styles/index.css';
 
 type Router = ReturnType<typeof createBrowserRouter>;

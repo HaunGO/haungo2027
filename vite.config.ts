@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { markdown } from './plugins/markdown.ts';
 
-const experimentModule = /\/src\/experiments\/([a-z0-9-]+)\/(index\.tsx|info\.md)$/;
+const pieceModule = /\/src\/pieces\/([a-z0-9-]+)\/(index\.tsx|info\.md)$/;
 
 export default defineConfig({
   plugins: [markdown(), react(), tailwindcss()],
@@ -11,9 +11,9 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         chunkFileNames(chunk) {
-          const match = chunk.facadeModuleId?.match(experimentModule);
+          const match = chunk.facadeModuleId?.match(pieceModule);
           if (match) {
-            const kind = match[2] === 'info.md' ? 'info' : 'experiment';
+            const kind = match[2] === 'info.md' ? 'info' : 'piece';
             return `assets/${kind}-${match[1] ?? 'unknown'}-[hash].js`;
           }
           return 'assets/[name]-[hash].js';

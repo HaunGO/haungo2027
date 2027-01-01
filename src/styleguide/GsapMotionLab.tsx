@@ -123,7 +123,7 @@ export default function GsapMotionLab() {
         </button>
       </div>
 
-      <pre className="mt-m overflow-x-auto rounded-lg border border-line bg-paper p-s font-mono text-small text-muted">
+      <pre className="mt-m overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-paper p-s font-mono text-small text-muted">
         {SAMPLE}
       </pre>
     </div>

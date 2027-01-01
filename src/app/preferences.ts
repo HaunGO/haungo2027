@@ -51,7 +51,7 @@ export function useReducedMotion(): boolean {
   return useSyncExternalStore(subscribeReducedMotion, readReducedMotion, () => false);
 }
 
-/** The experiment shown most recently in this session, so `/` can avoid repeating it. */
+/** The piece shown most recently in this session, so `/` can avoid repeating it. */
 export function readLastSeen(): string | undefined {
   try {
     return sessionStorage.getItem(LAST_SEEN_KEY) ?? undefined;
@@ -64,6 +64,6 @@ export function rememberLastSeen(slug: string): void {
   try {
     sessionStorage.setItem(LAST_SEEN_KEY, slug);
   } catch {
-    // Without storage, `/` may repeat the last experiment; nothing else depends on it.
+    // Without storage, `/` may repeat the last piece; nothing else depends on it.
   }
 }

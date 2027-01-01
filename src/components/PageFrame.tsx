@@ -17,7 +17,7 @@ export interface PageFrameProps {
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `hg-nav-link ${isActive ? 'text-ink' : 'text-muted'}`;
 
-/** Layout for the pages around the exhibition: gallery, about, styleguide and not found. */
+/** Layout for the pages around the pieces: Gallery, about, styleguide and not found. */
 export function PageFrame({ title, intro, compact = false, action, children }: PageFrameProps) {
   useDocumentTitle(title);
 

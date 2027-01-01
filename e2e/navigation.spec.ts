@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-const publishedWorld = /\/00[0-6]$/;
+const publishedPiece = /\/00[0-6]$/;
 
 test.describe('entry and history', () => {
-  test('replaces / with a published world, so Back skips it', async ({ page }) => {
+  test('replaces / with a published piece, so Back skips it', async ({ page }) => {
     await page.goto('/archive');
     await page.goto('/');
-    await expect(page).toHaveURL(publishedWorld);
+    await expect(page).toHaveURL(publishedPiece);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
 
     await page.goBack();
@@ -17,14 +17,14 @@ test.describe('entry and history', () => {
   test('pushes history when / is visited from inside the site', async ({ page }) => {
     await page.goto('/archive');
     await page.getByRole('link', { name: 'HaunGo.net' }).click();
-    await expect(page).toHaveURL(publishedWorld);
+    await expect(page).toHaveURL(publishedPiece);
 
     await page.goBack();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Gallery' })).toBeVisible();
   });
 
-  test('opens a different published world on refresh', async ({ page }) => {
+  test('opens a different published piece on refresh', async ({ page }) => {
     await page.goto('/001');
     await expect(page.getByRole('heading', { level: 1, name: '001 Goo' })).toBeAttached();
     await page.reload();
@@ -48,7 +48,7 @@ test.describe('deep links', () => {
     });
   }
 
-  test('opens the info view directly and closes it to the world', async ({ page }) => {
+  test('opens the info view directly and closes it to the piece', async ({ page }) => {
     await page.goto('/001/info');
     const dialog = page.getByRole('dialog', { name: 'Goo' });
     await expect(dialog).toBeVisible();
@@ -77,13 +77,13 @@ test.describe('deep links', () => {
     test(`shows not found for ${path}`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: 'Nothing here' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Browse the archive' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Browse the Gallery' })).toBeVisible();
     });
   }
 });
 
 test.describe('site pages', () => {
-  test('the archive links each world and the styleguide', async ({ page }) => {
+  test('the Gallery links each piece and the styleguide', async ({ page }) => {
     await page.goto('/archive');
     await page.getByRole('link', { name: '001 Goo' }).click();
     await expect(page.getByRole('heading', { level: 1, name: '001 Goo' })).toBeAttached();

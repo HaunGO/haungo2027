@@ -2,16 +2,16 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, type Page } from '@playwright/test';
 
-/** Writes each experiment's archive thumbnails. Run with `npm run previews`. */
-const experimentsDir = join(import.meta.dirname, '../src/experiments');
+/** Writes each piece's Gallery thumbnails. Run with `npm run previews`. */
+const piecesDir = join(import.meta.dirname, '../src/pieces');
 
-const slugs = readdirSync(experimentsDir, { withFileTypes: true })
+const slugs = readdirSync(piecesDir, { withFileTypes: true })
   .filter(
     (entry) =>
       entry.isDirectory() &&
       !entry.name.startsWith('_') &&
       entry.name !== 'origin' &&
-      existsSync(join(experimentsDir, entry.name, 'meta.ts')),
+      existsSync(join(piecesDir, entry.name, 'meta.ts')),
   )
   .map((entry) => entry.name);
 
@@ -30,7 +30,7 @@ async function writeSmallPreview(page: Page, sourcePath: string, destPath: strin
 
 for (const slug of slugs) {
   test(`capture the ${slug} preview`, async ({ page }) => {
-    const folder = join(experimentsDir, slug);
+    const folder = join(piecesDir, slug);
     const previewPath = join(folder, 'preview.jpg');
     const smallPath = join(folder, 'preview-sm.jpg');
     const authored = existsSync(join(folder, 'preview.authored'));

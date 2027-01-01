@@ -25,7 +25,7 @@ export interface ControlRailProps {
   /** Random, Replay, Sound and Fullscreen are hidden when they do not apply. */
   sound?: Toggle | undefined;
   fullscreen?: Toggle | undefined;
-  /** The current world's rail colors. */
+  /** The current piece's dock colors. */
   colors: { fg: string; bg: string };
   forcedState?: ForcedState | undefined;
   /** Landmark name. Each rail on a page needs a distinct one. */
@@ -47,7 +47,7 @@ export function ControlRail({
   fullscreen,
   colors,
   forcedState,
-  label = 'Exhibition',
+  label = 'Controls',
 }: ControlRailProps) {
   const style = { '--rail-fg': colors.fg, '--rail-bg': colors.bg } as CSSProperties;
   const noop = () => undefined;
@@ -66,19 +66,8 @@ export function ControlRail({
         <span className="font-mono">{number}</span> <span>{title}</span>
         <Icon name="info" className="size-4" />
       </Link>
-      {/* Ordered like a music player, with Replay in the middle. */}
+      {/* Previous, Replay and Next stay together; Random sits between Next and Gallery. */}
       <ul className="hg-rail-group hg-dock">
-        {onShuffle && (
-          <li>
-            <IconButton
-              onClick={onShuffle}
-              icon="shuffle"
-              label="Random"
-              caption="Random"
-              forcedState={forcedState}
-            />
-          </li>
-        )}
         <li>
           {previousTo !== undefined ? (
             <IconButton
@@ -131,6 +120,17 @@ export function ControlRail({
             />
           )}
         </li>
+        {onShuffle && (
+          <li>
+            <IconButton
+              onClick={onShuffle}
+              icon="shuffle"
+              label="Random"
+              caption="Random"
+              forcedState={forcedState}
+            />
+          </li>
+        )}
         <li>
           <IconButton
             to={archiveTo}

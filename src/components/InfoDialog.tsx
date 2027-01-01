@@ -6,7 +6,7 @@ export interface InfoDialogProps {
   title: string;
   date: string;
   summary: string;
-  /** Trusted HTML compiled from the experiment's info.md at build time. */
+  /** Trusted HTML compiled from the piece's info.md at build time. */
   html: string;
   /** Called after the user closes the dialog with Esc, the close button or the backdrop. */
   onClose: () => void;

@@ -1,4 +1,4 @@
-import { keepExperimentOnNextReload } from './reload';
+import { keepPieceOnNextReload } from './reload';
 
 const RELOADED_AT_KEY = 'haungo:chunk-reload';
 const RELOAD_GUARD_MS = 10_000;
@@ -32,7 +32,7 @@ export function installChunkRecovery(): void {
     }
     reloading = true;
     event.preventDefault();
-    keepExperimentOnNextReload();
+    keepPieceOnNextReload();
     window.location.reload();
   });
 }

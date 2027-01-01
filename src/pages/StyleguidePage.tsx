@@ -2,14 +2,14 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, type To } from 'react-router';
 import { holdPreloader, PRELOADER_DELAY_MS, releasePreloader } from '../app/preloader';
 import { useReducedMotion } from '../app/preferences';
-import { ArchiveCard } from '../components/ArchiveCard';
+import { GalleryCard } from '../components/GalleryCard';
 import { ControlRail } from '../components/ControlRail';
 import { ErrorState } from '../components/ErrorState';
 import { Icon, ICON_NAMES } from '../components/Icon';
 import { IconButton, type ForcedState } from '../components/IconButton';
 import { InfoDialog } from '../components/InfoDialog';
 import { PageFrame } from '../components/PageFrame';
-import { registry } from '../experiments';
+import { registry } from '../pieces';
 import { hexContrast } from '../utils/contrast';
 
 const SECTIONS = [
@@ -28,6 +28,20 @@ const SECTIONS = [
 type SectionId = (typeof SECTIONS)[number]['id'];
 
 const NAME_VARIANTS = ['HaunGo', 'HAUNGO', 'HaunGO', 'haungo', 'HaunGo.net'] as const;
+
+const ICON_LABELS = {
+  previous: 'previous',
+  next: 'next',
+  shuffle: 'random',
+  replay: 'replay',
+  'sound-on': 'sound-on',
+  'sound-off': 'sound-off',
+  fullscreen: 'fullscreen',
+  'fullscreen-exit': 'fullscreen-exit',
+  archive: 'gallery',
+  info: 'info',
+  close: 'close',
+} as const;
 
 const COLOR_TOKENS = [
   { name: 'paper', role: 'Page background' },
@@ -48,7 +62,7 @@ const TYPE_STEPS = [
     token: '--text-title',
     family: 'Display, Georgia',
     className: 'font-display text-title',
-    sample: 'One name, many visual worlds',
+    sample: 'One name, many pieces',
   },
   {
     token: '--text-body',
@@ -60,7 +74,7 @@ const TYPE_STEPS = [
     token: '--text-small',
     family: 'Sans, system UI',
     className: 'text-small',
-    sample: 'Captions, metadata and the control rail',
+    sample: 'Captions, metadata and the dock',
   },
   {
     token: '--text-small',
@@ -82,7 +96,7 @@ const MOTION_TOKENS = [
 const KEYBOARD_MAP = [
   { term: 'Tab, Shift+Tab', detail: 'Move between controls, including Previous and Next' },
   { term: 'Enter, Space', detail: 'Activate a control' },
-  { term: '← →', detail: 'Previous or next world, unless focus is inside the artwork' },
+  { term: '← →', detail: 'Previous or next piece, unless focus is inside the artwork' },
   { term: 'Esc', detail: 'Close the info view and return focus to its link' },
 ] as const;
 
@@ -94,9 +108,9 @@ const GsapMotionLab = lazy(() => import('../styleguide/GsapMotionLab'));
 
 const SAMPLE_INFO = `
 <h3>Story</h3>
-<p>Each world's notes are written in Markdown beside its code and compiled at build time.</p>
+<p>Each piece's notes are written in Markdown beside its code and compiled at build time.</p>
 <h3>Technique</h3>
-<ul><li>Styles scoped to the world with CSS Modules</li><li>No runtime dependencies</li></ul>
+<ul><li>Styles scoped to the piece with CSS Modules</li><li>No runtime dependencies</li></ul>
 <h3>Credits</h3>
 <p>Designed and built by Brandon Haun.</p>`;
 
@@ -258,23 +272,23 @@ function MotionDemo() {
   );
 }
 
-interface World {
-  /** The stage behind the rail. */
+interface PieceLook {
+  /** The stage behind the dock. */
   stage: string;
   colors: { fg: string; bg: string };
 }
 
-const DARK_WORLD: World = { stage: '#0c0d0f', colors: { fg: '#e9e5dd', bg: '#1d2025' } };
-const LIGHT_WORLD: World = { stage: '#cfc8bb', colors: { fg: '#0c0d0f', bg: '#f4f1ea' } };
+const DARK_PIECE: PieceLook = { stage: '#0c0d0f', colors: { fg: '#e9e5dd', bg: '#1d2025' } };
+const LIGHT_PIECE: PieceLook = { stage: '#cfc8bb', colors: { fg: '#0c0d0f', bg: '#f4f1ea' } };
 
 function RailSpecimen({
   label,
-  world,
+  piece,
   forcedState,
   at,
 }: {
   label: string;
-  world: World;
+  piece: PieceLook;
   forcedState?: ForcedState;
   at?: 'start' | 'end';
 }) {
@@ -285,7 +299,7 @@ function RailSpecimen({
 
   return (
     <figure>
-      <div className="hg-specimen-frame" style={{ background: world.stage }}>
+      <div className="hg-specimen-frame" style={{ background: piece.stage }}>
         <ControlRail
           label={`${label} specimen`}
           number="000"
@@ -310,7 +324,7 @@ function RailSpecimen({
               setFullscreenOn((value) => !value);
             },
           }}
-          colors={world.colors}
+          colors={piece.colors}
           forcedState={forcedState}
         />
       </div>
@@ -371,7 +385,7 @@ function DialogDemo() {
           number="000"
           title="Specimen"
           date="2026-12-11"
-          summary="How a world's information view reads: inspiration, technique and credits."
+          summary="How a piece's info view reads: inspiration, technique and credits."
           html={SAMPLE_INFO}
           onClose={() => {
             setOpen(false);
@@ -386,7 +400,7 @@ export function StyleguidePage() {
   return (
     <PageFrame
       title="Styleguide"
-      intro="The shared interface of HaunGo.net, shown with the components the site actually uses. Every world is free to depart from it."
+      intro="The shared interface of HaunGo.net, shown with the components the site actually uses. Every piece is free to depart from it."
     >
       <nav aria-label="Sections" className="mt-l">
         <ol className="flex flex-wrap gap-x-s text-small">
@@ -404,8 +418,8 @@ export function StyleguidePage() {
       <Section id="identity">
         <p className="max-w-[40rem] text-muted">
           One identity, many interpretations. Every capitalization is valid and the .net is
-          optional. Each world sets its own type; the shell itself uses Georgia for display and the
-          system sans for text. The numbered worlds share the same Georgia lockup, opening with{' '}
+          optional. Each piece sets its own type; the shell itself uses Georgia for display and the
+          system sans for text. The numbered pieces share the same Georgia wordmark, opening with{' '}
           <Link to="/000" className="hg-inline-link">
             000 Start
           </Link>
@@ -427,8 +441,8 @@ export function StyleguidePage() {
         </p>
         <ColorSwatches />
         <p className="mt-m max-w-[40rem] text-small text-muted">
-          Each world also sets the colors of its control rail. The registry rejects any pair below
-          4.5:1 before the site builds.
+          Each piece also sets the colors of its dock. The registry rejects any pair below 4.5:1
+          before the site builds.
         </p>
       </Section>
 
@@ -473,7 +487,7 @@ export function StyleguidePage() {
               className="flex flex-col items-center gap-xs rounded-xl border border-line p-s"
             >
               <Icon name={name} className="text-ink" />
-              <span className="font-mono text-small text-muted">{name}</span>
+              <span className="font-mono text-small text-muted">{ICON_LABELS[name]}</span>
             </li>
           ))}
         </ul>
@@ -481,21 +495,21 @@ export function StyleguidePage() {
 
       <Section id="controls">
         <p className="max-w-[40rem] text-muted">
-          The control rail sits over every world. Previous and Next stay visible: they disable at
-          the first and last worlds, and otherwise stay in the tab order and name their destination.
-          Other controls that do not apply are hidden. The rail wraps onto two rows on narrow
-          screens. Sound and Fullscreen toggle here so you can try their pressed states.
+          The dock sits over every piece. Previous and Next stay visible: they disable at the first
+          and last pieces, and otherwise stay in the tab order and name their destination. Other
+          controls that do not apply are hidden. The dock wraps onto two rows on narrow screens.
+          Sound and Fullscreen toggle here so you can try their pressed states.
         </p>
         <div className="mt-m grid gap-m">
-          <RailSpecimen label="Rail" world={DARK_WORLD} />
-          <RailSpecimen label="Rail restyled by a light world" world={LIGHT_WORLD} />
-          <RailSpecimen label="Rail at the first world" world={DARK_WORLD} at="start" />
-          <RailSpecimen label="Rail at the last world" world={DARK_WORLD} at="end" />
+          <RailSpecimen label="Dock" piece={DARK_PIECE} />
+          <RailSpecimen label="Dock restyled by a light piece" piece={LIGHT_PIECE} />
+          <RailSpecimen label="Dock at the first piece" piece={DARK_PIECE} at="start" />
+          <RailSpecimen label="Dock at the last piece" piece={DARK_PIECE} at="end" />
           {FORCED_STATES.map((state) => (
             <RailSpecimen
               key={state}
-              label={`Rail, ${state} state`}
-              world={DARK_WORLD}
+              label={`Dock, ${state} state`}
+              piece={DARK_PIECE}
               forcedState={state}
             />
           ))}
@@ -552,21 +566,19 @@ export function StyleguidePage() {
 
         <h3 className="mt-l font-display text-[1.125rem] text-ink">Gallery cards</h3>
         <p className="mt-s max-w-[40rem] text-muted">
-          Each published world is one card: the logo, with the catalogue number and title on one
+          Each published piece is one card: the wordmark, with the catalogue number and title on one
           line below. The whole card is a single link named with the number and the title.
         </p>
         <ul className="hg-archive">
+          {registry.published[0] && <GalleryCard piece={registry.published[0]} headingLevel="h3" />}
           {registry.published[0] && (
-            <ArchiveCard experiment={registry.published[0]} headingLevel="h3" />
+            <GalleryCard piece={registry.published[0]} headingLevel="h3" forcedState="hover" />
           )}
           {registry.published[0] && (
-            <ArchiveCard experiment={registry.published[0]} headingLevel="h3" forcedState="hover" />
+            <GalleryCard piece={registry.published[0]} headingLevel="h3" forcedState="focus" />
           )}
-          {registry.published[0] && (
-            <ArchiveCard experiment={registry.published[0]} headingLevel="h3" forcedState="focus" />
-          )}
-          <ArchiveCard
-            experiment={{
+          <GalleryCard
+            piece={{
               id: '000',
               slug: '001',
               title: 'Missing preview',
@@ -594,14 +606,14 @@ export function StyleguidePage() {
         <div className="rounded-xl border border-line p-m">
           <ErrorState
             headingLevel="h3"
-            title="This world stopped unexpectedly"
-            message="Something inside this experiment failed. Restart it, or move on to another world."
+            title="This piece stopped unexpectedly"
+            message="Something inside this piece failed. Restart it, or move on to another piece."
           >
             <button type="button" className="hg-button" onClick={noop}>
               Restart
             </button>
             <button type="button" className="hg-button" onClick={noop}>
-              Browse the archive
+              Browse the Gallery
             </button>
           </ErrorState>
         </div>
@@ -615,15 +627,15 @@ export function StyleguidePage() {
         <ul className="mt-m grid max-w-[44rem] list-disc gap-xs ps-m text-muted">
           <li>
             Every page starts with a skip link to the main content. Every focusable element shows a
-            two-tone ring, white outside and black inside, so it stays visible over any world.
+            two-tone ring, white outside and black inside, so it stays visible over any piece.
           </li>
           <li>Controls are at least 44 by 44 pixels, above the 24 pixel minimum in WCAG 2.2.</li>
           <li>
-            Moving between worlds from the rail keeps focus on the rail and announces the new
-            world&rsquo;s name; other page changes move focus to the new heading.
+            Moving between pieces from the dock keeps focus on the dock and announces the new
+            piece&rsquo;s name; other page changes move focus to the new heading.
           </li>
           <li>
-            The site follows your device&rsquo;s reduced-motion setting, and every world receives it
+            The site follows your device&rsquo;s reduced-motion setting, and every piece receives it
             as a prop.
           </li>
           <li>Sound is off by default and remembered only for the current visit.</li>

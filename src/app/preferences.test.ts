@@ -50,7 +50,7 @@ describe('reduced motion preference', () => {
   });
 });
 
-describe('last seen experiment', () => {
+describe('last seen piece', () => {
   it('is remembered for the session', () => {
     expect(readLastSeen()).toBeUndefined();
     rememberLastSeen('origin');

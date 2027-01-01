@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { expectFocusRing, pressTab } from './helpers';
 
-test('reaches the rail, the info view and the archive by keyboard, with visible focus', async ({
+test('reaches the dock, the info view and the Gallery by keyboard, with visible focus', async ({
   page,
   browserName,
 }) => {
-  await page.goto('/001');
+  await page.goto('/000');
   const skip = page.getByRole('link', { name: 'Skip to content' });
-  const rail = page.getByRole('navigation', { name: 'Exhibition' });
-  const caption = rail.getByRole('link', { name: '001 Goo, info' });
+  const rail = page.getByRole('navigation', { name: 'Controls' });
+  const caption = rail.getByRole('link', { name: '000 Start, info' });
   await expect(caption).toBeVisible();
 
   await pressTab(page, browserName);
@@ -20,28 +20,28 @@ test('reaches the rail, the info view and the archive by keyboard, with visible 
   await expectFocusRing(caption);
 
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Goo' });
+  const dialog = page.getByRole('dialog', { name: 'Start' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await expect(page).toHaveURL(/\/001$/);
+  await expect(page).toHaveURL(/\/000$/);
   await expect(caption).toBeFocused();
 
   await expect(rail.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  await pressTab(page, browserName);
+  await expect(rail.getByRole('button', { name: 'Replay' })).toBeFocused();
+
+  const next = rail.getByRole('link', { name: 'Next: 001 Goo' });
+  await pressTab(page, browserName);
+  await expect(next).toBeFocused();
+  await expectFocusRing(next);
+
   const random = rail.getByRole('button', { name: 'Random' });
   await pressTab(page, browserName);
   await expect(random).toBeFocused();
   await expectFocusRing(random);
-
-  await pressTab(page, browserName);
-  await expect(rail.getByRole('button', { name: 'Replay' })).toBeFocused();
-
-  const next = rail.getByRole('link', { name: 'Next: 002 Golden' });
-  await pressTab(page, browserName);
-  await expect(next).toBeFocused();
-  await expectFocusRing(next);
 
   const archive = rail.getByRole('link', { name: 'Gallery' });
   for (let step = 0; step < 8; step += 1) {

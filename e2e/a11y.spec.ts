@@ -8,6 +8,11 @@ for (const path of ['/001', '/001/info', '/archive', '/about', '/styleguide', '/
   test(`${path} has no WCAG 2.2 AA violations`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('h1').first()).toBeAttached();
+    if (path === '/styleguide') {
+      const tile = page.locator('button.absolute', { hasText: 'drag' });
+      await expect(tile).toBeVisible();
+      await expect.poll(() => tile.evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
+    }
     await expectPreloaderGone(page);
     // Let entrances finish so contrast is measured on settled colors.
     await page.evaluate(() =>

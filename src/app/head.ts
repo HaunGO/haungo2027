@@ -8,7 +8,7 @@ export function useDocumentTitle(title: string): void {
   }, [title]);
 }
 
-/** Tints the browser UI to match the current world. */
+/** Tints the browser UI to match the current piece. */
 export function useThemeColor(color: string): void {
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');

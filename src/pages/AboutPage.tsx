@@ -3,10 +3,7 @@ import { PageFrame } from '../components/PageFrame';
 
 export function AboutPage() {
   return (
-    <PageFrame
-      title="About"
-      intro="HaunGo.net is an evolving exhibition of identity: one name, many visual worlds."
-    >
+    <PageFrame title="About" intro="HaunGo.net: one name, many pieces.">
       <div className="mt-l grid max-w-[40rem] gap-l">
         <section aria-labelledby="about-project">
           <h2 id="about-project" className="font-display text-title text-ink">
@@ -15,13 +12,13 @@ export function AboutPage() {
           <p className="mt-xs text-muted">
             Every piece in the collection reinterprets the same name through typography, art,
             interaction, parody or code. Some move, some make sound, some sit perfectly still. The
-            site itself is the portfolio piece.
+            site itself is the portfolio.
           </p>
           <p className="mt-xs text-muted">
-            Each visit or refresh opens a random world. The controls along the bottom move between
-            worlds, replay an intro, turn sound on, go fullscreen or open the{' '}
+            Each visit or refresh opens a random piece. The controls along the bottom move between
+            pieces, replay an intro, turn sound on, go fullscreen or open the{' '}
             <Link to="/archive" className="hg-inline-link">
-              archive
+              Gallery
             </Link>
             . Sound stays off until you turn it on.
           </p>

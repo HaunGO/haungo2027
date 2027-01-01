@@ -3,7 +3,7 @@ import { ErrorState } from '../components/ErrorState';
 
 interface StageBoundaryProps {
   children: ReactNode;
-  /** Remounts the experiment; the parent changes this boundary's key. */
+  /** Remounts the piece; the parent changes this boundary's key. */
   onRestart: () => void;
 }
 
@@ -11,7 +11,7 @@ interface StageBoundaryState {
   failed: boolean;
 }
 
-/** Contains an experiment crash to the stage, so the control rail stays usable. */
+/** Contains a piece crash to the stage, so the dock stays usable. */
 export class StageBoundary extends Component<StageBoundaryProps, StageBoundaryState> {
   override state: StageBoundaryState = { failed: false };
 
@@ -24,8 +24,8 @@ export class StageBoundary extends Component<StageBoundaryProps, StageBoundarySt
     return (
       <div role="alert" className="grid h-full place-items-center bg-paper p-m">
         <ErrorState
-          title="This world stopped unexpectedly"
-          message="Something inside the experiment failed. Restart it, or move on with the controls below."
+          title="This piece stopped unexpectedly"
+          message="Something inside the piece failed. Restart it, or move on with the controls below."
         >
           <button type="button" className="hg-button" onClick={this.props.onRestart}>
             Restart

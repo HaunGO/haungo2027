@@ -4,16 +4,16 @@ import { StrictMode, useEffect } from 'react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRegistry, type Registry } from '../experiments/registry';
-import type { ExperimentModule, ExperimentProps } from '../experiments/types';
-import { makeExperiment } from '../test/fixtures';
+import { createRegistry, type Registry } from '../pieces/registry';
+import type { PieceModule, PieceProps } from '../pieces/types';
+import { makePiece } from '../test/fixtures';
 import { resetDocumentLoad } from './reload';
 import { createRoutes } from './routes';
 
 const lifecycle = { mounts: 0, unmounts: 0, activeLoops: 0 };
 
-/** Runs an animation-frame loop, the kind of resource every experiment must release. */
-function Looping({ reducedMotion }: ExperimentProps) {
+/** Runs an animation-frame loop, the kind of resource every piece must release. */
+function Looping({ reducedMotion }: PieceProps) {
   useEffect(() => {
     lifecycle.mounts += 1;
     lifecycle.activeLoops += 1;
@@ -26,17 +26,17 @@ function Looping({ reducedMotion }: ExperimentProps) {
       lifecycle.unmounts += 1;
     };
   }, []);
-  return <p>Looping world{reducedMotion ? ', still' : ''}</p>;
+  return <p>Looping piece{reducedMotion ? ', still' : ''}</p>;
 }
 
-function Calm({ soundOn }: ExperimentProps) {
-  return <p>Calm world, sound {soundOn ? 'on' : 'off'}</p>;
+function Calm({ soundOn }: PieceProps) {
+  return <p>Calm piece, sound {soundOn ? 'on' : 'off'}</p>;
 }
 
 let fragileBroken = false;
 function Fragile() {
-  if (fragileBroken) throw new Error('Fragile world broke');
-  return <p>Fragile world</p>;
+  if (fragileBroken) throw new Error('Fragile piece broke');
+  return <p>Fragile piece</p>;
 }
 
 function deferred<T>() {
@@ -47,27 +47,27 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-const alpha = makeExperiment(
+const alpha = makePiece(
   { id: '001', slug: 'alpha', title: 'Alpha', capabilities: { intro: true, audio: false } },
   Looping,
 );
-const beta = makeExperiment(
+const beta = makePiece(
   { id: '002', slug: 'beta', title: 'Beta', capabilities: { intro: false, audio: true } },
   Calm,
 );
-const gamma = makeExperiment({ id: '003', slug: 'gamma', title: 'Gamma' }, Calm);
-const draft = makeExperiment({ id: '000', slug: 'draft', title: 'Draft', status: 'lab' }, Calm);
-const fragile = makeExperiment({ id: '090', slug: 'fragile', status: 'lab' }, Fragile);
-const missing = makeExperiment({
+const gamma = makePiece({ id: '003', slug: 'gamma', title: 'Gamma' }, Calm);
+const draft = makePiece({ id: '000', slug: 'draft', title: 'Draft', status: 'lab' }, Calm);
+const fragile = makePiece({ id: '090', slug: 'fragile', status: 'lab' }, Fragile);
+const missing = makePiece({
   id: '091',
   slug: 'missing',
   status: 'lab',
   load: () => Promise.reject(new Error('chunk failed')),
 });
 
-const exhibition = createRegistry([alpha, beta, gamma, draft, fragile, missing]);
+const catalogue = createRegistry([alpha, beta, gamma, draft, fragile, missing]);
 
-function renderApp(path: string, registry: Registry = exhibition) {
+function renderApp(path: string, registry: Registry = catalogue) {
   const router = createMemoryRouter(createRoutes(registry), { initialEntries: [path] });
   const user = userEvent.setup();
   // Same StrictMode as main.tsx. It re-runs effects on mount, which is what dismissed the
@@ -81,7 +81,7 @@ function renderApp(path: string, registry: Registry = exhibition) {
 }
 
 function rail() {
-  return screen.getByRole('navigation', { name: 'Exhibition' });
+  return screen.getByRole('navigation', { name: 'Controls' });
 }
 
 function stubNavigation(type: string) {
@@ -98,7 +98,7 @@ beforeEach(() => {
 });
 
 describe('entering at /', () => {
-  it('replaces / with a random published experiment, so Back never returns to it', async () => {
+  it('replaces / with a random published piece, so Back never returns to it', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { router } = renderApp('/');
     expect(await screen.findByRole('heading', { level: 1, name: '001 Alpha' })).toBeInTheDocument();
@@ -106,7 +106,7 @@ describe('entering at /', () => {
     expect(router.state.historyAction).toBe('REPLACE');
   });
 
-  it('skips the experiment seen last', async () => {
+  it('skips the piece seen last', async () => {
     sessionStorage.setItem('haungo:last-seen', 'alpha');
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { router } = renderApp('/');
@@ -114,7 +114,7 @@ describe('entering at /', () => {
     expect(router.state.location.pathname).toBe('/beta');
   });
 
-  it('falls back to the archive when nothing is published', async () => {
+  it('falls back to the Gallery when nothing is published', async () => {
     const { router } = renderApp('/', createRegistry([draft]));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/archive');
@@ -124,15 +124,15 @@ describe('entering at /', () => {
   it('pushes history for later visits to /', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const { router } = renderApp('/beta');
-    await screen.findByText('Calm world, sound off');
+    await screen.findByText('Calm piece, sound off');
     await act(() => router.navigate('/'));
     expect(router.state.location.pathname).toBe('/gamma');
     expect(router.state.historyAction).toBe('PUSH');
   });
 });
 
-describe('refreshing a world', () => {
-  it('opens a different published experiment', async () => {
+describe('refreshing a piece', () => {
+  it('opens a different published piece', async () => {
     stubNavigation('reload');
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { router } = renderApp('/alpha');
@@ -147,7 +147,7 @@ describe('refreshing a world', () => {
     expect(await screen.findByRole('heading', { level: 1, name: '002 Beta' })).toBeInTheDocument();
   });
 
-  it('keeps the info view of the current world', async () => {
+  it('keeps the info view of the current piece', async () => {
     stubNavigation('reload');
     const { router } = renderApp('/beta/info');
     expect(await screen.findByRole('dialog', { name: 'Beta' })).toBeInTheDocument();
@@ -165,14 +165,14 @@ describe('refreshing a world', () => {
   });
 });
 
-describe('experiment routes', () => {
+describe('piece routes', () => {
   it('renders deep links with the title in the heading and the document title', async () => {
     renderApp('/beta');
     expect(await screen.findByRole('heading', { level: 1, name: '002 Beta' })).toBeInTheDocument();
     expect(document.title).toBe('002 Beta · HaunGo.net');
   });
 
-  it('renders lab experiments by URL, kept out of search results', async () => {
+  it('renders lab pieces by URL, kept out of search results', async () => {
     const robots = () => document.head.querySelector('meta[name="robots"]');
     const { router } = renderApp('/draft');
     expect(await screen.findByRole('heading', { level: 1, name: '000 Draft' })).toBeInTheDocument();
@@ -190,23 +190,30 @@ describe('experiment routes', () => {
     expect(screen.getByRole('link', { name: 'Show me something' })).toHaveAttribute('href', '/');
   });
 
-  it('offers retry and the archive when an experiment fails to load', async () => {
+  it('offers retry and the Gallery when a piece fails to load', async () => {
     renderApp('/missing');
-    expect(
-      await screen.findByRole('heading', { name: 'This experiment didn’t arrive' }),
-    ).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'This piece didn’t arrive' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Browse the archive' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Browse the Gallery' })).toHaveAttribute(
       'href',
       '/archive',
     );
   });
 });
 
-describe('control rail', () => {
+describe('dock', () => {
+  it('orders the dock as Previous, Replay, Next, Random, Gallery', async () => {
+    renderApp('/alpha');
+    await screen.findByText('Looping piece');
+    const captions = [...rail().querySelectorAll('.hg-dock .hg-dock-button__caption')].map(
+      (node) => node.textContent,
+    );
+    expect(captions).toEqual(['Previous', 'Replay', 'Next', 'Random', 'Gallery']);
+  });
+
   it('links Previous and Next through the catalogue by number', async () => {
     renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     expect(within(rail()).getByRole('link', { name: 'Previous: 000 Draft' })).toHaveAttribute(
       'href',
       '/draft',
@@ -219,7 +226,7 @@ describe('control rail', () => {
 
   it('shows only the controls that apply', async () => {
     renderApp('/alpha', createRegistry([alpha]));
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     const controls = within(rail());
     expect(controls.getByRole('button', { name: 'Previous' })).toBeDisabled();
     expect(controls.getByRole('button', { name: 'Next' })).toBeDisabled();
@@ -233,9 +240,9 @@ describe('control rail', () => {
     );
   });
 
-  it('steps from a laboratory piece to the next catalogue number', async () => {
+  it('steps from a lab piece to the next catalogue number', async () => {
     renderApp('/draft');
-    await screen.findByText('Calm world, sound off');
+    await screen.findByText('Calm piece, sound off');
     expect(within(rail()).getByRole('button', { name: 'Previous' })).toBeDisabled();
     expect(within(rail()).getByRole('link', { name: 'Next: 001 Alpha' })).toHaveAttribute(
       'href',
@@ -244,9 +251,9 @@ describe('control rail', () => {
     expect(within(rail()).getByRole('button', { name: 'Random' })).toBeVisible();
   });
 
-  it('keeps Next visible and disabled on the last world', async () => {
+  it('keeps Next visible and disabled on the last piece', async () => {
     renderApp('/gamma', createRegistry([draft, alpha, beta, gamma]));
-    await screen.findByText('Calm world, sound off');
+    await screen.findByText('Calm piece, sound off');
     expect(within(rail()).getByRole('link', { name: 'Previous: 002 Beta' })).toHaveAttribute(
       'href',
       '/beta',
@@ -254,29 +261,29 @@ describe('control rail', () => {
     expect(within(rail()).getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 
-  it('shuffles to another published experiment', async () => {
+  it('shuffles to another published piece', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { router, user } = renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     await user.click(within(rail()).getByRole('button', { name: 'Random' }));
     await screen.findByRole('heading', { level: 1, name: '002 Beta' });
     expect(router.state.location.pathname).toBe('/beta');
   });
 
-  it('toggles sound for the session and passes it to the experiment', async () => {
+  it('toggles sound for the session and passes it to the piece', async () => {
     const { user } = renderApp('/beta');
     const sound = await within(
-      await screen.findByRole('navigation', { name: 'Exhibition' }),
+      await screen.findByRole('navigation', { name: 'Controls' }),
     ).findByRole('button', { name: 'Sound' });
     expect(sound).toHaveAttribute('aria-pressed', 'false');
     await user.click(sound);
     expect(sound).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Calm world, sound on')).toBeInTheDocument();
+    expect(screen.getByText('Calm piece, sound on')).toBeInTheDocument();
   });
 
-  it('keeps focus on the control used and announces the new experiment', async () => {
+  it('keeps focus on the control used and announces the new piece', async () => {
     const { user } = renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     const next = within(rail()).getByRole('link', { name: 'Next: 002 Beta' });
     await user.click(next);
     await screen.findByRole('heading', { level: 1, name: '002 Beta' });
@@ -289,7 +296,7 @@ describe('control rail', () => {
 
   it('moves focus to the heading after navigating from outside the rail', async () => {
     const { router } = renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     await act(() => router.navigate('/beta'));
     expect(screen.getByRole('heading', { level: 1, name: '002 Beta' })).toHaveFocus();
   });
@@ -298,7 +305,7 @@ describe('control rail', () => {
 describe('keyboard', () => {
   it('steps with the arrow keys when focus is outside the stage', async () => {
     const { router, user } = renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     await user.keyboard('{ArrowRight}');
     await screen.findByRole('heading', { level: 1, name: '002 Beta' });
     await user.keyboard('{ArrowLeft}');
@@ -306,20 +313,20 @@ describe('keyboard', () => {
     expect(router.state.location.pathname).toBe('/alpha');
   });
 
-  it('leaves the arrow keys to the experiment while focus is inside the stage', async () => {
+  it('leaves the arrow keys to the piece while focus is inside the stage', async () => {
     const { router, user } = renderApp('/alpha');
-    const world = await screen.findByText('Looping world');
-    world.tabIndex = 0;
-    world.focus();
+    const piece = await screen.findByText('Looping piece');
+    piece.tabIndex = 0;
+    piece.focus();
     await user.keyboard('{ArrowRight}');
     expect(router.state.location.pathname).toBe('/alpha');
   });
 });
 
-describe('experiment lifecycle', () => {
-  it('remounts the experiment on Replay and releases the old instance', async () => {
+describe('piece lifecycle', () => {
+  it('remounts the piece on Replay and releases the old instance', async () => {
     const { user } = renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     // StrictMode runs the effect twice on mount, so the first instance is already released.
     expect(lifecycle).toEqual({ mounts: 2, unmounts: 1, activeLoops: 1 });
 
@@ -330,20 +337,20 @@ describe('experiment lifecycle', () => {
 
   it('releases every loop when leaving', async () => {
     const { user } = renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     await user.click(within(rail()).getByRole('link', { name: 'Next: 002 Beta' }));
-    await screen.findByText('Calm world, sound off');
+    await screen.findByText('Calm piece, sound off');
     expect(lifecycle.activeLoops).toBe(0);
   });
 
-  it('keeps showing the current world until the next one is ready', async () => {
-    const slow = deferred<ExperimentModule>();
+  it('keeps showing the current piece until the next one is ready', async () => {
+    const slow = deferred<PieceModule>();
     const registry = createRegistry([
       beta,
-      makeExperiment({ id: '004', slug: 'slow', load: () => slow.promise }),
+      makePiece({ id: '004', slug: 'slow', load: () => slow.promise }),
     ]);
     const { router } = renderApp('/beta', registry);
-    await screen.findByText('Calm world, sound off');
+    await screen.findByText('Calm piece, sound off');
 
     void router.navigate('/slow');
     await waitFor(() => {
@@ -352,32 +359,32 @@ describe('experiment lifecycle', () => {
     expect(screen.getByRole('heading', { level: 1, name: '002 Beta' })).toBeInTheDocument();
 
     await act(async () => {
-      slow.resolve({ default: () => <p>Slow world</p> });
+      slow.resolve({ default: () => <p>Slow piece</p> });
       await slow.promise;
     });
-    expect(await screen.findByText('Slow world')).toBeInTheDocument();
+    expect(await screen.findByText('Slow piece')).toBeInTheDocument();
   });
 
   it('ignores a stale load when a newer navigation wins', async () => {
-    const slow = deferred<ExperimentModule>();
+    const slow = deferred<PieceModule>();
     const registry = createRegistry([
       alpha,
       beta,
-      makeExperiment({ id: '004', slug: 'slow', load: () => slow.promise }),
+      makePiece({ id: '004', slug: 'slow', load: () => slow.promise }),
     ]);
     const { router } = renderApp('/alpha', registry);
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
 
     void router.navigate('/slow');
     await act(() => router.navigate('/beta'));
     await act(async () => {
-      slow.resolve({ default: () => <p>Slow world</p> });
+      slow.resolve({ default: () => <p>Slow piece</p> });
       await slow.promise;
     });
 
     expect(router.state.location.pathname).toBe('/beta');
-    expect(screen.getByText('Calm world, sound off')).toBeInTheDocument();
-    expect(screen.queryByText('Slow world')).not.toBeInTheDocument();
+    expect(screen.getByText('Calm piece, sound off')).toBeInTheDocument();
+    expect(screen.queryByText('Slow piece')).not.toBeInTheDocument();
   });
 
   it('contains a crash to the stage and keeps the rail usable', async () => {
@@ -385,16 +392,16 @@ describe('experiment lifecycle', () => {
     fragileBroken = true;
     const { user } = renderApp('/fragile');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This world stopped unexpectedly');
+    expect(await screen.findByRole('alert')).toHaveTextContent('This piece stopped unexpectedly');
     expect(within(rail()).getByRole('link', { name: 'Gallery' })).toBeVisible();
 
     fragileBroken = false;
     await user.click(screen.getByRole('button', { name: 'Restart' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByText('Fragile world')).toBeInTheDocument();
+    expect(screen.getByText('Fragile piece')).toBeInTheDocument();
   });
 
-  it('passes reduced motion to the experiment', async () => {
+  it('passes reduced motion to the piece', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query === '(prefers-reduced-motion: reduce)',
       media: query,
@@ -402,14 +409,14 @@ describe('experiment lifecycle', () => {
       removeEventListener: () => undefined,
     }));
     renderApp('/alpha');
-    expect(await screen.findByText('Looping world, still')).toBeInTheDocument();
+    expect(await screen.findByText('Looping piece, still')).toBeInTheDocument();
   });
 });
 
 describe('info dialog', () => {
   it('opens from the caption, moves focus inside, and returns it after Esc', async () => {
     const { router, user } = renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     const caption = within(rail()).getByRole('link', { name: '001 Alpha, info' });
 
     await user.click(caption);
@@ -426,15 +433,15 @@ describe('info dialog', () => {
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(within(rail()).getByRole('link', { name: '001 Alpha, info' })).toHaveFocus();
-    // The dialog closes over the running world. The second mount is StrictMode's.
+    // The dialog closes over the running piece. The second mount is StrictMode's.
     expect(lifecycle.mounts).toBe(2);
   });
 
-  it('opens from a deep link and closes to the experiment', async () => {
+  it('opens from a deep link and closes to the piece', async () => {
     const { router, user } = renderApp('/beta/info');
     const dialog = await screen.findByRole('dialog', { name: 'Beta' });
     expect(router.state.location.pathname).toBe('/beta/info');
-    expect(screen.getByText('Calm world, sound off')).toBeInTheDocument();
+    expect(screen.getByText('Calm piece, sound off')).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: 'Close' }));
 
@@ -446,7 +453,7 @@ describe('info dialog', () => {
 
   it('closes when Back leaves the info route', async () => {
     const { router, user } = renderApp('/alpha');
-    await screen.findByText('Looping world');
+    await screen.findByText('Looping piece');
     await user.click(within(rail()).getByRole('link', { name: '001 Alpha, info' }));
     await screen.findByRole('dialog');
 
@@ -458,7 +465,7 @@ describe('info dialog', () => {
 });
 
 describe('site pages', () => {
-  it('lists published experiments in the archive, each linking to its world', async () => {
+  it('lists published pieces in the Gallery, each linking to its piece', async () => {
     const { router, user } = renderApp('/archive');
     expect(await screen.findByRole('heading', { level: 1, name: 'Gallery' })).toBeInTheDocument();
     expect(document.title).toBe('Gallery · HaunGo.net');
@@ -473,7 +480,7 @@ describe('site pages', () => {
     expect(router.state.location.pathname).toBe('/beta');
   });
 
-  it('shows an empty archive when nothing is published', async () => {
+  it('shows an empty Gallery when nothing is published', async () => {
     renderApp('/archive', createRegistry([draft]));
     expect(await screen.findByText(/Nothing is published yet/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
@@ -493,23 +500,23 @@ describe('site pages', () => {
     expect(router.state.location.pathname).toBe('/styleguide');
   });
 
-  it('shows the real rail in every state, each specimen with its own landmark name', async () => {
+  it('shows the real dock in every state, each specimen with its own landmark name', async () => {
     const { user } = renderApp('/styleguide');
     await screen.findByRole('heading', { level: 1, name: 'Styleguide' });
-    expect(screen.queryByRole('navigation', { name: 'Exhibition' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Controls' })).not.toBeInTheDocument();
     const specimens = screen.getAllByRole('navigation', { name: /specimen$/ });
     expect(specimens.map((nav) => nav.getAttribute('aria-label'))).toEqual([
-      'Rail specimen',
-      'Rail restyled by a light world specimen',
-      'Rail at the first world specimen',
-      'Rail at the last world specimen',
-      'Rail, hover state specimen',
-      'Rail, focus state specimen',
-      'Rail, active state specimen',
+      'Dock specimen',
+      'Dock restyled by a light piece specimen',
+      'Dock at the first piece specimen',
+      'Dock at the last piece specimen',
+      'Dock, hover state specimen',
+      'Dock, focus state specimen',
+      'Dock, active state specimen',
     ]);
 
     const [first] = specimens;
-    if (!first) throw new Error('No rail specimen');
+    if (!first) throw new Error('No dock specimen');
     const sound = within(first).getByRole('button', { name: 'Sound' });
     expect(sound).toHaveAttribute('aria-pressed', 'false');
     await user.click(sound);

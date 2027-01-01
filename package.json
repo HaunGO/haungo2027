@@ -2,7 +2,7 @@
   "name": "haungo-net",
   "private": true,
   "version": "0.1.0",
-  "description": "HaunGo.net: an evolving exhibition of identity.",
+  "description": "HaunGo.net: one name, many pieces.",
   "type": "module",
   "engines": {
     "node": "24.x"

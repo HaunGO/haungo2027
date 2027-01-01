@@ -22,7 +22,7 @@ test('a fast load never shows the preloader', async ({ page }) => {
   expect(record.states).toEqual(['boot', 'idle']);
 });
 
-test('a slow first load shows the preloader, then fades it out over the world', async ({
+test('a slow first load shows the preloader, then fades it out over the piece', async ({
   page,
 }) => {
   await page.route(MELT_CHUNK, async (route) => {
@@ -38,7 +38,7 @@ test('a slow first load shows the preloader, then fades it out over the world', 
   expect(record.states).toEqual(['boot', 'idle']);
 });
 
-test('a slow navigation keeps the current page until the next world is ready', async ({ page }) => {
+test('a slow navigation keeps the current page until the next piece is ready', async ({ page }) => {
   await page.goto('/archive');
   await expect(page.getByRole('heading', { level: 1, name: 'Gallery' })).toBeVisible();
   await page.route(MELT_CHUNK, async (route) => {
@@ -66,10 +66,10 @@ test('a failed chunk reloads once, then offers a retry that recovers', async ({ 
 
   await page.goto('/001');
 
-  await expect(page.getByRole('heading', { name: 'This experiment didn’t arrive' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'This piece didn’t arrive' })).toBeVisible();
   await expect.poll(() => loads).toBe(2);
   await expectPreloaderGone(page);
-  await expect(page.getByRole('link', { name: 'Browse the archive' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Browse the Gallery' })).toBeVisible();
 
   await page.unroute(MELT_CHUNK);
   await page.getByRole('button', { name: 'Retry' }).click();

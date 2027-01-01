@@ -1,4 +1,4 @@
-const KEEP_KEY = 'haungo:keep-experiment';
+const KEEP_KEY = 'haungo:keep-piece';
 
 let handled = false;
 
@@ -16,7 +16,7 @@ export function isDocumentReload(): boolean {
   return navigationType() === 'reload';
 }
 
-function consumeKeepExperiment(): boolean {
+function consumeKeepPiece(): boolean {
   try {
     const keep = sessionStorage.getItem(KEEP_KEY) === '1';
     if (keep) sessionStorage.removeItem(KEEP_KEY);
@@ -27,26 +27,26 @@ function consumeKeepExperiment(): boolean {
 }
 
 /**
- * Retry and chunk recovery reload the current world on purpose. The next document
- * load should keep that experiment instead of treating the reload as a new visit.
+ * Retry and chunk recovery reload the current piece on purpose. The next document
+ * load should keep that piece instead of treating the reload as a new visit.
  */
-export function keepExperimentOnNextReload(): void {
+export function keepPieceOnNextReload(): void {
   try {
     sessionStorage.setItem(KEEP_KEY, '1');
   } catch {
-    // Without storage, a recovery reload may open a different published world.
+    // Without storage, a recovery reload may open a different published piece.
   }
 }
 
 /**
- * A refresh should open a different published world, once per document. Later
+ * A refresh should open a different published piece, once per document. Later
  * in-app navigations keep the URL they asked for, even though the navigation
  * timing entry stays `reload` for the rest of the session.
  */
 export function takeReloadReroll(): boolean {
   if (handled) return false;
   handled = true;
-  if (consumeKeepExperiment()) return false;
+  if (consumeKeepPiece()) return false;
   return isDocumentReload();
 }
 
@@ -55,7 +55,7 @@ export function resetDocumentLoad(): void {
   handled = false;
 }
 
-/** `/:slug/info` is a reading view of the current world, so a refresh stays there. */
+/** `/:slug/info` is a reading view of the current piece, so a refresh stays there. */
 export function isInfoPath(request: Request, slug: string | undefined): boolean {
   if (slug === undefined) return false;
   const path = new URL(request.url, 'http://local').pathname.replace(/\/$/, '');

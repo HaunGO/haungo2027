@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { expectPreloaderGone, intersects, type Box } from './helpers';
+import { intersects, type Box } from './helpers';
 
 const LEGACY_PAGE = readFileSync(join(import.meta.dirname, 'fixtures/legacy-origin.html'), 'utf8');
 
@@ -16,17 +16,17 @@ test('no page scrolls sideways', async ({ page }) => {
   }
 });
 
-test('the rail never covers the Goo lockup, in either orientation', async ({ page }) => {
+test('the rail never covers the Goo wordmark, in either orientation', async ({ page }) => {
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('No viewport');
   await page.goto('/001');
-  const lockup = page.getByRole('img', { name: 'HaunGo.net' });
+  const wordmark = page.getByRole('img', { name: 'HaunGo.net' });
 
   for (const size of [viewport, { width: viewport.height, height: viewport.width }]) {
     await page.setViewportSize(size);
-    await expect(lockup).toBeVisible();
-    const art = await lockup.boundingBox();
-    if (!art) throw new Error('No lockup box');
+    await expect(wordmark).toBeVisible();
+    const art = await wordmark.boundingBox();
+    if (!art) throw new Error('No wordmark box');
     const groups = await page
       .locator('.hg-rail-group')
       .evaluateAll((nodes) =>
@@ -81,47 +81,16 @@ test('the dock keeps its five controls on one row, each big enough for a thumb',
   }
 });
 
-test('Origin lockup uses the exported SVG viewBox and ten draggable glyphs', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('Origin stays off the live catalogue', async ({ page }) => {
   await page.goto('/origin');
-  const lockup = page.getByRole('img', { name: 'HaunGo.net' });
-  await expect(lockup).toBeVisible();
-  await expect(lockup).toHaveAttribute('data-settled', 'true');
-  await expectPreloaderGone(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Nothing here' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Browse the Gallery' })).toBeVisible();
+});
 
-  const svg = lockup.locator('svg');
-  await expect(svg).toHaveAttribute('viewBox', '0 0 435 183');
-  await expect(lockup.locator('.origin-letter')).toHaveCount(10);
-  await expect(lockup.locator('#origin-outline-path')).toBeAttached();
-
-  // Georgia HTML fixture kept for manual visual reference; path lockup is authoritative.
+test('the legacy Origin fixture still shows the Georgia wordmark', async ({ page }) => {
   await page.setContent(LEGACY_PAGE);
   await page.evaluate(() => document.fonts.ready);
   await expect(page.getByRole('img', { name: 'HaunGo.net' })).toBeVisible();
-});
-
-test('Origin letters stay in their SVG groups on press, and a click does not snap', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/origin');
-  const lockup = page.getByRole('img', { name: 'HaunGo.net' });
-  await expect(lockup).toHaveAttribute('data-settled', 'true');
-
-  const h = lockup.locator('[data-letter="H"]');
-  const before = await h.evaluate((node) => ({
-    parent: node.parentElement?.id,
-    transform: getComputedStyle(node).transform,
-  }));
-  await h.click({ position: { x: 48, y: 72 }, force: true });
-  const after = await h.evaluate((node) => ({
-    parent: node.parentElement?.id,
-    transform: getComputedStyle(node).transform,
-  }));
-
-  expect(after.parent).toBe('origin-word');
-  expect(after.parent).toBe(before.parent);
-  expect(after.transform).toBe(before.transform);
 });
 
 test.describe('reduced motion', () => {

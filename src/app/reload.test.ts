@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   isDocumentReload,
   isInfoPath,
-  keepExperimentOnNextReload,
+  keepPieceOnNextReload,
   resetDocumentLoad,
   takeReloadReroll,
 } from './reload';
@@ -44,11 +44,11 @@ describe('reload re-roll', () => {
     expect(takeReloadReroll()).toBe(false);
   });
 
-  it('keeps the current world when Retry or chunk recovery asked for it', () => {
+  it('keeps the current piece when Retry or chunk recovery asked for it', () => {
     stubNavigation('reload');
-    keepExperimentOnNextReload();
+    keepPieceOnNextReload();
     expect(takeReloadReroll()).toBe(false);
-    expect(sessionStorage.getItem('haungo:keep-experiment')).toBeNull();
+    expect(sessionStorage.getItem('haungo:keep-piece')).toBeNull();
   });
 });
 

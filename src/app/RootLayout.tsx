@@ -8,7 +8,7 @@ function pageOf(pathname: string): string {
 }
 
 /**
- * After a page change, keep focus on a control rail button that was used and announce the new
+ * After a page change, keep focus on a dock button that was used and announce the new
  * title; otherwise move focus to the new page's heading. Returns the live region's ref.
  */
 function useRouteFocus() {

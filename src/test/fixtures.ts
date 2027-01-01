@@ -1,23 +1,23 @@
-import type { Experiment, ExperimentComponent, ExperimentMeta } from '../experiments/types';
+import type { Piece, PieceComponent, PieceMeta } from '../pieces/types';
 
-export const fixtureMeta: ExperimentMeta = {
+export const fixtureMeta: PieceMeta = {
   id: '100',
   slug: 'fixture',
   title: 'Fixture',
-  summary: 'A world for tests.',
+  summary: 'A piece for tests.',
   status: 'published',
   date: '2026-12-01',
   capabilities: { intro: false, audio: false },
   controls: { fg: '#e9e5dd', bg: '#0c0d0f' },
 };
 
-const Blank: ExperimentComponent = () => null;
+const Blank: PieceComponent = () => null;
 
-/** Builds an experiment whose module and info resolve immediately unless overridden. */
-export function makeExperiment(
-  overrides: Partial<Experiment> & Pick<Experiment, 'slug'>,
-  Component: ExperimentComponent = Blank,
-): Experiment {
+/** Builds a piece whose module and info resolve immediately unless overridden. */
+export function makePiece(
+  overrides: Partial<Piece> & Pick<Piece, 'slug'>,
+  Component: PieceComponent = Blank,
+): Piece {
   return {
     ...fixtureMeta,
     title: overrides.slug,

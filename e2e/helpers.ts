@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export const ORIGIN_CHUNK = '**/assets/experiment-origin-*.js';
+export const ORIGIN_CHUNK = '**/assets/piece-origin-*.js';
 
 /** Safari moves focus to links only with Option held; other engines tab to them by default. */
 export async function pressTab(page: Page, browserName: string): Promise<void> {

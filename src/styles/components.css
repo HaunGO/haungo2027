@@ -1,5 +1,5 @@
 @layer components {
-  /* A full-viewport world. Experiments fill it and keep key content above --hg-rail-clearance. */
+  /* A full-viewport piece. Pieces fill it and keep key content above --hg-rail-clearance. */
   .hg-stage {
     --hg-rail-clearance: calc(3.75rem + 2 * var(--spacing-xs) + env(safe-area-inset-bottom, 0px));
     position: fixed;
