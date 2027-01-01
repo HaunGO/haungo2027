@@ -264,7 +264,10 @@
     r: 11;
   }
   [data-role='sun'] .moonHit {
-    r: 18;
+    r: 22;
+  }
+  [data-role='moon'] .moonHit {
+    r: 28;
   }
   [data-role='christian-cross'] circle {
     r: 24;
@@ -945,21 +948,25 @@
 }
 @media (max-height: 520px) {
   .piece {
-    --year-size: clamp(68px, 34svh, 168px);
+    --year-size: clamp(58px, 30svh, 132px);
   }
   .wordmarkSlot {
-    margin-top: 0.55rem;
+    margin-top: 0.35rem;
   }
   .wordmarkSlot img {
-    width: min(8.25rem, 30vw);
+    width: min(7rem, 28vw);
   }
   .when {
-    margin-top: 0.45rem;
-    font-size: 0.7rem;
+    margin-top: 0.3rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
   }
   .cue {
-    margin-top: 0.2rem;
-    font-size: 0.62rem;
+    margin-top: 0.15rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.05em;
+    max-width: 16.5rem;
+    line-height: 1.3;
   }
 }
 @container (max-width:600px) {
@@ -982,12 +989,26 @@
 @media (max-height: 520px) {
   .scene {
     padding-top: max(3.5rem, calc(3rem + env(safe-area-inset-top)));
-    padding-bottom: calc(var(--hg-rail-clearance) + 0.35rem);
+    padding-bottom: calc(var(--hg-rail-clearance) + 1rem);
   }
 }
+.scene.clock-dragging {
+  overflow: hidden;
+  touch-action: none;
+}
+.scene.clock-dragging .dial {
+  touch-action: none;
+}
 .scene[data-awaiting-start='true'] .year,
-.scene[data-awaiting-start='true'] .wordmarkSlot {
+.scene[data-awaiting-start='true'] .wordmarkSlot,
+.scene[data-awaiting-start='true'] .when,
+.scene[data-awaiting-start='true'] .cue,
+.scene[data-awaiting-start='true'] .dial {
   cursor: pointer;
+  touch-action: manipulation;
+}
+.scene[data-awaiting-start='true'] .wordmarkSlot img {
+  pointer-events: auto;
 }
 .scene[data-awaiting-start='true'] .dial .rim {
   stroke: var(--accent);

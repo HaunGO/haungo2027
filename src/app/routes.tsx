@@ -89,6 +89,14 @@ export function createRoutes(registry: Registry): RouteObject[] {
           }),
         },
         {
+          path: 'nye-27',
+          loader: () => replace('/009'),
+        },
+        {
+          path: 'nye-27/info',
+          loader: () => replace('/009/info'),
+        },
+        {
           index: true,
           loader: () => {
             // Consume a refresh here so the piece `/` chooses is not re-rolled again.

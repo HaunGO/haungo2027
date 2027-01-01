@@ -15,6 +15,10 @@
 
 Record future decisions with date, context, choice, alternatives and consequences in a few lines. Mark changed decisions superseded instead of silently rewriting history. Suggested implementation details in ARCHITECTURE.md remain proposals until agreed.
 
+## Vocabulary · 2026-01-01
+
+**ADR-081 · 009’s public URL is `/009`.** *Context:* catalogue pieces `000`–`008` use numeric slugs, but 009 shipped as `nye-27`, so the Gallery number and the address bar disagreed. *Choice:* rename the piece folder and slug to `009`, make `/` and the Gallery open `/009`, and replace-redirect `/nye-27` and `/nye-27/info` to the numeric paths. *Alternatives:* keep `nye-27` canonical and only alias `/009`; numeric slug without redirecting the lab slug. *Consequences:* ADR-071’s rejection of `/009` is superseded. Bookmarks and links to `/nye-27` still reach the sky clock.
+
 ## Vocabulary · 2026-12-31
 
 **ADR-080 · 009 names time as the thing to play.** *Context:* the quiet year mark hid the date and the way to move it, so the clock felt like a pile of unrelated hits. *Choice:* show the current date under the wordmark, and one line of direction: drag the Sun through the year, drag the Moon through the month. Those two bodies keep their different speeds. A tap on the Moon no longer jumps a lunar quarter. *Alternatives:* restore the full instrument chrome; leave the surface unexplained. *Consequences:* ADR-072’s stripped surface is superseded in part. The year mark stays, with the timeline readable.

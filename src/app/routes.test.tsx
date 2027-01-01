@@ -115,10 +115,10 @@ describe('entering at /', () => {
   });
 
   it('opens the published entry piece when one is marked', async () => {
-    const featured = makePiece({ id: '009', slug: 'nye-27', title: 'Sky', entry: true }, Calm);
+    const featured = makePiece({ id: '009', slug: '009', title: 'Sky', entry: true }, Calm);
     const { router } = renderApp('/', createRegistry([alpha, beta, featured]));
     expect(await screen.findByRole('heading', { level: 1, name: '009 Sky' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/nye-27');
+    expect(router.state.location.pathname).toBe('/009');
   });
 
   it('falls back to the Gallery when nothing is published', async () => {
@@ -173,19 +173,37 @@ describe('refreshing a piece', () => {
 
   it('returns to the entry piece on refresh when one is marked', async () => {
     stubNavigation('reload');
-    const featured = makePiece({ id: '009', slug: 'nye-27', title: 'Sky', entry: true }, Calm);
+    const featured = makePiece({ id: '009', slug: '009', title: 'Sky', entry: true }, Calm);
     const { router } = renderApp('/alpha', createRegistry([alpha, beta, featured]));
     expect(await screen.findByRole('heading', { level: 1, name: '009 Sky' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/nye-27');
+    expect(router.state.location.pathname).toBe('/009');
     expect(router.state.historyAction).toBe('REPLACE');
   });
 
   it('keeps the entry piece when that piece itself is refreshed', async () => {
     stubNavigation('reload');
-    const featured = makePiece({ id: '009', slug: 'nye-27', title: 'Sky', entry: true }, Calm);
+    const featured = makePiece({ id: '009', slug: '009', title: 'Sky', entry: true }, Calm);
+    const { router } = renderApp('/009', createRegistry([alpha, beta, featured]));
+    expect(await screen.findByRole('heading', { level: 1, name: '009 Sky' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/009');
+  });
+});
+
+describe('legacy piece slugs', () => {
+  it('replace-redirects /nye-27 to /009', async () => {
+    const featured = makePiece({ id: '009', slug: '009', title: 'Sky', entry: true }, Calm);
     const { router } = renderApp('/nye-27', createRegistry([alpha, beta, featured]));
     expect(await screen.findByRole('heading', { level: 1, name: '009 Sky' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/nye-27');
+    expect(router.state.location.pathname).toBe('/009');
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  it('replace-redirects /nye-27/info to /009/info', async () => {
+    const featured = makePiece({ id: '009', slug: '009', title: 'Sky', entry: true }, Calm);
+    const { router } = renderApp('/nye-27/info', createRegistry([alpha, beta, featured]));
+    expect(await screen.findByRole('dialog', { name: 'Sky' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/009/info');
+    expect(router.state.historyAction).toBe('REPLACE');
   });
 });
 

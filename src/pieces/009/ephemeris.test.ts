@@ -4,7 +4,7 @@ import { DAY, angleAt, ephemeris, signed, solveAngle, starPosition, stars } from
 const start = Date.UTC(2026, 11, 25);
 const end = Date.UTC(2028, 0, 1) - 1;
 
-describe('nye-27 ephemeris', () => {
+describe('009 ephemeris', () => {
   it('keeps planetary and luminary coordinates finite throughout the interval', () => {
     for (let t = start; t <= end; t += DAY) {
       const sky = ephemeris(t);

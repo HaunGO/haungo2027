@@ -826,6 +826,27 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     updateControl();
     schedule();
   }
+  function shortViewport() {
+    return window.matchMedia('(max-height: 520px)').matches;
+  }
+  function cueCopy(waiting) {
+    if (waiting) return shortViewport() ? 'Tap to start the year.' : 'Click to start the year.';
+    if (shortViewport()) return ['Sun scrubs the year.', 'Moon scrubs the month.'];
+    return ['Drag the Sun through the year.', 'Drag the Moon through the month.'];
+  }
+  function renderCue(waiting) {
+    if (!cue) return;
+    cue.replaceChildren();
+    const lines = cueCopy(waiting);
+    if (typeof lines === 'string') {
+      cue.textContent = lines;
+      return;
+    }
+    lines.forEach((line, index) => {
+      if (index) cue.append(root.ownerDocument.createElement('br'));
+      cue.append(line);
+    });
+  }
   function setAwaiting(waiting) {
     if (waiting) stage.dataset.awaitingStart = 'true';
     else delete stage.dataset.awaitingStart;
@@ -835,15 +856,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
         ? '2O27 sky clock. Click to start the year. Drag the Sun through the year, or the Moon through the month.'
         : '2O27 sky clock. Drag the Sun through the year, or the Moon through the month.',
     );
-    if (cue) {
-      cue.replaceChildren();
-      if (waiting) cue.textContent = 'Click to start the year.';
-      else {
-        cue.append('Drag the Sun through the year.');
-        cue.append(root.ownerDocument.createElement('br'));
-        cue.append('Drag the Moon through the month.');
-      }
-    }
+    renderCue(waiting);
     const ones = $('yearOnes');
     if (ones && waiting) {
       ones.setAttribute('aria-pressed', 'false');
@@ -989,6 +1002,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       sign: hit?.closest('[data-sign]')?.getAttribute('data-sign'),
       season: hit?.closest('[data-season]')?.getAttribute('data-season'),
     };
+    stage.classList.add(classes['clock-dragging']);
     stage.classList.toggle(classes['moon-dragging'], moonHandle);
     dial.setPointerCapture(e.pointerId);
     draw();
@@ -1016,7 +1030,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
   });
   function endDrag() {
     drag = null;
-    stage.classList.remove(classes['moon-dragging']);
+    stage.classList.remove(classes['clock-dragging'], classes['moon-dragging']);
     marks.forEach((g, i) => g.classList.toggle(classes['sign-lit'], i === activeSign));
   }
   on(dial, 'pointerup', (e) => {
@@ -1093,8 +1107,26 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
   on(details, 'toggle', () => {
     if (details.open) draw();
   });
+  // iOS often skips `click` on SVG hits; pointer slop still counts as a start tap.
+  let startTap = null;
+  const startSlop = (e) => (coarsePointer(e) ? 18 : 6);
+  on(stage, 'pointerdown', (e) => {
+    if (started || e.button !== 0) return;
+    startTap = { id: e.pointerId, x: e.clientX, y: e.clientY, slop: startSlop(e) };
+  });
+  on(stage, 'pointerup', (e) => {
+    if (started || !startTap || e.pointerId !== startTap.id || e.button !== 0) return;
+    if (Math.hypot(e.clientX - startTap.x, e.clientY - startTap.y) <= startTap.slop) startYear();
+    startTap = null;
+  });
+  on(stage, 'pointercancel', () => {
+    startTap = null;
+  });
   on(stage, 'click', () => {
     if (!started) startYear();
+  });
+  on(window, 'resize', () => {
+    if (cue) renderCue(!started);
   });
 
   if (started) {
@@ -1144,7 +1176,13 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
         'measurementRows',
       ])
         $(id)?.replaceChildren();
-      for (const name of ['stage-glory', 'stage-wake', 'stage-fireworks', 'moon-dragging'])
+      for (const name of [
+        'stage-glory',
+        'stage-wake',
+        'stage-fireworks',
+        'clock-dragging',
+        'moon-dragging',
+      ])
         stage.classList.remove(classes[name]);
       $('fireworks').width = 0;
       $('fireworks').height = 0;

@@ -100,7 +100,7 @@ async function poseInteraction(page: Page, slug: string): Promise<void> {
       await page.waitForTimeout(500);
       break;
     }
-    case 'nye-27': {
+    case '009': {
       await page.locator('[data-role="dial"]').waitFor();
       await page.waitForTimeout(400);
       break;

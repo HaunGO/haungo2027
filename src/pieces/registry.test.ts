@@ -45,7 +45,7 @@ describe('piece folders', () => {
       ['006', '006', 'Gilded Wordmark'],
       ['007', '007', 'The Legend of HaunGo.net'],
       ['008', '008', 'NASA'],
-      ['009', 'nye-27', '2O27 — The Sky Clock'],
+      ['009', '009', '2O27 — The Sky Clock'],
     ]);
   });
 
@@ -62,10 +62,10 @@ describe('piece folders', () => {
       '006',
       '007',
       '008',
-      'nye-27',
+      '009',
     ]);
-    expect(registry.get('nye-27')?.status).toBe('published');
-    expect(registry.entry?.slug).toBe('nye-27');
+    expect(registry.get('009')?.status).toBe('published');
+    expect(registry.entry?.slug).toBe('009');
   });
 });
 

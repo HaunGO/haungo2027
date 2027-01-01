@@ -2,7 +2,7 @@ import type { PieceMeta } from '../types';
 
 export const meta = {
   id: '009',
-  slug: 'nye-27',
+  slug: '009',
   title: '2O27 — The Sky Clock',
   summary: 'An interactive celestial timepiece spanning Christmas 2026 through the close of 2027.',
   status: 'published',
