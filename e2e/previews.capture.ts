@@ -100,6 +100,11 @@ async function poseInteraction(page: Page, slug: string): Promise<void> {
       await page.waitForTimeout(500);
       break;
     }
+    case 'nye-27': {
+      await page.locator('[data-role="dial"]').waitFor();
+      await page.waitForTimeout(400);
+      break;
+    }
     case '008': {
       await waitForSettled(page, '[data-settled="true"]');
       const star = page.locator('[data-star]').first();

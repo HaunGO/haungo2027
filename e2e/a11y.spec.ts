@@ -7,6 +7,7 @@ const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 for (const path of [
   '/001',
   '/001/info',
+  '/nye-27',
   '/gallery',
   '/archive',
   '/lab',

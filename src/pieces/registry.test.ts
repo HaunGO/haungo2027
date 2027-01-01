@@ -62,8 +62,10 @@ describe('piece folders', () => {
       '006',
       '007',
       '008',
+      'nye-27',
     ]);
-    expect(registry.get('nye-27')?.status).toBe('lab');
+    expect(registry.get('nye-27')?.status).toBe('published');
+    expect(registry.entry?.slug).toBe('nye-27');
   });
 });
 

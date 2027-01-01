@@ -114,6 +114,13 @@ describe('entering at /', () => {
     expect(router.state.location.pathname).toBe('/beta');
   });
 
+  it('opens the published entry piece when one is marked', async () => {
+    const featured = makePiece({ id: '009', slug: 'nye-27', title: 'Sky', entry: true }, Calm);
+    const { router } = renderApp('/', createRegistry([alpha, beta, featured]));
+    expect(await screen.findByRole('heading', { level: 1, name: '009 Sky' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/nye-27');
+  });
+
   it('falls back to the Gallery when nothing is published', async () => {
     const { router } = renderApp('/', createRegistry([draft]));
     await waitFor(() => {

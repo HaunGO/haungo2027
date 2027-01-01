@@ -33,6 +33,8 @@ export interface Registry {
   readonly all: readonly Piece[];
   /** Published pieces, in catalogue order. */
   readonly published: readonly Piece[];
+  /** Published piece `/` opens, when one is marked as the entry. */
+  readonly entry: Piece | undefined;
   readonly get: (slug: string) => Piece | undefined;
 }
 
@@ -132,5 +134,10 @@ export function createRegistry(pieces: readonly Piece[]): Registry {
   const all = [...pieces].sort((a, b) => a.id.localeCompare(b.id));
   const published = all.filter((piece) => piece.status === 'published');
   const bySlug = new Map(all.map((piece) => [piece.slug, piece]));
-  return { all, published, get: (slug) => bySlug.get(slug) };
+  return {
+    all,
+    published,
+    entry: published.find((piece) => piece.entry),
+    get: (slug) => bySlug.get(slug),
+  };
 }

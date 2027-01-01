@@ -85,6 +85,7 @@ test('moves through a page in order with a visible ring on every stop', async ({
     '006 Gilded Wordmark',
     '007 The Legend of HaunGo.net',
     '008 NASA',
+    '009 2O27 — The Sky Clock',
     'Styleguide',
   ];
 

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-const publishedPiece = /\/00[0-8]$/;
+const publishedPiece = /\/(?:00[0-8]|nye-27)$/;
 
 test.describe('entry and history', () => {
-  test('replaces / with a published piece, so Back skips it', async ({ page }) => {
+  test('replaces / with the entry piece, so Back skips it', async ({ page }) => {
     await page.goto('/gallery');
     await page.goto('/');
-    await expect(page).toHaveURL(publishedPiece);
+    await expect(page).toHaveURL(/\/nye-27$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
 
     await page.goBack();
@@ -17,7 +17,7 @@ test.describe('entry and history', () => {
   test('pushes history when / is visited from inside the site', async ({ page }) => {
     await page.goto('/gallery');
     await page.getByRole('link', { name: 'HaunGo.net home', exact: true }).click();
-    await expect(page).toHaveURL(publishedPiece);
+    await expect(page).toHaveURL(/\/nye-27$/);
 
     await page.goBack();
 
@@ -29,7 +29,7 @@ test.describe('entry and history', () => {
     await expect(page.getByRole('heading', { level: 1, name: '001 Goo' })).toBeAttached();
     await page.reload();
     await expect(page).not.toHaveURL(/\/001$/);
-    await expect(page).toHaveURL(/\/00[0-8]$/);
+    await expect(page).toHaveURL(publishedPiece);
     await expect(page).not.toHaveURL(/\/001$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
   });
@@ -100,6 +100,7 @@ test.describe('site pages', () => {
   test('the Gallery links each published piece and the styleguide', async ({ page }) => {
     await page.goto('/gallery');
     await expect(page.getByRole('link', { name: '007 The Legend of HaunGo.net' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '009 2O27 — The Sky Clock' })).toBeVisible();
     await page.getByRole('link', { name: '001 Goo' }).click();
     await expect(page.getByRole('heading', { level: 1, name: '001 Goo' })).toBeAttached();
     await expect(page).toHaveURL(/\/001$/);
@@ -112,7 +113,7 @@ test.describe('site pages', () => {
   test('the Archive lists every piece and opens the selected card', async ({ page }) => {
     await page.goto('/archive');
     await expect(page.getByRole('link', { name: '007 The Legend of HaunGo.net' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '009 lab 2O27 — The Sky Clock' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '009 2O27 — The Sky Clock' })).toBeVisible();
     await page.getByRole('link', { name: '008 NASA' }).click();
     await expect(page.getByRole('heading', { level: 1, name: '008 NASA' })).toBeAttached();
     await expect(page).toHaveURL(/\/008$/);
@@ -121,7 +122,8 @@ test.describe('site pages', () => {
   test('the Lab page lists unfinished pieces', async ({ page }) => {
     await page.goto('/lab');
     await expect(page.getByRole('heading', { level: 1, name: 'Lab' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '009 lab 2O27 — The Sky Clock' })).toBeVisible();
+    await expect(page.getByText('Nothing is in the lab yet.')).toBeVisible();
+    await expect(page.getByRole('link', { name: '009 2O27 — The Sky Clock' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: '007 The Legend of HaunGo.net' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: '008 NASA' })).toHaveCount(0);
   });

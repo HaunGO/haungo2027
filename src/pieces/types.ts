@@ -13,6 +13,8 @@ export interface PieceMeta {
   readonly summary: string;
   /** Published pieces enter random entry and the Gallery. The Archive lists every piece. The Lab lists unfinished pieces. Previous/Next walks every piece by number. */
   readonly status: PieceStatus;
+  /** When true, `/` opens this published piece instead of a random one. */
+  readonly entry?: boolean;
   /** ISO date, YYYY-MM-DD. */
   readonly date: string;
   readonly capabilities: {

@@ -93,7 +93,7 @@ export function createRoutes(registry: Registry): RouteObject[] {
           loader: () => {
             // Consume a refresh here so the piece `/` chooses is not re-rolled again.
             takeReloadReroll();
-            const target = pickRandom(registry.published, readLastSeen());
+            const target = registry.entry ?? pickRandom(registry.published, readLastSeen());
             const to = target ? `/${target.slug}` : '/gallery';
             return rendered ? redirect(to) : replace(to);
           },

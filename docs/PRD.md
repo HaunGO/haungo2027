@@ -1,6 +1,6 @@
 # HaunGo.net — One name, many pieces
 **Living PRD · v1.2 · December 2026**  
-**Status:** Foundation built; the live catalogue is 000 Start through 008 NASA. 009 2O27 — The Sky Clock is in the lab (ADR-071). Origin stays in the tree and off the registry (ADR-030, ADR-034, ADR-046). New pieces start from the `_template` wordmark kit (ADR-047). Start’s intro speaks the name in words, gathers the letters into the wordmark, then lets the pointer spread and close them by its distance from the center (ADR-048, ADR-051). Vocabulary is locked in ADR-056, ADR-058 and ADR-059. See DECISIONS.md.
+**Status:** Foundation built; the live catalogue is 000 Start through 009 2O27 — The Sky Clock (ADR-073). `/` opens 009. Origin stays in the tree and off the registry (ADR-030, ADR-034, ADR-046). New pieces start from the `_template` wordmark kit (ADR-047). Start’s intro speaks the name in words, gathers the letters into the wordmark, then lets the pointer spread and close them by its distance from the center (ADR-048, ADR-051). Vocabulary is locked in ADR-056, ADR-058 and ADR-059. See DECISIONS.md.
 
 ## 1. Vision
 HaunGo.net is a site of personal identity through typography, art, interaction, parody and creative coding. The site itself is the portfolio.
@@ -10,7 +10,7 @@ Present Brandon Haun as a creative developer, technologist, frontend engineer an
 **Make the simple extraordinary. One identity. Infinite interpretations. Complexity must be earned.**
 
 ## 2. Experience
-- Open the home page with a randomly selected published piece on each visit or refresh. Direct piece links open their intended work.
+- Open the home page on 009 2O27 — The Sky Clock. Random and a piece refresh still open another published piece. Direct piece links open their intended work.
 - Every piece is its own composition. HaunGo must appear somewhere, including abstract interpretations, capitalization variants and optional `.net`. No fixed palette, typography or required animation technique.
 - Persistent, minimal, accessible navigation: a centre hub with the catalogue title then the dock (Previous, Replay, Random, Next, Gallery). Replay and Random share one filled capsule, plus info and sound toggle where applicable. Design for touch first. Pieces may restyle the controls without changing their semantics or discoverability.
 - Manual navigation by default; optional autoplay. Custom entrance/exit transitions with a simple crossfade fallback.
