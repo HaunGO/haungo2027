@@ -17,4 +17,4 @@ The insignia is a flat 2D stack of named layers. From back to front: back-space,
 
 ### Credits
 
-Direction by Brandon Haun. The NASA insignia is a protected identifier; this lab homage redraws the idea with a different name.
+Direction by Brandon Haun. The NASA insignia is a protected identifier; this homage redraws the idea with a different name.

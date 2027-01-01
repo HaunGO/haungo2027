@@ -22,9 +22,8 @@ export interface ControlRailProps {
   nextLabel?: string | undefined;
   onShuffle?: (() => void) | undefined;
   onReplay?: (() => void) | undefined;
-  /** Random, Replay, Sound and Fullscreen are hidden when they do not apply. */
+  /** Random, Replay and Sound are hidden when they do not apply. */
   sound?: Toggle | undefined;
-  fullscreen?: Toggle | undefined;
   /** The current piece's dock colors. */
   colors: { fg: string; bg: string };
   forcedState?: ForcedState | undefined;
@@ -44,7 +43,6 @@ export function ControlRail({
   onShuffle,
   onReplay,
   sound,
-  fullscreen,
   colors,
   forcedState,
   label = 'Controls',
@@ -54,117 +52,112 @@ export function ControlRail({
 
   return (
     <nav aria-label={label} className="hg-rail" style={style} data-rail>
-      <Link
-        to={infoTo}
-        state={{ fromStage: true }}
-        className="hg-rail-group hg-caption"
-        aria-label={`${number} ${title}, info`}
-        aria-haspopup="dialog"
-        data-info-trigger
-        data-force-state={forcedState}
-      >
-        <span className="font-mono">{number}</span> <span>{title}</span>
-        <Icon name="info" className="size-4" />
-      </Link>
-      {/* Previous, Replay and Next stay together; Random sits between Next and Gallery. */}
-      <ul className="hg-rail-group hg-dock">
-        <li>
-          {previousTo !== undefined ? (
-            <IconButton
-              to={previousTo}
-              icon="previous"
-              label={previousLabel}
-              caption="Previous"
-              forcedState={forcedState}
-            />
-          ) : (
-            <IconButton
-              icon="previous"
-              label={previousLabel}
-              caption="Previous"
-              onClick={noop}
-              disabled
-              forcedState={forcedState}
-            />
-          )}
-        </li>
-        {onReplay && (
-          <li>
-            <IconButton
-              onClick={onReplay}
-              icon="replay"
-              label="Replay"
-              caption="Replay"
-              primary
-              forcedState={forcedState}
-            />
-          </li>
-        )}
-        <li>
-          {nextTo !== undefined ? (
-            <IconButton
-              to={nextTo}
-              icon="next"
-              label={nextLabel}
-              caption="Next"
-              forcedState={forcedState}
-            />
-          ) : (
-            <IconButton
-              icon="next"
-              label={nextLabel}
-              caption="Next"
-              onClick={noop}
-              disabled
-              forcedState={forcedState}
-            />
-          )}
-        </li>
-        {onShuffle && (
-          <li>
-            <IconButton
-              onClick={onShuffle}
-              icon="shuffle"
-              label="Random"
-              caption="Random"
-              forcedState={forcedState}
-            />
-          </li>
-        )}
-        <li>
-          <IconButton
-            to={archiveTo}
-            icon="archive"
-            label="Gallery"
-            caption="Gallery"
-            forcedState={forcedState}
-          />
-        </li>
-      </ul>
-      {(sound ?? fullscreen) && (
+      <div className="hg-rail-foot">
+        <div className="hg-rail-hub">
+          <Link
+            to={infoTo}
+            state={{ fromStage: true }}
+            className="hg-caption hg-caption--hub"
+            aria-haspopup="dialog"
+            data-info-trigger
+            data-force-state={forcedState}
+          >
+            <span className="sr-only">
+              {number} {title}, info
+            </span>
+            <span className="hg-caption__row" aria-hidden="true">
+              <span className="hg-caption__title">{title}</span>
+              <Icon name="info" className="size-4 shrink-0" />
+            </span>
+          </Link>
+          <ul className="hg-dock">
+            <li>
+              {previousTo !== undefined ? (
+                <IconButton
+                  to={previousTo}
+                  icon="previous"
+                  label={previousLabel}
+                  caption="Previous"
+                  forcedState={forcedState}
+                />
+              ) : (
+                <IconButton
+                  icon="previous"
+                  label={previousLabel}
+                  caption="Previous"
+                  onClick={noop}
+                  disabled
+                  forcedState={forcedState}
+                />
+              )}
+            </li>
+            {(onReplay ?? onShuffle) && (
+              <li className="hg-dock-actions">
+                {onReplay && (
+                  <IconButton
+                    onClick={onReplay}
+                    icon="replay"
+                    label="Replay"
+                    caption="Replay"
+                    primary
+                    forcedState={forcedState}
+                  />
+                )}
+                {onShuffle && (
+                  <IconButton
+                    onClick={onShuffle}
+                    icon="shuffle"
+                    label="Random"
+                    caption="Random"
+                    primary
+                    forcedState={forcedState}
+                  />
+                )}
+              </li>
+            )}
+            <li>
+              {nextTo !== undefined ? (
+                <IconButton
+                  to={nextTo}
+                  icon="next"
+                  label={nextLabel}
+                  caption="Next"
+                  forcedState={forcedState}
+                />
+              ) : (
+                <IconButton
+                  icon="next"
+                  label={nextLabel}
+                  caption="Next"
+                  onClick={noop}
+                  disabled
+                  forcedState={forcedState}
+                />
+              )}
+            </li>
+            <li>
+              <IconButton
+                to={archiveTo}
+                icon="archive"
+                label="Gallery"
+                caption="Gallery"
+                forcedState={forcedState}
+              />
+            </li>
+          </ul>
+        </div>
+      </div>
+      {sound && (
         <ul className="hg-rail-group hg-utilities">
-          {sound && (
-            <li>
-              <IconButton
-                onClick={sound.onToggle}
-                pressed={sound.on}
-                icon={sound.on ? 'sound-on' : 'sound-off'}
-                label="Sound"
-                forcedState={forcedState}
-              />
-            </li>
-          )}
-          {fullscreen && (
-            <li>
-              <IconButton
-                onClick={fullscreen.onToggle}
-                pressed={fullscreen.on}
-                icon={fullscreen.on ? 'fullscreen-exit' : 'fullscreen'}
-                label="Fullscreen"
-                forcedState={forcedState}
-              />
-            </li>
-          )}
+          <li>
+            <IconButton
+              onClick={sound.onToggle}
+              pressed={sound.on}
+              icon={sound.on ? 'sound-on' : 'sound-off'}
+              label="Sound"
+              forcedState={forcedState}
+            />
+          </li>
         </ul>
       )}
     </nav>

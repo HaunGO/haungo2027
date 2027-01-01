@@ -1,6 +1,6 @@
 import { ViewTransition, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router';
-import { SITE_NAME, useDocumentTitle } from '../app/head';
+import { useDocumentTitle } from '../app/head';
+import { ShellChrome } from './ShellChrome';
 import { CONTENT_ID, SkipLink } from './SkipLink';
 
 export interface PageFrameProps {
@@ -14,10 +14,7 @@ export interface PageFrameProps {
   children?: ReactNode;
 }
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `hg-nav-link ${isActive ? 'text-ink' : 'text-muted'}`;
-
-/** Layout for the pages around the pieces: Gallery, about, styleguide and not found. */
+/** Layout for the pages around the pieces: Gallery, Archive, Lab, about, styleguide and not found. */
 export function PageFrame({ title, intro, compact = false, action, children }: PageFrameProps) {
   useDocumentTitle(title);
 
@@ -25,25 +22,7 @@ export function PageFrame({ title, intro, compact = false, action, children }: P
     <ViewTransition update="none">
       <div className="hg-page">
         <SkipLink />
-        <header className="hg-page__header">
-          <Link to="/" className="hg-nav-link font-display text-ink">
-            {SITE_NAME}
-          </Link>
-          <nav aria-label="Site">
-            <ul className="flex gap-2xs">
-              <li>
-                <NavLink to="/archive" className={navLinkClass}>
-                  Gallery
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/about" className={navLinkClass}>
-                  About
-                </NavLink>
-              </li>
-            </ul>
-          </nav>
-        </header>
+        <ShellChrome localPlacement="page" />
         <main
           id={CONTENT_ID}
           tabIndex={-1}

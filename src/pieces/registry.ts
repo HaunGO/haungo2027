@@ -8,6 +8,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   'archive',
   'assets',
   'contact',
+  'gallery',
   'info',
   'lab',
   'styleguide',

@@ -9,9 +9,9 @@ export interface PieceMeta {
   /** URL segment. Must equal the folder name. */
   readonly slug: string;
   readonly title: string;
-  /** One sentence for the Gallery and the info view. */
+  /** One sentence for the collection pages and the info view. */
   readonly summary: string;
-  /** Published pieces enter random entry and the Gallery. Previous/Next walks every piece by number. */
+  /** Published pieces enter random entry and the Gallery. The Archive lists every piece. The Lab lists unfinished pieces. Previous/Next walks every piece by number. */
   readonly status: PieceStatus;
   /** ISO date, YYYY-MM-DD. */
   readonly date: string;

@@ -10,7 +10,7 @@ export function NotFoundPage() {
         <Link to="/" className="hg-button">
           Show me something
         </Link>
-        <Link to="/archive" className="hg-button">
+        <Link to="/gallery" className="hg-button">
           Browse the Gallery
         </Link>
       </div>

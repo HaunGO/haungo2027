@@ -23,7 +23,7 @@ export interface ControlState {
 /**
  * Decides which piece controls apply.
  * Previous and Next walk `sequence` in catalogue order and stop at the ends.
- * Random, random entry and the Gallery stay on published pieces only.
+ * Random, random entry and the Gallery stay on published pieces only. The Archive lists every piece. The Lab lists unfinished pieces.
  */
 export function getControlState(
   published: readonly Piece[],

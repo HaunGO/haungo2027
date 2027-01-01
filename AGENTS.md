@@ -8,17 +8,20 @@ Read `docs/PRD.md` first, then `docs/ARCHITECTURE.md`, `docs/CREATIVE_DIRECTION.
 
 - **site**: HaunGo.net as a whole
 - **piece**: one work
-- **Gallery**: the collection page (`/archive`)
+- **Gallery**: the published showcase (`/gallery`)
+- **Archive**: every registered piece, published and lab (`/archive`)
+- **Lab**: unfinished pieces (`/lab`)
+- **Local**: development-only nav for Archive, Lab and Styleguide
 - **catalogue**: numbered list `000`–`008`
 - **lab** / **published**
 - **shell**, **stage**, **dock**
 - **wordmark**: the default HAUNGO.net logo and SVG
 - **template**: `_template`
 - **info**: `/:slug/info`
-- **preview**: Gallery still
+- **preview**: collection still of the piece’s interaction
 - **autoplay**: optional automatic touring
 
-Do not use experiment, world, lockup, exhibition, laboratory, visitor-facing archive, Shuffle, or control rail in living docs, UI, code, or prompts.
+Do not use experiment, world, lockup, exhibition, laboratory, Shuffle, or control rail in living docs, UI, code, or prompts.
 
 ## Principles
 
@@ -49,6 +52,6 @@ Do not use experiment, world, lockup, exhibition, laboratory, visitor-facing arc
 - `src/app`: router, shell layout, preferences, preloader controller, focus and announcements
 - `src/components`: shared UI; `/styleguide` renders these real components
 - `src/pieces`: the registry and one folder per piece (scaffold steps in `README.md`)
-- `src/pages`: Gallery, about, styleguide and not found
+- `src/pages`: Gallery, Archive, Lab, about, styleguide and not found
 - `src/styles`: design tokens and base styles
 - `e2e`: Playwright specs and fixtures

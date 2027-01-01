@@ -1,6 +1,6 @@
 # HaunGo.net — One name, many pieces
 **Living PRD · v1.2 · December 2026**  
-**Status:** Foundation built; the live catalogue is 000 Start through 006 Gilded Wordmark, with 007 and 008 in the lab. Origin stays in the tree and off the registry (ADR-030, ADR-034, ADR-046). New pieces start from the `_template` wordmark kit (ADR-047). Start’s intro speaks the name in words, gathers the letters into the wordmark, then lets the pointer spread and close them by its distance from the center (ADR-048, ADR-051). Vocabulary is locked in ADR-056. See DECISIONS.md.
+**Status:** Foundation built; the live catalogue is 000 Start through 008 NASA. Origin stays in the tree and off the registry (ADR-030, ADR-034, ADR-046). New pieces start from the `_template` wordmark kit (ADR-047). Start’s intro speaks the name in words, gathers the letters into the wordmark, then lets the pointer spread and close them by its distance from the center (ADR-048, ADR-051). Vocabulary is locked in ADR-056, ADR-058 and ADR-059. See DECISIONS.md.
 
 ## 1. Vision
 HaunGo.net is a site of personal identity through typography, art, interaction, parody and creative coding. The site itself is the portfolio.
@@ -12,13 +12,13 @@ Present Brandon Haun as a creative developer, technologist, frontend engineer an
 ## 2. Experience
 - Open the home page with a randomly selected published piece on each visit or refresh. Direct piece links open their intended work.
 - Every piece is its own composition. HaunGo must appear somewhere, including abstract interpretations, capitalization variants and optional `.net`. No fixed palette, typography or required animation technique.
-- Persistent, minimal, accessible navigation: a labelled player dock (previous, replay, next, random, Gallery), plus info, fullscreen and sound toggle where applicable. Design for touch first. Pieces may restyle the controls without changing their semantics or discoverability.
+- Persistent, minimal, accessible navigation: a centre hub with the catalogue title then the dock (Previous, Replay, Random, Next, Gallery). Replay and Random share one filled capsule, plus info and sound toggle where applicable. Design for touch first. Pieces may restyle the controls without changing their semantics or discoverability.
 - Manual navigation by default; optional autoplay. Custom entrance/exit transitions with a simple crossfade fallback.
 - Replay restarts the introductory animation, where one exists. Static work is equally valid; hide or disable inapplicable controls.
 - Silent by default; optional piece-specific sound effects or audio experiences.
-- Compact thumbnail Gallery that shows as many pieces at once as fit. Each card is a default frame of the wordmark with its catalogue number and title; dates and descriptions live in the info view. Each piece has a stable shareable URL and an info view covering inspiration, technologies, development insights and GitHub source links where appropriate.
+- Compact thumbnail Gallery (`/gallery`) of published pieces, an Archive (`/archive`) of every registered piece, and a Lab (`/lab`) of unfinished pieces. The live header is the wordmark at top-left and Wut? at top-right (the About page), on pieces and pages. Gallery is reached from the dock. Local development adds a Local nav with Archive, Lab and Styleguide. Each card is an interaction still with its catalogue number and title; dates and descriptions live in the info view. Each piece has a stable shareable URL and an info view covering inspiration, technologies, development insights and GitHub source links where appropriate.
 - Dedicated About and Contact section; discreet link to https://brandonhaun.com/.
-- Separate lab for unfinished work; keep it outside the primary random selection and published collection. Maintain a private creative backlog.
+- Separate Lab for unfinished work; keep it outside the primary random selection and published Gallery, and list it on the Archive and the Lab. Maintain a private creative backlog.
 
 ## 3. Shared design system
 Provide a public `/styleguide` page: a refined, portfolio-quality living specimen of the actual shared UI. Demonstrate minimal tokens, typography, color, spacing, buttons, icons, navigation, focus/hover/active/disabled states, loading and default transitions, and responsive/accessibility behavior. Use real components, not duplicate mockups. Keep the system lean; pieces can freely depart from its visual language.

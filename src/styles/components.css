@@ -1,7 +1,7 @@
 @layer components {
   /* A full-viewport piece. Pieces fill it and keep key content above --hg-rail-clearance. */
   .hg-stage {
-    --hg-rail-clearance: calc(3.75rem + 2 * var(--spacing-xs) + env(safe-area-inset-bottom, 0px));
+    --hg-rail-clearance: calc(7.25rem + 3 * var(--spacing-xs) + env(safe-area-inset-bottom, 0px));
     position: fixed;
     inset: 0;
     z-index: var(--z-stage);
@@ -11,16 +11,18 @@
   }
 
   /*
-   * Phones: the title and utilities sit at the top, and the dock spans the bottom under the thumb.
-   * Wider screens: one row along the bottom, with the dock in the center.
+   * Sound stays top-right. The catalogue title sits above the dock in the center.
    */
   .hg-rail {
     position: fixed;
     inset: 0;
     z-index: var(--z-rail);
     display: grid;
-    grid-template: 'caption utilities' auto 'dock dock' 1fr / 1fr auto;
-    align-items: start;
+    grid-template:
+      'utilities' auto
+      '.' 1fr
+      'foot' auto
+      / 1fr;
     gap: var(--spacing-xs);
     padding: max(var(--spacing-xs), env(safe-area-inset-top))
       max(var(--spacing-xs), env(safe-area-inset-right))
@@ -31,11 +33,24 @@
     pointer-events: none;
   }
 
-  @media (min-width: 40rem) {
-    .hg-rail {
-      grid-template: 'caption dock utilities' 1fr / 1fr auto 1fr;
-      align-items: end;
-    }
+  .hg-rail-foot {
+    grid-area: foot;
+    align-self: end;
+    inline-size: 100%;
+  }
+
+  .hg-rail-hub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    inline-size: min(100%, 28rem);
+    margin-inline: auto;
+    padding: 0.375rem 0.375rem 0.25rem;
+    border-radius: 1.5rem;
+    background: var(--rail-bg);
+    color: var(--rail-fg);
+    pointer-events: auto;
   }
 
   .hg-rail-group {
@@ -49,11 +64,9 @@
   }
 
   .hg-dock {
-    grid-area: dock;
-    align-self: end;
-    justify-self: center;
+    display: flex;
+    align-items: center;
     inline-size: 100%;
-    max-inline-size: 26rem;
     padding: 0.125rem;
     border-radius: 1.25rem;
   }
@@ -63,24 +76,81 @@
     min-inline-size: 0;
   }
 
-  @media (min-width: 40rem) {
-    .hg-dock {
-      inline-size: 23rem;
-    }
+  /* Replay and Random share one filled capsule, not two separate pills. */
+  .hg-dock > li.hg-dock-actions {
+    display: flex;
+    flex: 1.7 1 0;
+    align-items: stretch;
+    background: var(--rail-fg);
+    color: var(--rail-bg);
+    border-radius: 1.125rem;
+    overflow: hidden;
+  }
+
+  .hg-dock-actions .hg-dock-button[data-primary] {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .hg-dock-actions
+    .hg-dock-button[data-primary]:not(:disabled):is(:hover, [data-force-state='hover']) {
+    background: color-mix(in srgb, var(--rail-bg) 14%, transparent);
+  }
+
+  .hg-dock-actions
+    .hg-dock-button[data-primary]:not(:disabled):is(:active, [data-force-state='active']) {
+    background: color-mix(in srgb, var(--rail-bg) 24%, transparent);
+  }
+
+  .hg-dock-actions .hg-dock-button + .hg-dock-button {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--rail-bg) 22%, transparent);
   }
 
   .hg-utilities {
     grid-area: utilities;
     justify-self: end;
+    /* Sit to the left of Wut?, which occupies the true top-right. */
+    margin-inline-end: 4.25rem;
   }
 
   .hg-caption {
-    grid-area: caption;
-    justify-self: start;
+    display: flex;
+    align-items: center;
     gap: 0.5rem;
     min-block-size: 2.75rem;
     padding-inline: 1rem 0.875rem;
+    text-decoration: none;
+    color: inherit;
     transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .hg-caption--hub {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding-block: 0.375rem 0.125rem;
+    padding-inline: 1.125rem;
+    border-radius: 1.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .hg-caption__row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+  }
+
+  .hg-caption__title {
+    font-size: 0.9375rem;
+    font-weight: 500;
   }
 
   .hg-icon-button {
@@ -119,8 +189,12 @@
     scale: 0.92;
   }
 
-  .hg-dock-button[data-primary]:active svg {
+  .hg-dock-button[data-icon='replay']:active svg {
     rotate: -180deg;
+  }
+
+  .hg-dock-button[data-icon='shuffle']:active svg {
+    rotate: 90deg;
   }
 
   :is(.hg-icon-button, .hg-caption):not(:disabled):is(:hover, [data-force-state='hover']) {
@@ -246,6 +320,7 @@
 
   .hg-card__caption {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 0.4rem;
     margin-top: 0.375rem;
@@ -262,21 +337,16 @@
     scale: 1.03;
   }
 
-  /* Stretches the title link over the card, so the whole card is one target with one name. */
-  .hg-card__link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+  /* The whole card is one link, so a click on the still opens that piece. */
+  .hg-card__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
     border-radius: 0.5rem;
   }
 
-  .hg-card__link:focus-visible {
-    outline: none;
-    box-shadow: none;
-  }
-
-  .hg-card__link:focus-visible::after,
-  .hg-card[data-force-state='focus'] .hg-card__link::after {
+  .hg-card__link:focus-visible,
+  .hg-card[data-force-state='focus'] .hg-card__link {
     outline: 2px solid var(--focus-outer);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--focus-inner);
@@ -330,12 +400,18 @@
     display: inline-flex;
     align-items: center;
     min-block-size: 2.75rem;
-    padding-inline: 0.75rem;
-    border-radius: 999px;
+    padding-inline: 0.375rem;
+    border-radius: 0.25rem;
+    color: var(--color-muted);
+    font-size: var(--text-small);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-decoration: none;
     transition: color var(--duration-fast) var(--ease-out);
   }
 
-  .hg-nav-link:hover {
+  .hg-nav-link:hover,
+  .hg-nav-link--current {
     color: var(--color-ink);
   }
 
@@ -345,14 +421,174 @@
     min-block-size: 100dvh;
   }
 
-  .hg-page__header {
+  .hg-shell-chrome {
+    z-index: 46;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.125rem;
+    pointer-events: none;
+  }
+
+  .hg-shell-chrome__bar {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-xs);
-    padding: var(--spacing-xs) max(var(--spacing-xs), env(safe-area-inset-right)) 0
-      max(var(--spacing-xs), env(safe-area-inset-left));
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    inline-size: 100%;
+    pointer-events: none;
+  }
+
+  .hg-wordmark,
+  .hg-shell-chrome__bar .hg-nav-link,
+  .hg-local-nav {
+    pointer-events: auto;
+  }
+
+  .hg-shell-chrome--page {
+    position: relative;
+    inset: auto;
+    align-items: stretch;
+    padding-block-start: max(var(--spacing-xs), env(safe-area-inset-top));
+    padding-block-end: 0;
+    padding-inline-start: max(1.25rem, env(safe-area-inset-left));
+    padding-inline-end: max(1.25rem, env(safe-area-inset-right));
+    max-inline-size: none;
+  }
+
+  .hg-shell-chrome--piece {
+    position: fixed;
+    top: max(var(--spacing-xs), env(safe-area-inset-top));
+    right: max(var(--spacing-xs), env(safe-area-inset-right));
+    left: max(var(--spacing-xs), env(safe-area-inset-left));
+    max-inline-size: none;
+  }
+
+  .hg-shell-chrome--piece .hg-nav-link {
+    color: color-mix(in srgb, var(--shell-chrome-fg, var(--color-ink)) 68%, transparent);
+  }
+
+  .hg-shell-chrome--piece .hg-nav-link:hover,
+  .hg-shell-chrome--piece .hg-nav-link--current {
+    color: var(--shell-chrome-fg, var(--color-ink));
+  }
+
+  .hg-wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: 900;
+    font-size: 1.125rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--shell-chrome-fg, var(--color-ink));
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+
+  .hg-wordmark__clip {
+    position: relative;
+  }
+
+  .hg-wordmark__short,
+  .hg-wordmark__long {
+    white-space: nowrap;
+  }
+
+  .hg-wordmark__name,
+  .hg-wordmark__year {
+    font-size: 1em;
+  }
+
+  .hg-wordmark__tld {
+    font-size: 0.62em;
+    letter-spacing: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hg-wordmark__short {
+      display: none;
+    }
+
+    .hg-wordmark__long {
+      position: static;
+      opacity: 1;
+    }
+
+    .hg-wordmark__clip {
+      width: auto;
+      overflow: visible;
+    }
+  }
+
+  .hg-local-nav {
+    display: inline-flex;
+    align-items: stretch;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    border: 1px dashed var(--color-line);
+    border-radius: 0.1875rem;
+    background: color-mix(in srgb, var(--color-paper) 94%, transparent);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+  }
+
+  .hg-local-nav--page,
+  .hg-local-nav--piece {
+    position: static;
+    margin: 0;
+    max-inline-size: 100%;
+  }
+
+  .hg-local-nav__label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.3125rem;
+    border-inline-end: 1px solid var(--color-line);
+    color: var(--color-muted);
+  }
+
+  .hg-local-nav__links {
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hg-local-nav__links > li {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .hg-local-nav__links > li + li {
+    border-inline-start: 1px solid var(--color-line);
+  }
+
+  .hg-local-nav__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.375rem;
+    border-radius: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .hg-local-nav__link:hover,
+  .hg-local-nav__link:focus-visible {
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    color: var(--color-ink);
+  }
+
+  .hg-local-nav__link.text-ink {
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   }
 
   .hg-page__main {
@@ -363,7 +599,7 @@
       max(var(--spacing-m), env(safe-area-inset-left));
   }
 
-  /* Lines up with the site name in the header. */
+  /* Lines up with the page chrome. */
   .hg-page__main--compact {
     max-inline-size: none;
     padding: var(--spacing-xs) max(1.25rem, env(safe-area-inset-right)) var(--spacing-m)
@@ -446,7 +682,8 @@
     }
 
     .hg-dock-button:not(:disabled):active,
-    .hg-dock-button[data-primary]:active svg {
+    .hg-dock-button[data-icon='replay']:active svg,
+    .hg-dock-button[data-icon='shuffle']:active svg {
       scale: none;
       rotate: none;
     }

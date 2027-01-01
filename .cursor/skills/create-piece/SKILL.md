@@ -9,7 +9,7 @@ Follow the scaffold in `README.md`. Use the locked vocabulary in `AGENTS.md`.
 
 ## Steps
 
-1. Copy `src/pieces/_template` to `src/pieces/<slug>`. The slug is lowercase and hyphenated, becomes the URL (`/<slug>`), and must not be a reserved route such as `archive`, `about` or `styleguide`.
+1. Copy `src/pieces/_template` to `src/pieces/<slug>`. The slug is lowercase and hyphenated, becomes the URL (`/<slug>`), and must not be a reserved route such as `archive`, `gallery`, `lab`, `about` or `styleguide`.
 2. Choose the next unused three-digit catalogue number. Never reuse a number.
 3. Fill in `meta.ts`: `id`, `slug` matching the folder, `title`, one-line `summary`, `status: 'lab'`, `date`, `capabilities`, and `controls` colors with at least 4.5:1 contrast.
 4. Keep the wordmark in the piece unless the brief says otherwise. Build the scene in `index.tsx`. The module receives `soundOn` and `reducedMotion`.

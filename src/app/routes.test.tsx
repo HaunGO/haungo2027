@@ -117,7 +117,7 @@ describe('entering at /', () => {
   it('falls back to the Gallery when nothing is published', async () => {
     const { router } = renderApp('/', createRegistry([draft]));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/archive');
+      expect(router.state.location.pathname).toBe('/gallery');
     });
   });
 
@@ -196,19 +196,21 @@ describe('piece routes', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Browse the Gallery' })).toHaveAttribute(
       'href',
-      '/archive',
+      '/gallery',
     );
   });
 });
 
 describe('dock', () => {
-  it('orders the dock as Previous, Replay, Next, Random, Gallery', async () => {
+  it('orders the dock as Previous, Replay, Random, Next, Gallery', async () => {
     renderApp('/alpha');
     await screen.findByText('Looping piece');
     const captions = [...rail().querySelectorAll('.hg-dock .hg-dock-button__caption')].map(
       (node) => node.textContent,
     );
-    expect(captions).toEqual(['Previous', 'Replay', 'Next', 'Random', 'Gallery']);
+    expect(captions).toEqual(['Previous', 'Replay', 'Random', 'Next', 'Gallery']);
+    expect(within(rail()).getByRole('button', { name: 'Replay' })).toHaveAttribute('data-primary');
+    expect(within(rail()).getByRole('button', { name: 'Random' })).toHaveAttribute('data-primary');
   });
 
   it('links Previous and Next through the catalogue by number', async () => {
@@ -233,7 +235,8 @@ describe('dock', () => {
     expect(controls.queryByRole('button', { name: 'Random' })).not.toBeInTheDocument();
     expect(controls.queryByRole('button', { name: 'Sound' })).not.toBeInTheDocument();
     expect(controls.getByRole('button', { name: 'Replay' })).toBeVisible();
-    expect(controls.getByRole('link', { name: 'Gallery' })).toHaveAttribute('href', '/archive');
+    expect(controls.getByRole('button', { name: 'Replay' })).toHaveAttribute('data-primary');
+    expect(controls.getByRole('link', { name: 'Gallery' })).toHaveAttribute('href', '/gallery');
     expect(controls.getByRole('link', { name: '001 Alpha, info' })).toHaveAttribute(
       'href',
       '/alpha/info',
@@ -466,7 +469,7 @@ describe('info dialog', () => {
 
 describe('site pages', () => {
   it('lists published pieces in the Gallery, each linking to its piece', async () => {
-    const { router, user } = renderApp('/archive');
+    const { router, user } = renderApp('/gallery');
     expect(await screen.findByRole('heading', { level: 1, name: 'Gallery' })).toBeInTheDocument();
     expect(document.title).toBe('Gallery · HaunGo.net');
     const titles = screen
@@ -480,9 +483,81 @@ describe('site pages', () => {
     expect(router.state.location.pathname).toBe('/beta');
   });
 
+  it('keeps the live site nav to Wut?', async () => {
+    renderApp('/gallery');
+    const nav = await screen.findByRole('navigation', { name: 'Site' });
+    expect(within(nav).getByRole('link', { name: 'Wut?' })).toHaveAttribute('href', '/about');
+    expect(within(nav).queryByRole('link', { name: 'Gallery' })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Archive' })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Lab' })).not.toBeInTheDocument();
+  });
+
+  it('shows Archive, Lab and Styleguide in the local nav during development', async () => {
+    const { user, router } = renderApp('/gallery');
+    const local = await screen.findByRole('navigation', { name: 'Local' });
+    expect(within(local).getByRole('link', { name: 'Archive' })).toHaveAttribute(
+      'href',
+      '/archive',
+    );
+    expect(within(local).getByRole('link', { name: 'Lab' })).toHaveAttribute('href', '/lab');
+    expect(within(local).getByRole('link', { name: 'Styleguide' })).toHaveAttribute(
+      'href',
+      '/styleguide',
+    );
+
+    await user.click(within(local).getByRole('link', { name: 'Lab' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lab' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/lab');
+  });
+
+  it('keeps the local nav on a piece during development', async () => {
+    renderApp('/alpha');
+    expect(await screen.findByRole('navigation', { name: 'Local' })).toBeInTheDocument();
+  });
+
+  it('shows Wut? in the site nav on a piece', async () => {
+    renderApp('/alpha');
+    const nav = await screen.findByRole('navigation', { name: 'Site' });
+    expect(within(nav).getByRole('link', { name: 'Wut?' })).toHaveAttribute('href', '/about');
+    expect(within(nav).queryByRole('link', { name: 'Gallery' })).not.toBeInTheDocument();
+  });
+
+  it('lists every registered piece in the Archive, including lab work', async () => {
+    renderApp('/archive');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Archive' })).toBeInTheDocument();
+    expect(document.title).toBe('Archive · HaunGo.net');
+    const titles = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(titles).toEqual(['Draft', 'Alpha', 'Beta', 'Gamma', 'fragile', 'missing']);
+    expect(screen.getByRole('link', { name: '000 lab Draft' })).toHaveAttribute('href', '/draft');
+  });
+
   it('shows an empty Gallery when nothing is published', async () => {
-    renderApp('/archive', createRegistry([draft]));
+    renderApp('/gallery', createRegistry([draft]));
     expect(await screen.findByText(/Nothing is published yet/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+  });
+
+  it('lists unfinished pieces on the Lab page', async () => {
+    renderApp('/lab');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lab' })).toBeInTheDocument();
+    expect(document.title).toBe('Lab · HaunGo.net');
+    const titles = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(titles).toEqual(['Draft', 'fragile', 'missing']);
+    expect(screen.getByRole('link', { name: '000 lab Draft' })).toHaveAttribute('href', '/draft');
+    expect(screen.queryByRole('link', { name: '001 Alpha' })).not.toBeInTheDocument();
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex',
+    );
+  });
+
+  it('shows an empty Lab when every piece is published', async () => {
+    renderApp('/lab', createRegistry([alpha, beta, gamma]));
+    expect(await screen.findByText(/Nothing is in the lab yet/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
   });
 
@@ -494,7 +569,9 @@ describe('site pages', () => {
       'https://brandonhaun.com/',
     );
 
-    await user.click(screen.getByRole('link', { name: 'styleguide' }));
+    const colophon = screen.getByRole('heading', { name: 'Colophon' }).closest('section');
+    if (!colophon) throw new Error('Colophon section is missing');
+    await user.click(within(colophon).getByRole('link', { name: 'styleguide' }));
 
     await screen.findByRole('heading', { level: 1, name: 'Styleguide' });
     expect(router.state.location.pathname).toBe('/styleguide');

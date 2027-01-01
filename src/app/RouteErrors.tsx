@@ -30,7 +30,7 @@ export function PieceError() {
           <button type="button" className="hg-button" onClick={retryPiece}>
             Retry
           </button>
-          <Link to="/archive" className="hg-button">
+          <Link to="/gallery" className="hg-button">
             Browse the Gallery
           </Link>
         </ErrorState>
@@ -55,7 +55,7 @@ export function RootError() {
         <button type="button" className="hg-button" onClick={reload}>
           Reload
         </button>
-        <a href="/archive" className="hg-button">
+        <a href="/gallery" className="hg-button">
           Browse the Gallery
         </a>
       </ErrorState>

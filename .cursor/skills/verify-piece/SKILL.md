@@ -21,4 +21,4 @@ Check behavior. Do not claim a pass without running it.
 - `npm run check`
 - `npm run e2e`
 
-Lab pieces stay reachable by direct URL and by Previous/Next. They stay out of the Gallery and random entry until published.
+Lab pieces stay reachable by direct URL, Previous/Next, the Archive and the Lab. They stay out of the Gallery and random entry until published.

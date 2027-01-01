@@ -2,10 +2,10 @@ import { useEffect, useState, ViewTransition } from 'react';
 import { Outlet, useLoaderData, useLocation, useNavigate } from 'react-router';
 import { ControlRail } from '../components/ControlRail';
 import { InfoDialog } from '../components/InfoDialog';
+import { ShellChrome } from '../components/ShellChrome';
 import { CONTENT_ID, SkipLink } from '../components/SkipLink';
 import { pickRandom, type ControlState } from '../pieces/selection';
 import type { Piece, PieceComponent } from '../pieces/types';
-import { useFullscreen } from './fullscreen';
 import { useDocumentTitle, useNoIndex, useThemeColor } from './head';
 import { rememberLastSeen, setSoundOn, useReducedMotion, useSoundOn } from './preferences';
 import { StageBoundary } from './StageBoundary';
@@ -51,7 +51,6 @@ export function PieceRoute() {
   const navigate = useNavigate();
   const soundOn = useSoundOn();
   const reducedMotion = useReducedMotion();
-  const fullscreen = useFullscreen();
   const [replay, setReplay] = useState({ slug: piece.slug, count: 0 });
   const replayCount = replay.slug === piece.slug ? replay.count : 0;
   const restart = () => {
@@ -90,11 +89,12 @@ export function PieceRoute() {
           </div>
         </main>
       </ViewTransition>
+      <ShellChrome colors={piece.controls} localPlacement="piece" />
       <ControlRail
         number={piece.id}
         title={piece.title}
         infoTo={`/${piece.slug}/info`}
-        archiveTo="/archive"
+        archiveTo="/gallery"
         previousTo={previous ? `/${previous.slug}` : undefined}
         nextTo={next ? `/${next.slug}` : undefined}
         previousLabel={previous ? `Previous: ${previous.id} ${previous.title}` : 'Previous'}
@@ -110,9 +110,6 @@ export function PieceRoute() {
                 },
               }
             : undefined
-        }
-        fullscreen={
-          fullscreen.supported ? { on: fullscreen.active, onToggle: fullscreen.toggle } : undefined
         }
         colors={piece.controls}
       />

@@ -6,7 +6,16 @@ import { intersects, type Box } from './helpers';
 const LEGACY_PAGE = readFileSync(join(import.meta.dirname, 'fixtures/legacy-origin.html'), 'utf8');
 
 test('no page scrolls sideways', async ({ page }) => {
-  for (const path of ['/001', '/001/info', '/archive', '/about', '/styleguide', '/nope']) {
+  for (const path of [
+    '/001',
+    '/001/info',
+    '/gallery',
+    '/archive',
+    '/lab',
+    '/about',
+    '/styleguide',
+    '/nope',
+  ]) {
     await page.goto(path);
     await expect(page.locator('h1').first()).toBeAttached();
     const overflow = await page.evaluate(
@@ -57,7 +66,7 @@ test('a rail with every control fits a 320px screen', async ({ page }) => {
   for (const pixels of overflow) expect(pixels).toBeLessThanOrEqual(0);
 });
 
-test('the dock keeps its five controls on one row, each big enough for a thumb', async ({
+test('the dock keeps its player controls on one row, each big enough for a thumb', async ({
   page,
 }) => {
   for (const size of [

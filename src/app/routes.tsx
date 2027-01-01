@@ -2,7 +2,7 @@ import { data, redirect, replace, type RouteObject } from 'react-router';
 import type { Registry } from '../pieces/registry';
 import { getControlState, pickRandom } from '../pieces/selection';
 import type { Piece } from '../pieces/types';
-import type { GalleryData } from '../pages/GalleryPage';
+import type { CollectionData } from '../pages/CollectionPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { PieceRoute, InfoRoute, type PieceData, type InfoData } from './PieceRoute';
 import { readLastSeen } from './preferences';
@@ -50,10 +50,29 @@ export function createRoutes(registry: Registry): RouteObject[] {
       HydrateFallback: Nothing,
       children: [
         {
-          path: 'archive',
-          loader: (): GalleryData => ({ pieces: registry.published }),
+          path: 'gallery',
+          loader: (): CollectionData => ({ pieces: registry.published, collection: 'gallery' }),
           lazy: async () => ({
-            Component: (await loaded(import('../pages/GalleryPage'), 'The Gallery')).GalleryPage,
+            Component: (await loaded(import('../pages/CollectionPage'), 'The Gallery'))
+              .CollectionPage,
+          }),
+        },
+        {
+          path: 'archive',
+          loader: (): CollectionData => ({ pieces: registry.all, collection: 'archive' }),
+          lazy: async () => ({
+            Component: (await loaded(import('../pages/CollectionPage'), 'The Archive'))
+              .CollectionPage,
+          }),
+        },
+        {
+          path: 'lab',
+          loader: (): CollectionData => ({
+            pieces: registry.all.filter((piece) => piece.status === 'lab'),
+            collection: 'lab',
+          }),
+          lazy: async () => ({
+            Component: (await loaded(import('../pages/CollectionPage'), 'The Lab')).CollectionPage,
           }),
         },
         {
@@ -75,7 +94,7 @@ export function createRoutes(registry: Registry): RouteObject[] {
             // Consume a refresh here so the piece `/` chooses is not re-rolled again.
             takeReloadReroll();
             const target = pickRandom(registry.published, readLastSeen());
-            const to = target ? `/${target.slug}` : '/archive';
+            const to = target ? `/${target.slug}` : '/gallery';
             return rendered ? redirect(to) : replace(to);
           },
         },

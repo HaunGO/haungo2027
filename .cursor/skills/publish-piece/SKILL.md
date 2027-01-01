@@ -20,4 +20,4 @@ Read `docs/CREATIVE_DIRECTION.md`. A piece is ready when the concept is distinct
 5. Record the decision with `record-decision` when the publish is a real project choice.
 6. Run `npm run check` and `npm run e2e`. Use `verify-piece` for the interactive checks.
 
-Lab pieces stay out of the Gallery and random entry. Previous and Next still walk every piece in catalogue order.
+Lab pieces stay out of the Gallery and random entry. They remain on the Archive and the Lab. Previous and Next still walk every piece in catalogue order.

@@ -295,7 +295,6 @@ function RailSpecimen({
   const previousTo: To | undefined = at === 'start' ? undefined : SPECIMEN_LINK;
   const nextTo: To | undefined = at === 'end' ? undefined : SPECIMEN_LINK;
   const [soundOn, setSoundOn] = useState(false);
-  const [fullscreenOn, setFullscreenOn] = useState(false);
 
   return (
     <figure>
@@ -316,12 +315,6 @@ function RailSpecimen({
             on: soundOn,
             onToggle: () => {
               setSoundOn((value) => !value);
-            },
-          }}
-          fullscreen={{
-            on: fullscreenOn,
-            onToggle: () => {
-              setFullscreenOn((value) => !value);
             },
           }}
           colors={piece.colors}
@@ -495,10 +488,10 @@ export function StyleguidePage() {
 
       <Section id="controls">
         <p className="max-w-[40rem] text-muted">
-          The dock sits over every piece. Previous and Next stay visible: they disable at the first
-          and last pieces, and otherwise stay in the tab order and name their destination. Other
-          controls that do not apply are hidden. The dock wraps onto two rows on narrow screens.
-          Sound and Fullscreen toggle here so you can try their pressed states.
+          The catalogue title opens info from the center, in one hub with Previous, Replay, Random,
+          Next and Gallery. Replay and Random share one filled capsule between the steps. Previous
+          and Next stay visible and disable at the ends of the catalogue. Sound toggles here so you
+          can try its pressed state.
         </p>
         <div className="mt-m grid gap-m">
           <RailSpecimen label="Dock" piece={DARK_PIECE} />
@@ -566,7 +559,7 @@ export function StyleguidePage() {
 
         <h3 className="mt-l font-display text-[1.125rem] text-ink">Gallery cards</h3>
         <p className="mt-s max-w-[40rem] text-muted">
-          Each published piece is one card: the wordmark, with the catalogue number and title on one
+          Each piece is one card: an interaction still, with the catalogue number and title on one
           line below. The whole card is a single link named with the number and the title.
         </p>
         <ul className="hg-archive">
@@ -584,6 +577,7 @@ export function StyleguidePage() {
               title: 'Missing preview',
               preview: undefined,
               previewSm: undefined,
+              status: 'published',
             }}
             headingLevel="h3"
           />

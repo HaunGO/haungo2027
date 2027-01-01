@@ -7,27 +7,27 @@ React, strict TypeScript, Vite; Tailwind CSS, CSS/SCSS, CSS Modules, custom prop
 ## Application boundaries
 ```text
 src/
-  app/           # router and routes, shell layout, stage, preferences, preloader, fullscreen, chunk recovery
+  app/           # router and routes, shell layout, stage, preferences, preloader, chunk recovery
   components/    # real shared UI: dock, icon buttons, info dialog, page frame, error state
   pieces/        # typed registry, selection, _template wordmark kit and one directory per piece
-  pages/         # Gallery, about/contact, styleguide, not found
+  pages/         # Gallery, Archive, Lab, about/contact, styleguide, not found
   styles/        # minimal shared tokens, base and component styles
   utils/         # small shared utilities only
   test/          # Vitest setup and fixtures
 e2e/             # Playwright and axe specs, the legacy fixture, preview capture
 ```
-The lab index page waits for step 4. Lab pieces carry `noindex` and stay out of the Gallery and random entry. Previous and Next still step through every registered piece in catalogue order. Keep Tailwind primarily for shared UI; pieces may use any of the approved styling methods. This is a suggested convention, not a restriction. Avoid global style leakage, excessive shared state and speculative abstractions.
+The Archive at `/archive` lists every registered piece, including lab work. The Gallery at `/gallery` lists published pieces only. The Lab at `/lab` lists unfinished pieces and carries `noindex`. The live header is the wordmark at top-left and Wut? at top-right, on pieces and pages. Gallery is reached from the dock. Local development adds a Local nav with Archive, Lab and Styleguide; production builds omit it. Lab pieces carry `noindex` and stay out of the Gallery and random entry. Previous and Next still step through every registered piece in catalogue order. Keep Tailwind primarily for shared UI; pieces may use any of the approved styling methods. This is a suggested convention, not a restriction. Avoid global style leakage, excessive shared state and speculative abstractions.
 
 ## Piece contract (agreed: ADR-014, ADR-015)
 A typed registry exposes lightweight metadata: stable ID/slug, title, summary, preview, publication status, optional variant and capability flags, documentation, and a lazy module loader. Keep heavy imports out of registry metadata. Each module owns its art, assets, styles and lifecycle, and exposes introductory replay and optional audio controls through a small typed interface when needed. Document how to scaffold a new piece. Validate duplicate IDs and missing metadata in tests/build checks.
 
-The shell owns navigation, routing, fullscreen (feature-detected), sound preference (off by default), autoplay and shared loading/error states. Published entries only are eligible for random entry, Random and the Gallery. Previous and Next walk every registered piece by catalogue number. A direct URL takes precedence over random selection. Refreshing a piece opens a different published piece. Browser back/forward should work; configure static-host routing fallback as needed.
+The shell owns navigation, routing, sound preference (off by default), autoplay and shared loading/error states. Published entries only are eligible for random entry, Random and the Gallery. The Archive lists every registered piece. The Lab lists unfinished pieces. Previous and Next walk every registered piece by catalogue number. A direct URL takes precedence over random selection. Refreshing a piece opens a different published piece. Browser back/forward should work; configure static-host routing fallback as needed.
 
 ## Lifecycle and loading
 Load the selected module and only required assets. One lightweight signature preloader, available without GSAP or WebGL, appears only on meaningful waits. Real progress if measurable; otherwise indeterminate. No forced delay. Ignore stale loads on fast navigation; provide retry and a route to another piece. Use interruptible transitions, custom hooks where warranted and crossfade fallback. Dispose animation timelines, listeners, timers, RAF loops, media, WebGL resources and observers on exit. Avoid running inactive pieces in the background. Respect reduced motion and stop/pause effects where needed.
 
 ## Responsive and accessible
-Every piece must work across desktop/tablet/mobile, using responsive composition, touch/pointer/keyboard alternatives and feature detection. Device motion is optional and permission-gated. Support current Chrome, Safari, Firefox and Edge. Target WCAG 2.2 AA, including keyboard access, visible focus, semantic controls, appropriate contrast, applicable motion safeguards and meaningful alternatives for canvas/WebGL. Fullscreen and unsupported APIs must degrade safely.
+Every piece must work across desktop/tablet/mobile, using responsive composition, touch/pointer/keyboard alternatives and feature detection. Device motion is optional and permission-gated. Support current Chrome, Safari, Firefox and Edge. Target WCAG 2.2 AA, including keyboard access, visible focus, semantic controls, appropriate contrast, applicable motion safeguards and meaningful alternatives for canvas/WebGL. Unsupported APIs must degrade safely.
 
 ## Verification and maintainability
 ESLint, Prettier, strict types and essential automated tests. Proposed tests: registry validation, published-only selection, deep links, control states, preference behavior, loading errors and navigation cleanup. Use Lighthouse per piece and monitor CWV when field data is available. Manually check responsive, accessibility and visual behavior; automated scores alone do not establish compliance. Establish size/performance budgets from early measurements rather than inventing arbitrary ceilings. Keep a concise decision log and document scaffolding; do not introduce Storybook or a large UI framework without a reason.
@@ -64,7 +64,7 @@ Served with Brotli, as Vercel does, the same pages transfer 97 KiB and 121 KiB w
 
 **Tests:** 89 Vitest unit and fixture tests. 180 Playwright tests, 30 in each of desktop Chromium, Firefox and WebKit, iPad Pro 11 (WebKit), iPhone 17 (WebKit) and Pixel 9 (Chromium). axe reports no WCAG 2.2 AA violations on six routes in every project. With the dock hidden, Origin matches the pre-rebirth page with 0% differing pixels in all six.
 
-**Manual:** Safari 27: rendering, keyboard focus, info view open and close with focus return, and fullscreen. The accessibility tree was reviewed for `/origin`, its info view and `/archive`. Chrome and Firefox were exercised through Playwright's Chromium and Firefox rather than by hand, and Edge only through Chromium. A VoiceOver pass and a real phone (`npm run dev -- --host`) are still to do.
+**Manual:** Safari 27: rendering, keyboard focus, and info view open and close with focus return. The accessibility tree was reviewed for `/origin`, its info view and `/archive`. Chrome and Firefox were exercised through Playwright's Chromium and Firefox rather than by hand, and Edge only through Chromium. A VoiceOver pass and a real phone (`npm run dev -- --host`) are still to do.
 
 ## Budgets
 Set from the baseline with room for ordinary growth. Check them at the end of each step with `npm run build` and three Lighthouse runs against `npm run preview` (`npx lighthouse@13.8.0 <url>`, adding `--preset=desktop` for desktop), and automate the check once CI arrives with the preview deployment. Going over a budget needs a reason in DECISIONS.md, not just a higher number.

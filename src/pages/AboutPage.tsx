@@ -16,8 +16,8 @@ export function AboutPage() {
           </p>
           <p className="mt-xs text-muted">
             Each visit or refresh opens a random piece. The controls along the bottom move between
-            pieces, replay an intro, turn sound on, go fullscreen or open the{' '}
-            <Link to="/archive" className="hg-inline-link">
+            pieces, replay an intro, turn sound on or open the{' '}
+            <Link to="/gallery" className="hg-inline-link">
               Gallery
             </Link>
             . Sound stays off until you turn it on.
