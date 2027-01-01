@@ -34,8 +34,8 @@
   min-height: 100svh;
   width: 100%;
   display: grid;
-  grid-template-rows: 1fr auto 1fr;
-  align-items: center;
+  grid-template-rows: 1fr;
+  place-items: center;
   padding: clamp(18px, 4vw, 64px);
   position: relative;
   isolation: isolate;
@@ -732,7 +732,7 @@
 .piece {
   width: min(100%, 1580px);
   margin: auto;
-  --year-size: clamp(84px, min(34vw, 36svh), 340px);
+  --year-size: clamp(96px, min(38vw, 48svh), 420px);
 }
 .year {
   width: 100%;
@@ -812,7 +812,7 @@
 @media (max-height: 520px) and (min-width: 601px) {
   .scene {
     padding: 16px 28px;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: 1fr;
   }
   .piece {
     --year-size: clamp(95px, 52svh, 320px);
@@ -836,14 +836,13 @@
   container-type: inline-size;
 }
 .wordmarkSlot {
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--paper);
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.25rem, 3.5vw, 2.25rem);
 }
 .wordmarkSlot img {
   display: block;
-  width: min(7.5rem, 28vw);
+  width: min(12.5rem, 46vw);
   height: auto;
 }
 .sign:focus-visible {
@@ -876,11 +875,4 @@
   padding-bottom: calc(var(--hg-rail-clearance) + 0.75rem);
   overflow-x: hidden;
   overflow-y: auto;
-}
-.piece:has(.measurements[open]) {
-  --year-size: clamp(64px, min(22vw, 26svh), 240px);
-}
-.measurements[open] {
-  max-height: min(11.5rem, calc(100svh - var(--hg-rail-clearance) - 18rem));
-  overflow: auto;
 }

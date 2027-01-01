@@ -8,9 +8,9 @@ React hosts an SVG instrument and a Canvas particle layer. One shared UTC clock 
 
 ### Notes
 
-- **Reduced motion:** honors the shell preference and OS setting; date changes are immediate, Play steps one day, Christmas uses a static gold accent, and fireworks render as a static display. Live mode updates the present-time reading without accelerated motion.
-- **Keyboard / SR:** Tab to the clock, luminaries, zodiac, seasonal markers, planets, stars and controls. Clock arrows step one day (Shift: 30 days); Enter/Space plays or pauses. Moon Enter/Space advances to the next principal phase. Native range inputs and measurements offer alternate exploration. The dial groups and controls have accessible labels.
-- **Pause:** Play/Pause stops accelerated time; dragging or using the slider freezes the selected date. Now returns to real time. Celebrations end automatically in under five seconds.
+- **Reduced motion:** honors the shell preference and OS setting; date changes are immediate, play steps one day, Christmas uses a static gold accent, and fireworks render as a static display. Live mode updates the present-time reading without accelerated motion.
+- **Keyboard / SR:** Tab to the clock, luminaries, zodiac, seasonal markers, planets and stars. Clock arrows step one day (Shift: 30 days); Enter/Space plays or pauses. Moon Enter/Space advances to the next principal phase. The dial and bodies have accessible labels.
+- **Pause:** Enter/Space on the clock stops accelerated time; dragging the Moon, Sun or dial freezes the selected date. Celebrations end automatically in under five seconds.
 - **Date range:** December 25, 2026 00:00 UTC through December 31, 2027 23:59:59.999 UTC. Fireworks follow the viewer's local civil midnight; ordinary clock coordinates remain UTC.
 - No eclipse effect or audio. Christmas is the primary symbolic celebration.
 

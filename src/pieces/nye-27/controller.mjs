@@ -20,8 +20,10 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     frames = new Set(),
     timers = new Set();
   let disposed = false;
-  const on = (target, event, handler) =>
+  const on = (target, event, handler) => {
+    if (!target) return;
     target.addEventListener(event, handler, { signal: abort.signal });
+  };
   const raf = (fn) => {
     const id = window.requestAnimationFrame((t) => {
       frames.delete(id);
@@ -588,7 +590,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
         Math.round(mo.illuminated * 100) +
         '% illuminated' +
         (aspect.weight > 0.42 ? ' · ' + aspect.name : '');
-    phaseName.textContent = phaseLabel;
+    if (phaseName) phaseName.textContent = phaseLabel;
     moon.setAttribute(
       'aria-label',
       phaseLabel + '. Drag for time; tap for next lunar quarter phase.',
@@ -619,18 +621,20 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       date.toISOString().slice(11, 16) +
       ' UTC';
     const label = dateText + '<small>' + data[sign][1] + ' · ' + seasons[season].name + '</small>';
-    if (label !== lastLabel) {
+    if (month && label !== lastLabel) {
       month.firstChild.nodeValue = dateText + ' ';
       month.querySelector('small').textContent = data[sign][1] + ' · ' + seasons[season].name;
       lastLabel = label;
     }
-    timeSlider.value = String(
-      clockMs >= MAX ? TIMELINE_DAYS : clamp((clockMs - START) / DAY, 0, TIMELINE_DAYS),
-    );
-    timeSlider.setAttribute('aria-valuetext', dateText);
+    if (timeSlider) {
+      timeSlider.value = String(
+        clockMs >= MAX ? TIMELINE_DAYS : clamp((clockMs - START) / DAY, 0, TIMELINE_DAYS),
+      );
+      timeSlider.setAttribute('aria-valuetext', dateText);
+    }
     const p = sky[selected] || mo;
-    measurement.textContent = positionLabel(selected, p);
-    if (details.open) {
+    if (measurement) measurement.textContent = positionLabel(selected, p);
+    if (details?.open) {
       const tomorrow = ephemeris(clockMs + DAY * 0.2);
       rows.innerHTML = Object.entries(sky)
         .map(([name, p]) => {
@@ -658,6 +662,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     }
   }
   function updateControl() {
+    if (!lunarToggle || !playIcon || !playLabel || !nowButton) return;
     const fast = mode === 'play';
     playIcon.textContent = reduce ? '→' : fast ? 'Ⅱ' : '▶';
     playLabel.textContent = reduce ? 'Day' : fast ? 'Pause' : 'Play';
@@ -939,7 +944,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
         'starMarks',
         'measurementRows',
       ])
-        $(id).replaceChildren();
+        $(id)?.replaceChildren();
       for (const name of ['stage-glory', 'stage-fireworks', 'moon-dragging'])
         stage.classList.remove(classes[name]);
       $('fireworks').width = 0;

@@ -17,6 +17,8 @@ Record future decisions with date, context, choice, alternatives and consequence
 
 ## Vocabulary · 2026-12-31
 
+**ADR-072 · 009 shows only 2O27 and the gold wordmark.** *Context:* the imported sky clock arrived with date, phase, coordinates, Play, Live, Sky measurements, hints and header labels around the year. *Choice:* strip those readouts and controls from the piece surface. Keep 2O27 with the celestial clock as the O, and place the HaunGo.net wordmark in gold beneath it. Clock drag, keyboard time, Christmas glory and New Year fireworks stay on the year itself. *Alternatives:* keep the instrument chrome; replace the year with a wordmark-only lockup. *Consequences:* `/nye-27` is a quiet year mark. The info view still describes the clock.
+
 **ADR-071 · 009 is NYE 27 in the lab.** *Context:* a New Year sky-clock arrived as a staged handoff for catalogue slot 009. *Choice:* register it as lab piece `nye-27`, titled 2O27 — The Sky Clock. Keep the standalone HTML out of the site. Leave it off the Gallery and random entry until it is published. *Alternatives:* publishing it immediately; using the numeric slug `/009`. *Consequences:* Previous and Next can open `/nye-27`. Random, the Gallery and refresh do not.
 
 **ADR-070 · Site nav is the wordmark and Wut?.** *Context:* Gallery already lives in the dock, so a second Gallery in the header duplicated it, and About sat in the left cluster. *Choice:* drop Gallery from the site nav. The header is the wordmark at top-left and **Wut?** at top-right, linking `/about`. Dock Gallery remains. Sound sits to the left of Wut? when a piece has it. *Alternatives:* keep Gallery in both places; keep the About label. *Consequences:* ADR-067’s three-item left bar is superseded.

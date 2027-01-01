@@ -14,7 +14,7 @@ Target five exceptional launch pieces across distinct creative territories. Laun
 | 006 | Gilded Wordmark | The approved antique-gold HAUNGO.net sculpture materializes from darkness and settles as a still | WebGL arrival map over the approved raster, GSAP | Published |
 | 007 | The Legend of HaunGo.net | A looping golden-hour valley behind the gold HAUNGO.net wordmark and three crystals | Video, SVG, CSS, GSAP | Published |
 | 008 | NASA | A planet insignia with HAUNGO.NET, a red vector, a white orbit, stars that glimmer, and springy layers that swing and pop | SVG, CSS, GSAP | Published |
-| 009 | 2O27 — The Sky Clock | The O in 2O27 is a celestial clock from Christmas 2026 through the close of 2027 | SVG, Canvas 2D, CSS | Lab |
+| 009 | 2O27 — The Sky Clock | The O in 2O27 is a celestial clock from Christmas 2026 through the close of 2027, with the gold HaunGo.net wordmark beneath | SVG, Canvas 2D, CSS | Lab |
 | — | Origin | The earlier typographic HAUNGO.net wordmark that started the rebirth | SVG paths from Georgia Bold, GSAP | Hidden |
 | — | Overgrowth | The wordmark grows itself twig by twig from a seed, so every visit is a new specimen; evolves the original twig-letter mark | Canvas 2D, seeded randomness | Candidate |
 
