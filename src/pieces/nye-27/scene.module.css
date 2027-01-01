@@ -200,10 +200,7 @@
   stroke-width: 2.15;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transform-box: fill-box;
-  transform-origin: center;
   transition:
-    transform 0.22s ease,
     stroke-width 0.22s ease,
     filter 0.22s ease;
 }
@@ -219,11 +216,6 @@
 .sign:focus-visible path {
   stroke-width: 2.7;
   filter: drop-shadow(0 0 3px #d7bd7588);
-}
-.sign.sign-lit path,
-.sign:hover path,
-.sign:focus-visible path {
-  transform: scale(1.18);
 }
 .sacred-cross {
   fill: var(--paper);
@@ -245,9 +237,10 @@
   pointer-events: all;
 }
 .planet:hover .moonHalo,
-.moon-dragging .moonHalo {
+.moon-dragging .moonHalo,
+[data-role='sun']:hover .sunCore,
+[data-role='sun']:focus-visible .sunCore {
   stroke-width: 1.7;
-  opacity: 1;
 }
 @media (max-width: 480px) {
   .planet .moonHit {
@@ -911,6 +904,28 @@
   width: min(12.5rem, 46vw);
   height: auto;
 }
+.when,
+.cue {
+  margin: 0;
+  text-align: center;
+}
+.when {
+  margin-top: clamp(0.85rem, 2.2vw, 1.35rem);
+  color: var(--accent);
+  font-size: clamp(0.78rem, 1.5vw, 0.95rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.cue {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: clamp(0.68rem, 1.3vw, 0.78rem);
+  letter-spacing: 0.08em;
+  max-width: 22rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  line-height: 1.45;
+}
 .sign:focus-visible {
   outline: none;
   color: var(--accent);
@@ -921,11 +936,6 @@
 .scene[data-reduced-motion='true'] * {
   animation: none !important;
   transition: none !important;
-}
-.scene[data-reduced-motion='true'] .sign.sign-lit path,
-.scene[data-reduced-motion='true'] .sign:hover path,
-.scene[data-reduced-motion='true'] .sign:focus-visible path {
-  transform: none;
 }
 .scene[data-reduced-motion='true'].stage-glory .digit {
   color: var(--accent);
@@ -942,6 +952,14 @@
   }
   .wordmarkSlot img {
     width: min(8.25rem, 30vw);
+  }
+  .when {
+    margin-top: 0.45rem;
+    font-size: 0.7rem;
+  }
+  .cue {
+    margin-top: 0.2rem;
+    font-size: 0.62rem;
   }
 }
 @container (max-width:600px) {

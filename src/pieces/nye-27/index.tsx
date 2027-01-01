@@ -50,7 +50,7 @@ export default function Piece({ reducedMotion }: PieceProps) {
             // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- keyboard widget
             tabIndex={0}
             role="group"
-            aria-label="2O27 sky clock. Click to start the year. Drag the Moon, Sun or dial to move through time."
+            aria-label="2O27 sky clock. Click to start the year. Drag the Sun through the year, or the Moon through the month."
           >
             <svg viewBox="0 0 240 240" role="group" aria-label="Celestial clock in the O of 2O27">
               <desc>
@@ -134,7 +134,7 @@ export default function Piece({ reducedMotion }: PieceProps) {
                 role="button"
                 tabIndex={0}
                 data-body="Sun"
-                aria-label="Sun"
+                aria-label="Sun. Drag to move through the year."
               >
                 <circle className={styles.moonHit} r="13" />
                 <circle r="14" fill={`url(#${aura})`} />
@@ -149,7 +149,7 @@ export default function Piece({ reducedMotion }: PieceProps) {
                 className={styles.planet}
                 role="button"
                 data-body="Moon"
-                aria-label="Moon"
+                aria-label="Moon. Drag to move through the month."
                 tabIndex={0}
               >
                 <circle className={styles.moonHit} r="18" />
@@ -193,6 +193,10 @@ export default function Piece({ reducedMotion }: PieceProps) {
         <div className={styles.wordmarkSlot}>
           <img src={wordmarkUrl} alt="HaunGo.net" />
         </div>
+        <p className={styles.when} data-role="when"></p>
+        <p className={styles.cue} data-role="cue">
+          Click to start the year.
+        </p>
       </section>
     </div>
   );

@@ -86,6 +86,8 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     stage = $('stage'),
     litMoon = $('litMoon'),
     month = $('month'),
+    when = $('when'),
+    cue = $('cue'),
     phaseName = $('phaseName'),
     aspectGeometry = $('aspectGeometry'),
     aspectLine = $('aspectLine'),
@@ -670,10 +672,7 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
         '% illuminated' +
         (aspect.weight > 0.42 ? ' · ' + aspect.name : '');
     if (phaseName) phaseName.textContent = phaseLabel;
-    moon.setAttribute(
-      'aria-label',
-      phaseLabel + '. Drag for time; tap for next lunar quarter phase.',
-    );
+    moon.setAttribute('aria-label', phaseLabel + '. Drag to move through the month.');
     const sign = signIndex(se.lon),
       season = seasonIndex(se.lon);
     if (sign !== activeSign) {
@@ -689,20 +688,19 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     }
     timePointer.setAttribute('transform', 'rotate(' + wrap(se.lon - 270) + ' 120 120)');
     const date = new Date(clockMs);
-    const dateText =
-      date.toLocaleDateString('en-US', {
-        month: 'long',
-        day: '2-digit',
-        year: 'numeric',
-        timeZone: 'UTC',
-      }) +
-      ' · ' +
-      date.toISOString().slice(11, 16) +
-      ' UTC';
-    const label = dateText + '<small>' + data[sign][1] + ' · ' + seasons[season].name + '</small>';
-    if (month && label !== lastLabel) {
-      month.firstChild.nodeValue = dateText + ' ';
-      month.querySelector('small').textContent = data[sign][1] + ' · ' + seasons[season].name;
+    const dateText = date.toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    const label = dateText + ' · ' + data[sign][1] + ' · ' + seasons[season].name;
+    if (label !== lastLabel) {
+      if (when) when.textContent = dateText;
+      if (month) {
+        month.firstChild.nodeValue = dateText + ' ';
+        month.querySelector('small').textContent = data[sign][1] + ' · ' + seasons[season].name;
+      }
       lastLabel = label;
     }
     if (timeSlider) {
@@ -834,9 +832,18 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     dial.setAttribute(
       'aria-label',
       waiting
-        ? '2O27 sky clock. Click to start the year. Drag the Moon, Sun or dial to move through time.'
-        : '2O27 sky clock. Drag the Moon, Sun or dial to move through time.',
+        ? '2O27 sky clock. Click to start the year. Drag the Sun through the year, or the Moon through the month.'
+        : '2O27 sky clock. Drag the Sun through the year, or the Moon through the month.',
     );
+    if (cue) {
+      cue.replaceChildren();
+      if (waiting) cue.textContent = 'Click to start the year.';
+      else {
+        cue.append('Drag the Sun through the year.');
+        cue.append(root.ownerDocument.createElement('br'));
+        cue.append('Drag the Moon through the month.');
+      }
+    }
     const ones = $('yearOnes');
     if (ones && waiting) {
       ones.setAttribute('aria-pressed', 'false');
@@ -920,12 +927,6 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
   function seekZodiac(i) {
     pulseSign(i);
     seekSolar(wrap(270 + i * 30 + 15));
-  }
-  function nextPrincipalPhase() {
-    const phase = wrap(sky.Moon.lon - sky.Sun.lon),
-      next = (Math.floor(phase / 90 + 1e-6) + 1) * 90,
-      guess = clockMs + ((next - phase) / (360 / 29.53059)) * DAY;
-    seekTo(solveAngle(clockMs, 'Phase', wrap(next), guess));
   }
   function pointerAngle(e) {
     const rect = dial.getBoundingClientRect(),
@@ -1028,7 +1029,8 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
       return;
     }
     if (finished.moonHandle) {
-      nextPrincipalPhase();
+      selected = 'Moon';
+      draw();
       return;
     }
     if (finished.object) {
@@ -1065,7 +1067,9 @@ export function mountSkyClock(root, classes, { reducedMotion = false, initialSta
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       e.stopPropagation();
-      nextPrincipalPhase();
+      pause();
+      selected = 'Moon';
+      draw();
     } else if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
       e.preventDefault();
       e.stopPropagation();
